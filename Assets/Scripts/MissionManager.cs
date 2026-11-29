@@ -164,7 +164,12 @@ public class MissionManager : MonoBehaviour
 
         // Damaged cargo pays less: 100% health = full reward, 0% = half
         LastReward = success ? Mathf.RoundToInt(Current.reward * Mathf.Lerp(0.5f, 1f, CargoLeft)) : 0;
-        if (success) GameState.Money += LastReward;
+        if (success)
+        {
+            GameState.Money += LastReward;
+            SaveSystem.RecordMission(Current.name, TimeLeft);   // best time + times completed
+            SaveSystem.Save();
+        }
 
         MissionDialogue.Play(success ? Current.onSuccess : Current.onFail);
         GameState.SetPaused(true, false);        // freeze the game, keep sound playing

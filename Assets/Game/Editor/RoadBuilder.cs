@@ -23,16 +23,20 @@ public class RoadBuilder : EditorWindow
         public float halfWidth, shoulder;
         public int layer;      // terrain layer used for the road surface
         public float elev;     // later replaced by the smoothed value
+        public int road;       // index of the road, so neighbours on the same road can be joined
     }
 
-    WorldConfig config;
-    string osmJsonPath = "Assets/Game/RawData/SidiBouSaid/osm_world.json";
-    float spacing = 1f;          // meters between road samples
-    float profileRadius = 15f;   // road height = average terrain height within this distance
-    int profilePasses = 3;
-    float widthScale = 1.2f;     // 1 = real-life width (streets next to buildings get narrower, to leave a pavement)
-    float maxDeviation = 1f;     // the road may sit at most this many meters above or below the original ground
-    float slopeRun = 4f;         // sides of cuts and fills: this many meters of slope per meter of height (bigger = gentler)
+    [SerializeField] WorldConfig config;
+    [SerializeField] string osmJsonPath = "Assets/Game/RawData/SidiBouSaid/osm_world.json";
+    [SerializeField] float spacing = 1f;          // meters between road samples
+    [SerializeField] float profileRadius = 15f;   // road height = average terrain height within this distance
+    [SerializeField] int profilePasses = 3;
+    [SerializeField] float widthScale = 1.2f;     // 1 = real-life width (streets next to buildings get narrower, to leave a pavement)
+    [SerializeField] float maxDeviation = 1f;     // the road may sit at most this many meters above or below the original ground
+    [SerializeField] float slopeRun = 4f;         // sides of cuts and fills: this many meters of slope per meter of height (bigger = gentler)
+    [SerializeField] float finalRadius = 6f;      // NEW: short smoothing after the limit, rounds off bumps and kinks
+    [SerializeField] int finalPasses = 2;         // NEW: 0 = off (the old behaviour)
+    [SerializeField] float heightGate = 3f;       // NEW: roads are only averaged with roads at a similar ground height (0 = off)
 
     Dictionary<Vector2Int, ChunkInfo> chunks;
     OsmWorldData data;
@@ -46,12 +50,15 @@ public class RoadBuilder : EditorWindow
         scroll = EditorGUILayout.BeginScrollView(scroll);
         config = (WorldConfig)EditorGUILayout.ObjectField("World Config", config, typeof(WorldConfig), false);
         osmJsonPath = EditorGUILayout.TextField("OSM JSON", osmJsonPath);
-        spacing = EditorGUILayout.FloatField("Sample spacing (m)", spacing);
-        profileRadius = EditorGUILayout.FloatField("Smoothing radius (m)", profileRadius);
-        profilePasses = EditorGUILayout.IntField("Smoothing passes", profilePasses);
-        widthScale = EditorGUILayout.FloatField("Road width scale", widthScale);
-        maxDeviation = EditorGUILayout.FloatField("Max cut / fill (m)", maxDeviation);
-        slopeRun = EditorGUILayout.FloatField("Side slope (m per m)", slopeRun);
+        spacing = EditorGUILayout.FloatField(new GUIContent("Sample spacing (m)", "Meters between road points. 1 is fine."), spacing);
+        profileRadius = EditorGUILayout.FloatField(new GUIContent("Smoothing radius (m)", "The road height is the average ground height this far around. Bigger = a smoother road, but it only helps where Max cut / fill does not limit it."), profileRadius);
+        profilePasses = EditorGUILayout.IntField(new GUIContent("Smoothing passes", "How many times that averaging is repeated."), profilePasses);
+        widthScale = EditorGUILayout.FloatField(new GUIContent("Road width scale", "1 = real width. Keep equal in the Road Mesh, Building, Lamp and Tree builders."), widthScale);
+        maxDeviation = EditorGUILayout.FloatField(new GUIContent("Max cut / fill (m)", "The road may sit at most this far above or below the original ground. Bigger = smoother road, but deeper cuts and higher banks."), maxDeviation);
+        slopeRun = EditorGUILayout.FloatField(new GUIContent("Side slope (m per m)", "Width of the bank beside a cut or fill. Bigger = gentler, wider banks."), slopeRun);
+        finalRadius = EditorGUILayout.FloatField(new GUIContent("Final smoothing radius (m)", "A short smoothing AFTER the cut / fill limit. It removes bumps without making the road deeper."), finalRadius);
+        finalPasses = EditorGUILayout.IntField(new GUIContent("Final smoothing passes", "0 = off. 2 is a good start, 4 for a very smooth road."), finalPasses);
+        heightGate = EditorGUILayout.FloatField(new GUIContent("Height gate (m)", "A road point is only averaged with road points whose ground is within this many meters in height. It stops streets stacked on a hillside from pulling each other up and down. 0 = off."), heightGate);
 
         EditorGUILayout.Space();
         if (GUILayout.Button("Build roads", GUILayout.Height(30))) Run(Build);
@@ -150,7 +157,7 @@ public class RoadBuilder : EditorWindow
                 float hh;
                 if (!TryHeight(tmp[k].x, tmp[k].y, out hh)) continue;   // outside the built chunks
                 float sh = shoulder * Mathf.Clamp(hw[k] / baseHalf, 0.3f, 1f);
-                samples.Add(new Sample { pos = tmp[k], halfWidth = hw[k], shoulder = sh, layer = layer, elev = hh });
+                samples.Add(new Sample { pos = tmp[k], halfWidth = hw[k], shoulder = sh, layer = layer, elev = hh, road = r });
                 any = true;
             }
             if (any) usedRoads++;
@@ -162,51 +169,28 @@ public class RoadBuilder : EditorWindow
         //    Because it is a spatial average, roads that meet at a junction get the same height.
         var elev = new float[n];
         for (int i = 0; i < n; i++) elev[i] = samples[i].elev;
+        elev = SpatialSmooth(samples, elev, profileRadius, profilePasses, heightGate);
 
-        float cell = profileRadius;
-        var grid = new Dictionary<long, List<int>>();
-        for (int i = 0; i < n; i++)
+        // 2b) Keep the road close to the original ground, so it never makes deep trenches or high walls.
+        for (int s = 0; s < n; s++)
         {
-            long key = Key(Mathf.FloorToInt(samples[i].pos.x / cell), Mathf.FloorToInt(samples[i].pos.y / cell));
-            List<int> list;
-            if (!grid.TryGetValue(key, out list)) { list = new List<int>(); grid[key] = list; }
-            list.Add(i);
+            float dv = Mathf.Clamp(elev[s] - samples[s].elev, -maxDeviation, maxDeviation);
+            elev[s] = samples[s].elev + dv;
         }
 
-        float radius2 = profileRadius * profileRadius;
-        for (int pass = 0; pass < profilePasses; pass++)
-        {
-            EditorUtility.DisplayProgressBar("Road Builder", "Smoothing road heights " + (pass + 1) + "/" + profilePasses, 0.2f + pass * 0.1f);
-            var next = new float[n];
-            for (int i = 0; i < n; i++)
-            {
-                Vector2 p = samples[i].pos;
-                int gx = Mathf.FloorToInt(p.x / cell), gz = Mathf.FloorToInt(p.y / cell);
-                float sum = 0f; int cnt = 0;
-                for (int dz = -1; dz <= 1; dz++)
-                    for (int dx = -1; dx <= 1; dx++)
-                    {
-                        List<int> list;
-                        if (!grid.TryGetValue(Key(gx + dx, gz + dz), out list)) continue;
-                        foreach (int j in list)
-                            if ((samples[j].pos - p).sqrMagnitude <= radius2) { sum += elev[j]; cnt++; }
-                    }
-                next[i] = cnt > 0 ? sum / cnt : elev[i];
-            }
-            elev = next;
-        }
+        // 2c) Where the limit above is active, the road copies the bumps of the ground. A short, light
+        //     smoothing rounds those off. It averages heights that are all inside the limit, so the road
+        //     does not get deeper.
+        if (finalPasses > 0 && finalRadius > 0.5f) elev = SpatialSmooth(samples, elev, finalRadius, finalPasses, heightGate);
 
-        // 2b) Keep the road close to the original ground, and give any cut or fill a gentle slope.
-        //     Without this, a long smoothing can lift or sink the road several meters and leave
-        //     trenches and walls beside it.
+        // 2d) Any cut or fill gets a gentle slope on its sides.
         for (int s = 0; s < n; s++)
         {
             Sample sm = samples[s];
-            float dv = Mathf.Clamp(elev[s] - sm.elev, -maxDeviation, maxDeviation);
-            elev[s] = sm.elev + dv;
-            sm.shoulder = Mathf.Max(sm.shoulder, Mathf.Abs(dv) * slopeRun);
+            sm.shoulder = Mathf.Max(sm.shoulder, Mathf.Abs(elev[s] - sm.elev) * slopeRun);
             samples[s] = sm;
         }
+
 
         // 3) Carve and paint every chunk
         int chunkNo = 0;
@@ -228,38 +212,48 @@ public class RoadBuilder : EditorWindow
             var layerMap = new byte[R, R];
             var bestScore = new float[R, R];
 
-            for (int s = 0; s < n; s++)
+            // Every piece of road between two neighbouring points is carved on its own. The road height of
+            // each terrain cell is interpolated between those two points. (Giving each cell the height of its
+            // nearest point makes 1 m steps on a slope: that was the staircase.)
+            for (int s = 0; s < n - 1; s++)
             {
-                Sample sm = samples[s];
-                float outer = sm.halfWidth + sm.shoulder;
-                if (sm.pos.x + outer < c.ox || sm.pos.x - outer > c.ox + cs ||
-                    sm.pos.y + outer < c.oz || sm.pos.y - outer > c.oz + cs) continue;
+                Sample sa = samples[s], sb = samples[s + 1];
+                if (sa.road != sb.road) continue;
+                Vector2 ab = sb.pos - sa.pos;
+                float len2 = ab.sqrMagnitude;
+                if (len2 < 1e-6f || len2 > 9f * spacing * spacing) continue;   // a gap (points outside the chunks)
 
-                int ci = Mathf.RoundToInt((sm.pos.x - c.ox) / step);
-                int cj = Mathf.RoundToInt((sm.pos.y - c.oz) / step);
-                int rad = Mathf.CeilToInt(outer / step) + 1;
-                float t = Mathf.Clamp01((elev[s] - c.baseY) / sizeY);
+                float outer = Mathf.Max(sa.halfWidth + sa.shoulder, sb.halfWidth + sb.shoulder);
+                float minX = Mathf.Min(sa.pos.x, sb.pos.x) - outer, maxX = Mathf.Max(sa.pos.x, sb.pos.x) + outer;
+                float minZ = Mathf.Min(sa.pos.y, sb.pos.y) - outer, maxZ = Mathf.Max(sa.pos.y, sb.pos.y) + outer;
+                if (maxX < c.ox || minX > c.ox + cs || maxZ < c.oz || minZ > c.oz + cs) continue;
 
-                for (int dj = -rad; dj <= rad; dj++)
+                int i0 = Mathf.Max(0, Mathf.FloorToInt((minX - c.ox) / step));
+                int i1 = Mathf.Min(R - 1, Mathf.CeilToInt((maxX - c.ox) / step));
+                int j0 = Mathf.Max(0, Mathf.FloorToInt((minZ - c.oz) / step));
+                int j1 = Mathf.Min(R - 1, Mathf.CeilToInt((maxZ - c.oz) / step));
+
+                for (int j = j0; j <= j1; j++)
                 {
-                    int j = cj + dj;
-                    if (j < 0 || j >= R) continue;
-                    for (int di = -rad; di <= rad; di++)
+                    float pz = c.oz + j * step - sa.pos.y;
+                    for (int i = i0; i <= i1; i++)
                     {
-                        int i = ci + di;
-                        if (i < 0 || i >= R) continue;
-                        float px = c.ox + i * step - sm.pos.x;
-                        float pz = c.oz + j * step - sm.pos.y;
-                        float d = Mathf.Sqrt(px * px + pz * pz);
-                        if (d > outer) continue;
-                        float w = d <= sm.halfWidth ? 1f : 1f - Mathf.SmoothStep(0f, 1f, (d - sm.halfWidth) / sm.shoulder);
-                        float score = w - d * 0.001f;   // highest weight wins, the nearest road point breaks ties
+                        float px = c.ox + i * step - sa.pos.x;
+                        float tt = Mathf.Clamp01((px * ab.x + pz * ab.y) / len2);   // where along this piece the cell is
+                        float dx = px - ab.x * tt, dz = pz - ab.y * tt;
+                        float d = Mathf.Sqrt(dx * dx + dz * dz);
+                        float half = Mathf.Lerp(sa.halfWidth, sb.halfWidth, tt);
+                        float shoulder = Mathf.Max(0.01f, Mathf.Lerp(sa.shoulder, sb.shoulder, tt));
+                        if (d > half + shoulder) continue;
+
+                        float w = d <= half ? 1f : 1f - Mathf.SmoothStep(0f, 1f, (d - half) / shoulder);
+                        float score = w - d * 0.001f;   // highest weight wins, the nearest road breaks ties
                         if (score > bestScore[j, i])
                         {
                             bestScore[j, i] = score;
                             weight[j, i] = w;
-                            target[j, i] = t;
-                            layerMap[j, i] = (byte)sm.layer;
+                            target[j, i] = Mathf.Clamp01((Mathf.Lerp(elev[s], elev[s + 1], tt) - c.baseY) / sizeY);
+                            layerMap[j, i] = (byte)(tt < 0.5f ? sa.layer : sb.layer);
                         }
                     }
                 }
@@ -313,6 +307,51 @@ public class RoadBuilder : EditorWindow
     }
 
     // ---------------------------------------------------------------- helpers
+
+    // Replaces each value with the average of the values of all road points within 'radius' meters, 'passes' times.
+    static float[] SpatialSmooth(List<Sample> samples, float[] values, float radius, int passes, float gate)
+    {
+        int n = samples.Count;
+        float cell = Mathf.Max(1f, radius);
+        var grid = new Dictionary<long, List<int>>();
+        for (int i = 0; i < n; i++)
+        {
+            long key = Key(Mathf.FloorToInt(samples[i].pos.x / cell), Mathf.FloorToInt(samples[i].pos.y / cell));
+            List<int> list;
+            if (!grid.TryGetValue(key, out list)) { list = new List<int>(); grid[key] = list; }
+            list.Add(i);
+        }
+
+        float radius2 = radius * radius;
+        for (int pass = 0; pass < passes; pass++)
+        {
+            EditorUtility.DisplayProgressBar("Road Builder", "Smoothing road heights " + (pass + 1) + "/" + passes, Mathf.Min(0.9f, 0.2f + pass * 0.1f));
+            var next = new float[n];
+            for (int i = 0; i < n; i++)
+            {
+                Vector2 p = samples[i].pos;
+                float myGround = samples[i].elev;
+                int gx = Mathf.FloorToInt(p.x / cell), gz = Mathf.FloorToInt(p.y / cell);
+                float sum = 0f; int cnt = 0;
+                for (int dz = -1; dz <= 1; dz++)
+                    for (int dx = -1; dx <= 1; dx++)
+                    {
+                        List<int> list;
+                        if (!grid.TryGetValue(Key(gx + dx, gz + dz), out list)) continue;
+                        foreach (int j in list)
+                        {
+                            if ((samples[j].pos - p).sqrMagnitude > radius2) continue;
+                            if (gate > 0f && Mathf.Abs(samples[j].elev - myGround) > gate) continue;   // a road at another level: ignore
+                            sum += values[j];
+                            cnt++;
+                        }
+                    }
+                next[i] = cnt > 0 ? sum / cnt : values[i];
+            }
+            values = next;
+        }
+        return values;
+    }
 
     static long Key(int gx, int gz) { return ((long)gx << 32) | (uint)gz; }
 

@@ -57,7 +57,14 @@ public class PauseMenu : MonoBehaviour
             mm.RestartMission();
         }
 
-        if (GuiKit.Button(new Rect(x, 580, 400, 70), "Quit"))
+        if (GuiKit.Button(new Rect(x, 580, 400, 70), "Quit to Menu"))
+        {
+            open = false;                              // hide this menu while the screen fades
+            SaveSystem.Save();
+            SceneLoader.Load(SceneLoader.MenuScene);   // the loader un-pauses the game by itself
+        }
+
+        if (GuiKit.Button(new Rect(x, 670, 400, 70), "Quit to Desktop"))
         {
             GameState.SetPaused(false);
 #if UNITY_EDITOR

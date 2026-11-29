@@ -23,13 +23,15 @@ public class MusicPlayer : MonoBehaviour
         src.playOnAwake = false;
         src.loop = false;
         src.spatialBlend = 0f;          // 2D sound, same volume everywhere
-        src.volume = volume;
+        src.volume = volume * SettingsManager.Music;
     }
 
     void Start() => Next(false);
 
     void Update()
     {
+        src.volume = volume * SettingsManager.Music;   // follows the Settings slider live
+
         var k = Keyboard.current;
         if (k != null)
         {

@@ -62,6 +62,8 @@ public class TimeOfDay : MonoBehaviour
     [SerializeField] Texture2D duskHdri;
     [SerializeField] Texture2D nightHdri;
     [SerializeField] float hdriExposure = 1f;
+    [Tooltip("How bright the night sky is. Lower = darker night sky and dimmer stars. The day and sunset skies are not affected.")]
+    [Range(0f, 1.5f)] [SerializeField] float nightSkyBrightness = 0.5f;
     [Tooltip("If you leave Night Hdri empty, the day or sunset photo is used and darkened to this brightness at night.")]
     [Range(0f, 1f)] [SerializeField] float singleHdriNightBrightness = 0.05f;
     [Tooltip("Turns each photo around (degrees). Use Dusk Yaw to line up the sun in the sunset photo with the real sunset.")]
@@ -312,7 +314,7 @@ public class TimeOfDay : MonoBehaviour
         float nightW = 1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(-0.12f, 0.05f, sinSun));
         float dayW = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.05f, 0.35f, sinSun));
         float duskW = Mathf.Clamp01(1f - nightW - dayW);
-        float nightOut = dimmedNight ? nightW * singleHdriNightBrightness : nightW;
+        float nightOut = (dimmedNight ? nightW * singleHdriNightBrightness : nightW) * nightSkyBrightness;
         skyMat.SetVector("_Weights", new Vector4(dayW, duskW, nightOut, 0f));
         skyMat.SetVector("_Yaws", new Vector4(dayYaw, hour < 12f ? duskYaw + 180f : duskYaw, nightYaw, 0f));
         skyMat.SetFloat("_Exposure", hdriExposure);
