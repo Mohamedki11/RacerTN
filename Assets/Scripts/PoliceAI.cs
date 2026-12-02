@@ -21,6 +21,9 @@ public class PoliceAI : MonoBehaviour
     [Tooltip("Closer than this to the target, it drives straight at it instead of following the roads.")]
     [SerializeField] float straightAtTargetDistance = 25f;
 
+    /// <summary>1 = normal. The mission can make cops faster (1.15) or slower (0.85).</summary>
+    public float SpeedMultiplier { get; set; } = 1f;
+
     public Transform Target { get; set; }
     public bool Chasing { get; set; }
 
@@ -77,8 +80,9 @@ public class PoliceAI : MonoBehaviour
         // Speed: slower for sharp turns coming up, and when something is ahead
         Vector3 toFar = farAim - pos; toFar.y = 0f;
         float curve = Mathf.Abs(Vector3.SignedAngle(fwd, toFar, Vector3.up));
-        float targetSpeed = Mathf.Lerp(maxSpeedKmh, cornerSpeedKmh, Mathf.InverseLerp(12f, 75f, curve));
-        targetSpeed = Mathf.Min(targetSpeed, Mathf.Lerp(maxSpeedKmh, cornerSpeedKmh, Mathf.InverseLerp(20f, 70f, Mathf.Abs(angle))));
+        float topSpeed = maxSpeedKmh * SpeedMultiplier, slowSpeed = cornerSpeedKmh * SpeedMultiplier;
+        float targetSpeed = Mathf.Lerp(topSpeed, slowSpeed, Mathf.InverseLerp(12f, 75f, curve));
+        targetSpeed = Mathf.Min(targetSpeed, Mathf.Lerp(topSpeed, slowSpeed, Mathf.InverseLerp(20f, 70f, Mathf.Abs(angle))));
         if (ObstacleAhead(pos, speed)) targetSpeed = Mathf.Min(targetSpeed, 20f);
 
         float throttle = Mathf.Clamp((targetSpeed - speed) / 12f, -1f, 1f);   // negative = brake

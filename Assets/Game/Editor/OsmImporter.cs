@@ -48,12 +48,22 @@ public class OsmImporter : EditorWindow
         EditorUtility.DisplayProgressBar("OSM Importer", "Reading file...", 0.2f);
         XElement root = XDocument.Load(full).Root;
 
+        var places = new List<OsmPlace>();
         var nodes = new Dictionary<long, Vector2>();
         foreach (var n in root.Elements("node"))
         {
             double lat = double.Parse((string)n.Attribute("lat"), CultureInfo.InvariantCulture);
             double lon = double.Parse((string)n.Attribute("lon"), CultureInfo.InvariantCulture);
-            nodes[long.Parse((string)n.Attribute("id"))] = GeoConverter.LatLonToGame(lat, lon, config);
+            Vector2 gp = GeoConverter.LatLonToGame(lat, lon, config);
+            nodes[long.Parse((string)n.Attribute("id"))] = gp;
+
+            // A tagged node can be a place (cafe, hotel, viewpoint...)
+            if (n.Elements("tag").Any())
+            {
+                var ntags = ReadTags(n);
+                string pk = PlaceKind(ntags);
+                if (pk != null) places.Add(MakePlace(ntags, pk, gp));
+            }
         }
 
         var roads = new List<OsmRoad>();
@@ -77,6 +87,13 @@ public class OsmImporter : EditorWindow
             }
             wayNodeIds[long.Parse((string)w.Attribute("id"))] = ids;
             if (pts.Count < 2) continue;
+
+            // A way can be a place too (a restaurant building, a marina, a pier...). Roads are not places.
+            if (!tags.ContainsKey("highway"))
+            {
+                string pk = PlaceKind(tags);
+                if (pk != null) places.Add(MakePlace(tags, pk, Centroid(pts)));
+            }
 
             string value;
             if (tags.TryGetValue("highway", out value))
@@ -116,7 +133,8 @@ public class OsmImporter : EditorWindow
                 if (kind != null && pts.Count >= 4 && pts[0] == pts[pts.Count - 1])
                 {
                     pts.RemoveAt(pts.Count - 1);
-                    areas.Add(new OsmArea { kind = kind, points = pts.ToArray() });
+                    areas.Add(new OsmArea { kind = kind, name = BestName(tags), points = pts.ToArray() });
+                    AddAreaPlace(places, tags, kind, pts);
                 }
             }
         }
@@ -146,16 +164,23 @@ public class OsmImporter : EditorWindow
             {
                 var pts = new List<Vector2>();
                 for (int i = 0; i < ring.Count - 1; i++) pts.Add(nodes[ring[i]]);   // last id repeats the first
-                if (pts.Count >= 3) areas.Add(new OsmArea { kind = kind, points = pts.ToArray() });
+                if (pts.Count >= 3)
+                {
+                    areas.Add(new OsmArea { kind = kind, name = BestName(tags), points = pts.ToArray() });
+                    AddAreaPlace(places, tags, kind, pts);
+                }
             }
         }
+
+        places = Deduplicate(places);
 
         var data = new OsmWorldData
         {
             roads = roads.ToArray(),
             buildings = buildings.ToArray(),
             coastline = coast.ToArray(),
-            areas = areas.ToArray()
+            areas = areas.ToArray(),
+            places = places.ToArray()
         };
 
         string outFull = Path.GetFullPath(outPath);
@@ -180,10 +205,16 @@ public class OsmImporter : EditorWindow
         string areaKinds = string.Join(", ", areas.GroupBy(a => a.kind)
             .OrderByDescending(g => g.Count()).Select(g => g.Key + " " + g.Count()));
 
+        string placeKinds = string.Join(", ", places.GroupBy(pl => pl.kind)
+            .OrderByDescending(g => g.Count()).Select(g => g.Key + " " + g.Count()));
+        int namedPlaces = places.Count(pl => !string.IsNullOrEmpty(pl.name));
+
         Debug.Log("OSM import done: " + roads.Count + " roads (" + (roadMeters / 1000f).ToString("F1") + " km), "
-                  + buildings.Count + " buildings, " + coast.Count + " coastline pieces, " + areas.Count + " ground areas.\n"
+                  + buildings.Count + " buildings, " + coast.Count + " coastline pieces, " + areas.Count + " ground areas, "
+                  + places.Count + " places (" + namedPlaces + " with a name).\n"
                   + "Road types: " + types + "\n"
                   + "Ground areas: " + areaKinds + "\n"
+                  + "Places: " + placeKinds + "\n"
                   + "Road extent in game meters: X " + minX.ToString("F0") + " to " + maxX.ToString("F0")
                   + ", Z " + minZ.ToString("F0") + " to " + maxZ.ToString("F0") + "\nSaved: " + outFull);
     }
@@ -253,6 +284,172 @@ public class OsmImporter : EditorWindow
             if (cur.Count >= 4 && cur[0] == cur[cur.Count - 1]) rings.Add(cur);   // not closed = cut by the map edge, dropped
         }
         return rings;
+    }
+
+    // ---------------------------------------------------------------- places
+
+    // Turns OSM tags into a simple place kind, or null if it is not a place we care about.
+    static string PlaceKind(Dictionary<string, string> tags)
+    {
+        string v;
+        if (tags.TryGetValue("amenity", out v))
+        {
+            switch (v)
+            {
+                case "cafe": return "cafe";
+                case "restaurant": return "restaurant";
+                case "fast_food": return "fast_food";
+                case "bank": return "bank";
+                case "pharmacy": return "pharmacy";
+                case "police": return "police";
+                case "post_office": return "post_office";
+                case "bus_station": return "bus_station";
+                case "fuel": return "fuel";
+                case "marketplace": return "market";
+                case "arts_centre": return "arts";
+                case "place_of_worship": return "worship";
+                case "school": case "college": case "university": return "school";
+            }
+        }
+        if (tags.TryGetValue("tourism", out v))
+        {
+            switch (v)
+            {
+                case "hotel": case "guest_house": case "hostel": return "hotel";
+                case "viewpoint": return "viewpoint";
+                case "museum": case "gallery": return "museum";
+                case "attraction": return "attraction";
+            }
+        }
+        if (tags.ContainsKey("historic")) return "historic";
+        if (tags.TryGetValue("man_made", out v))
+        {
+            switch (v)
+            {
+                case "pier": return "pier";
+                case "breakwater": return "breakwater";
+                case "tower": return "tower";
+                case "lighthouse": return "lighthouse";
+                case "reservoir_covered": return "reservoir";
+            }
+        }
+        if (tags.TryGetValue("leisure", out v))
+        {
+            switch (v)
+            {
+                case "marina": return "marina";
+                case "sports_centre": return "sports";
+            }
+        }
+        if (tags.TryGetValue("place", out v))
+        {
+            switch (v)
+            {
+                case "suburb": case "neighbourhood": case "village": case "town": case "hamlet": case "locality": return "district";
+            }
+        }
+        if (tags.TryGetValue("highway", out v) && v == "bus_stop") return "bus_stop";
+        return null;
+    }
+
+    // The name to show in the game. Unity's default font cannot draw Arabic, so a name in Latin letters wins:
+    // French, English, an international name, the normal name, and only then Arabic.
+    static string BestName(Dictionary<string, string> tags)
+    {
+        string v, firstAny = "";
+        foreach (string key in new[] { "name:fr", "name:en", "int_name", "name", "brand", "name:ar" })
+        {
+            if (!tags.TryGetValue(key, out v) || string.IsNullOrWhiteSpace(v)) continue;
+            v = v.Trim();
+            if (firstAny.Length == 0) firstAny = v;
+            if (IsMostlyLatin(v)) return v;
+        }
+        return firstAny;
+    }
+
+    // The original OSM name (may be Arabic), or "" if it is the same as the shown name.
+    static string LocalName(Dictionary<string, string> tags, string shown)
+    {
+        string v;
+        if (tags.TryGetValue("name", out v) && !string.IsNullOrWhiteSpace(v) && v.Trim() != shown) return v.Trim();
+        return "";
+    }
+
+    static bool IsMostlyLatin(string s)
+    {
+        int letters = 0, latin = 0;
+        foreach (char c in s)
+        {
+            if (!char.IsLetter(c)) continue;
+            letters++;
+            if (c < 0x250) latin++;       // basic Latin + accented letters
+        }
+        return letters > 0 && latin * 2 >= letters;
+    }
+
+    static OsmPlace MakePlace(Dictionary<string, string> tags, string kind, Vector2 pos)
+    {
+        string name = BestName(tags);
+        return new OsmPlace { name = name, nameLocal = LocalName(tags, name), kind = kind, position = pos, importance = KindImportance(kind) };
+    }
+
+    // How important a kind of place is on the big map: regions first, then landmarks, then shops.
+    static int KindImportance(string kind)
+    {
+        switch (kind)
+        {
+            case "district": return 100;
+            case "marina": case "pier": case "breakwater": case "lighthouse": case "historic": case "attraction": return 75;
+            case "beach": case "park": case "forest": case "cemetery": return 60;
+            case "viewpoint": case "museum": case "worship": case "reservoir": case "tower": case "hotel": return 50;
+            case "police": case "post_office": case "bus_station": case "school": case "arts": case "market": case "sports": return 35;
+        }
+        return 20;                            // cafes, restaurants, shops, bus stops...
+    }
+
+    // Big named parks, beaches, forests and the cemetery become places too, so the map can label them.
+    static void AddAreaPlace(List<OsmPlace> places, Dictionary<string, string> tags, string areaKind, List<Vector2> ring)
+    {
+        string name = BestName(tags);
+        if (name.Length == 0) return;
+        string kind = null;
+        switch (areaKind)
+        {
+            case "park": case "forest": case "beach": case "cemetery": kind = areaKind; break;
+        }
+        if (kind == null) return;
+        places.Add(new OsmPlace { name = name, nameLocal = LocalName(tags, name), kind = kind, position = Centroid(ring), importance = KindImportance(kind) });
+    }
+
+    // Middle of an outline or a line (the repeated closing point is ignored)
+    static Vector2 Centroid(List<Vector2> pts)
+    {
+        int n = pts.Count;
+        if (n > 1 && pts[0] == pts[n - 1]) n--;
+        Vector2 sum = Vector2.zero;
+        for (int i = 0; i < n; i++) sum += pts[i];
+        return sum / Mathf.Max(1, n);
+    }
+
+    // The same cafe can be both a point and a building outline. Keep one of them.
+    static List<OsmPlace> Deduplicate(List<OsmPlace> list)
+    {
+        var result = new List<OsmPlace>();
+        foreach (var p in list)
+        {
+            bool dup = false;
+            foreach (var q in result)
+            {
+                if (q.kind != p.kind) continue;
+                if (Vector2.Distance(q.position, p.position) > 25f) continue;
+                if (q.name != p.name && q.name.Length > 0 && p.name.Length > 0) continue;   // two different names: two places
+                if (q.name.Length == 0) q.name = p.name;
+                dup = true;
+                break;
+            }
+            if (!dup) result.Add(p);
+        }
+        return result;
     }
 
     // ---------------------------------------------------------------- small helpers

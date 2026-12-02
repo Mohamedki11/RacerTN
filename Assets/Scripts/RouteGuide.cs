@@ -8,6 +8,7 @@ using UnityEngine.InputSystem;
 /// How it works: at start the OSM roads become a graph (junctions = shared points), then A* finds the
 /// shortest way over the roads. It is recalculated every second or so, so a wrong turn gives a new route.
 /// T = show / hide the line. One-way streets and turn rules are ignored for now.
+/// When no mission is running it can also follow a waypoint set from the map (click a place on the map screen).
 /// </summary>
 public class RouteGuide : MonoBehaviour
 {
@@ -18,6 +19,11 @@ public class RouteGuide : MonoBehaviour
     [Tooltip("Leave empty: the car is found automatically.")]
     [SerializeField] Transform player;
     [SerializeField] float refreshSeconds = 1.5f;
+
+    [Header("Waypoint picked on the map")]
+    [Tooltip("When you are this close (metres) to the place, the route is removed by itself.")]
+    [SerializeField] float arriveRadius = 8f;
+    [SerializeField] bool showWaypointInfo = true;
 
     [Header("Line in the world")]
     [SerializeField] Color color = new Color(0.2f, 0.9f, 1f, 0.9f);
@@ -31,7 +37,7 @@ public class RouteGuide : MonoBehaviour
     /// <summary>Length of the current route in metres (0 = no route).</summary>
     public float RouteLength { get; private set; }
 
-    struct Edge { public int to; public float cost; }
+    struct Edge { public int to; public float cost; public bool walk; }
 
     const float Cell = 64f;
     const float MaxSegment = 15f;                   // long road pieces are cut so the car can snap anywhere
@@ -42,6 +48,8 @@ public class RouteGuide : MonoBehaviour
     Dictionary<long, int> keyToNode;
     Dictionary<long, List<int>> grid;
     bool[] inMain;
+    bool[] drivable;                                // the point touches at least one road a car can use
+    HashSet<int> noBridge = new HashSet<int>();     // points on bridges / tunnels: never joined to roads below them
 
     float[] g;
     int[] came, stamp, done;
@@ -51,6 +59,12 @@ public class RouteGuide : MonoBehaviour
     LineRenderer worldLine, mapLine;
     Material mat;
     Transform lastDest;
+    Vector3 waypoint;
+    bool hasWaypoint;
+    string waypointName = "";
+    string arrivedText = "";
+    float arrivedUntil;
+    GUIStyle infoStyle;
     float nextRefresh;
     bool graphReady, show = true;
     readonly List<Vector2> pts = new List<Vector2>();
@@ -122,18 +136,116 @@ public class RouteGuide : MonoBehaviour
         if (!graphReady) return;
 
         var m = MissionManager.Instance;
-        bool active = show && m != null && m.State == MissionState.Active && m.Destination != null;
+        bool mission = m != null && m.State == MissionState.Active && m.Destination != null;
+
+        if (hasWaypoint && !GameState.Paused && player != null)
+        {
+            Vector3 d = waypoint - player.position;
+            d.y = 0f;
+            if (d.magnitude <= arriveRadius)
+            {
+                arrivedText = string.IsNullOrEmpty(waypointName) ? "You have arrived" : "Arrived: " + waypointName;
+                arrivedUntil = Time.time + 3f;
+                ClearWaypoint();
+            }
+        }
+
+        bool active = show && (mission || hasWaypoint);
         worldLine.gameObject.SetActive(active);
         mapLine.gameObject.SetActive(active);
         if (!active) { lastDest = null; RouteLength = 0f; return; }
         if (GameState.Paused) return;
 
-        if (m.Destination != lastDest || Time.time >= nextRefresh)
+        // A mission always wins over a waypoint you set by hand
+        Transform dest = mission ? m.Destination : null;
+        if (dest != lastDest || Time.time >= nextRefresh)
         {
-            lastDest = m.Destination;
+            lastDest = dest;
             nextRefresh = Time.time + refreshSeconds;
-            Recalculate(m.Destination.position);
+            Recalculate(mission ? m.Destination.position : waypoint);
         }
+    }
+
+    /// <summary>True when a waypoint set from the map is being followed.</summary>
+    public bool HasWaypoint { get { return hasWaypoint; } }
+
+    /// <summary>Where that waypoint is (only meaningful when HasWaypoint is true).</summary>
+    public Vector3 Waypoint { get { return waypoint; } }
+
+    /// <summary>Follow a place picked on the map. The line follows the roads to the nearest road point,
+    /// then goes straight on to the exact place (so a place in a forest gets a line all the way to it).</summary>
+    public void SetWaypoint(Vector3 position) { SetWaypoint(position, ""); }
+
+    public void SetWaypoint(Vector3 position, string placeName)
+    {
+        waypoint = position;
+        waypointName = placeName ?? "";
+        hasWaypoint = true;
+        show = true;
+        lastDest = null;
+        nextRefresh = 0f;
+        if (graphReady && player != null)
+        {
+            worldLine.gameObject.SetActive(true);
+            mapLine.gameObject.SetActive(true);
+            Recalculate(waypoint);                 // draw it at once, even while the map is open
+        }
+    }
+
+    /// <summary>Name of the picked place ("" when you clicked bare ground).</summary>
+    public string WaypointName { get { return waypointName; } }
+
+    /// <summary>Metres still to go to the waypoint: along the route, or straight when close. -1 = no waypoint.</summary>
+    public float WaypointDistance
+    {
+        get
+        {
+            if (!hasWaypoint || player == null) return -1f;
+            Vector3 d = waypoint - player.position;
+            d.y = 0f;
+            float straight = d.magnitude;
+            return (RouteLength > 0f && straight > 40f) ? Mathf.Max(RouteLength, straight) : straight;
+        }
+    }
+
+    public static string FormatDistance(float meters)
+    {
+        if (meters < 1000f) return Mathf.RoundToInt(meters) + " m";
+        return (meters / 1000f).ToString("0.0") + " km";
+    }
+
+    void OnGUI()
+    {
+        if (!showWaypointInfo || GameState.Paused) return;
+        var m = MissionManager.Instance;
+        bool missionRunning = m != null && m.State != MissionState.Idle;
+        string text = null;
+        if (Time.time < arrivedUntil) text = arrivedText;
+        else if (hasWaypoint && !missionRunning)
+        {
+            string dist = FormatDistance(WaypointDistance);
+            text = string.IsNullOrEmpty(waypointName) ? dist + " left" : waypointName + "   -   " + dist + " left";
+        }
+        if (text == null) return;
+
+        float ui = Screen.height / 1080f;
+        if (infoStyle == null) infoStyle = new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleCenter, fontStyle = FontStyle.Bold };
+        infoStyle.fontSize = Mathf.RoundToInt(26 * ui);
+        Vector2 size = infoStyle.CalcSize(new GUIContent(text));
+        Rect box = new Rect((Screen.width - size.x) * 0.5f - 18 * ui, 64 * ui, size.x + 36 * ui, size.y + 12 * ui);
+        GUI.color = new Color(0f, 0f, 0f, 0.55f);
+        GUI.DrawTexture(box, Texture2D.whiteTexture);
+        GUI.color = Color.white;
+        infoStyle.normal.textColor = new Color(0.55f, 0.9f, 1f);
+        GUI.Label(box, text, infoStyle);
+    }
+
+    public void ClearWaypoint()
+    {
+        waypointName = "";
+        hasWaypoint = false;
+        RouteLength = 0f;
+        lastDest = null;
     }
 
     void Recalculate(Vector3 dest)
@@ -142,8 +254,8 @@ public class RouteGuide : MonoBehaviour
         Vector2 to = new Vector2(dest.x, dest.z);
 
         var path = new List<Vector2> { from };
-        int a = Nearest(from), b = Nearest(to);
-        if (a >= 0 && b >= 0) FindPath(a, b, path);       // adds the road points between
+        int a = Nearest(from, false), b = Nearest(to, false);          // the line may use footpaths too
+        if (a >= 0 && b >= 0) FindPath(a, b, path, true);             // adds the road points between
         path.Add(to);
         Draw(path);
     }
@@ -200,8 +312,8 @@ public class RouteGuide : MonoBehaviour
         if (!graphReady) return false;
         Vector2 a2 = new Vector2(from.x, from.z), b2 = new Vector2(to.x, to.z);
         path.Add(a2);
-        int a = Nearest(a2), b = Nearest(b2);
-        bool ok = a >= 0 && b >= 0 && FindPath(a, b, path);
+        int a = Nearest(a2, true), b = Nearest(b2, true);
+        bool ok = a >= 0 && b >= 0 && FindPath(a, b, path, false);
         path.Add(b2);
         return ok;
     }
@@ -211,7 +323,7 @@ public class RouteGuide : MonoBehaviour
     {
         point = position;
         if (!graphReady) return false;
-        int i = Nearest(new Vector2(position.x, position.z));
+        int i = Nearest(new Vector2(position.x, position.z), true);
         if (i < 0) return false;
         point = new Vector3(nodePos[i].x, position.y, nodePos[i].y);
         return true;
@@ -234,6 +346,16 @@ public class RouteGuide : MonoBehaviour
         return 0f;
     }
 
+    // Footpaths, steps, pedestrian streets: not for cars, but the route line may use them for the last bit.
+    static bool IsWalkOnly(string type)
+    {
+        switch (type)
+        {
+            case "pedestrian": case "footway": case "path": case "steps": case "cycleway": case "bridleway": case "corridor": return true;
+        }
+        return false;
+    }
+
     static long Key(int a, int b) { return ((long)a << 32) | (uint)b; }
 
     void BuildGraph(OsmWorldData data)
@@ -246,9 +368,13 @@ public class RouteGuide : MonoBehaviour
         foreach (var road in data.roads)
         {
             float f = Factor(road.type);
+            bool walk = false;
+            if (f <= 0f && IsWalkOnly(road.type)) { f = 3f; walk = true; }      // expensive, so cars' routes avoid them
             if (f <= 0f || road.points == null || road.points.Length < 2) continue;
+            bool special = road.bridge || road.tunnel;
 
             int prev = Node(road.points[0]);
+            MarkNode(prev, walk, special);
             for (int i = 1; i < road.points.Length; i++)
             {
                 Vector2 a = road.points[i - 1], b = road.points[i];
@@ -256,24 +382,81 @@ public class RouteGuide : MonoBehaviour
                 for (int s = 1; s <= steps; s++)
                 {
                     int cur = Node(Vector2.Lerp(a, b, s / (float)steps));
-                    if (cur != prev) Link(prev, cur, f);
+                    MarkNode(cur, walk, special);
+                    if (cur != prev) Link(prev, cur, f, walk);
                     prev = cur;
                 }
             }
         }
 
-        // Keep only the biggest connected network, so we never snap onto an isolated bit of road
         int n = nodePos.Count;
+
+        // Roads that end next to another road without sharing a point (a side street ending beside a long road, a small gap)
+        // would stay cut off. Join points of different networks that are closer than 10 m.
+        int bestComp, bestSize;
+        int[] comp = Components(n, out bestComp, out bestSize);
+        int bridges = 0;
+        for (int i = 0; i < n; i++)
+        {
+            if (noBridge.Contains(i)) continue;
+            int cx = Mathf.FloorToInt(nodePos[i].x / Cell), cz = Mathf.FloorToInt(nodePos[i].y / Cell);
+            int best = -1;
+            float bestD = BridgeDistance;
+            for (int dz = -1; dz <= 1; dz++)
+                for (int dx = -1; dx <= 1; dx++)
+                {
+                    List<int> list;
+                    if (!grid.TryGetValue(Key(cx + dx, cz + dz), out list)) continue;
+                    foreach (int j in list)
+                    {
+                        if (comp[j] == comp[i] || noBridge.Contains(j)) continue;
+                        float d = Vector2.Distance(nodePos[i], nodePos[j]);
+                        if (d < bestD) { bestD = d; best = j; }
+                    }
+                }
+            if (best >= 0) { Link(i, best, 1.5f, !drivable[i] || !drivable[best]); bridges++; }
+        }
+        comp = Components(n, out bestComp, out bestSize);
+
+        // Keep only the biggest connected network, so we never snap onto an isolated bit of road
+        inMain = new bool[n];
+        for (int i = 0; i < n; i++) inMain[i] = comp[i] == bestComp;
+
+        g = new float[n];
+        came = new int[n];
+        stamp = new int[n];
+        done = new int[n];
+        Debug.Log("RouteGuide: road graph with " + n + " points, main network " + bestSize + ", " + bridges + " small gaps joined.");
+    }
+
+    const float BridgeDistance = 10f;
+
+    void MarkNode(int node, bool walk, bool special)
+    {
+        while (drivableList.Count <= node) drivableList.Add(false);
+        if (!walk) drivableList[node] = true;
+        if (special) noBridge.Add(node);
+    }
+    readonly List<bool> drivableList = new List<bool>();
+
+    int[] Components(int n, out int bestComp, out int bestSize)
+    {
+        if (drivable == null || drivable.Length != n)
+        {
+            drivable = new bool[n];
+            for (int i = 0; i < n && i < drivableList.Count; i++) drivable[i] = drivableList[i];
+        }
         var comp = new int[n];
         for (int i = 0; i < n; i++) comp[i] = -1;
-        int bestComp = -1, bestSize = 0, id = 0;
+        bestComp = -1; bestSize = 0;
+        int id = 0;
         var stack = new Stack<int>();
-        for (int s = 0; s < n; s++)
+        for (int s0 = 0; s0 < n; s0++)
         {
-            if (comp[s] >= 0) continue;
+            if (comp[s0] >= 0) continue;
             int size = 0;
-            comp[s] = id;
-            stack.Push(s);
+            comp[s0] = id;
+            stack.Push(s0);
             while (stack.Count > 0)
             {
                 int u = stack.Pop();
@@ -284,14 +467,7 @@ public class RouteGuide : MonoBehaviour
             if (size > bestSize) { bestSize = size; bestComp = id; }
             id++;
         }
-        inMain = new bool[n];
-        for (int i = 0; i < n; i++) inMain[i] = comp[i] == bestComp;
-
-        g = new float[n];
-        came = new int[n];
-        stamp = new int[n];
-        done = new int[n];
-        Debug.Log("RouteGuide: road graph with " + n + " points, main network " + bestSize + ".");
+        return comp;
     }
 
     int Node(Vector2 p)
@@ -312,15 +488,15 @@ public class RouteGuide : MonoBehaviour
         return id;
     }
 
-    void Link(int a, int b, float factor)
+    void Link(int a, int b, float factor, bool walk)
     {
         float c = Vector2.Distance(nodePos[a], nodePos[b]) * factor;
-        adj[a].Add(new Edge { to = b, cost = c });
-        adj[b].Add(new Edge { to = a, cost = c });
+        adj[a].Add(new Edge { to = b, cost = c, walk = walk });
+        adj[b].Add(new Edge { to = a, cost = c, walk = walk });
     }
 
     // Nearest road point (in the main network) to a world position, or -1
-    int Nearest(Vector2 p)
+    int Nearest(Vector2 p, bool needDrive)
     {
         int cx = Mathf.FloorToInt(p.x / Cell), cz = Mathf.FloorToInt(p.y / Cell);
         int best = -1;
@@ -335,7 +511,7 @@ public class RouteGuide : MonoBehaviour
                     if (!grid.TryGetValue(Key(cx + dx, cz + dz), out list)) continue;
                     foreach (int i in list)
                     {
-                        if (!inMain[i]) continue;
+                        if (!inMain[i] || (needDrive && !drivable[i])) continue;
                         float d = Vector2.Distance(nodePos[i], p);
                         if (d < bestD) { bestD = d; best = i; }
                     }
@@ -348,7 +524,7 @@ public class RouteGuide : MonoBehaviour
     // ---------------------------------------------------------------- A*
 
     // Appends the road points from start to goal to 'result'. Returns false if there is no way.
-    bool FindPath(int start, int goal, List<Vector2> result)
+    bool FindPath(int start, int goal, List<Vector2> result, bool allowWalk)
     {
         searchId++;
         heap.Clear();
@@ -370,6 +546,7 @@ public class RouteGuide : MonoBehaviour
             foreach (var e in adj[u])
             {
                 if (done[e.to] == searchId) continue;
+                if (e.walk && !allowWalk) continue;
                 float ng = g[u] + e.cost;
                 if (stamp[e.to] != searchId || ng < g[e.to])
                 {

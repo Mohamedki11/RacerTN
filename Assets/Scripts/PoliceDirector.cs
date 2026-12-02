@@ -36,6 +36,10 @@ public class PoliceDirector : MonoBehaviour
     [SerializeField] float loseSeconds = 12f;
     [SerializeField] int fineOutsideMission = 50;
 
+    // Set by the mission (MissionManager). 1 / -1 / 1 = the normal values above.
+    float heatMultiplier = 1f, copSpeedMultiplier = 1f;
+    int copLimit = -1;
+
     public float Heat { get; private set; }
     public float Busted { get; private set; }
     public bool Chasing { get; private set; }
@@ -60,6 +64,43 @@ public class PoliceDirector : MonoBehaviour
         if (policePrefab == null) Debug.LogWarning("PoliceDirector: drag the police car prefab into 'Police Prefab'.");
     }
 
+    /// <summary>A mission starts: starting heat, how fast heat grows, most cops at once (-1 = normal), cop speed.</summary>
+    public void BeginMission(float startHeat, float heatMult, int maxCopsOverride, float copSpeedMult)
+    {
+        Heat = Mathf.Clamp01(startHeat);
+        heatMultiplier = Mathf.Max(0f, heatMult);
+        copLimit = maxCopsOverride;
+        copSpeedMultiplier = Mathf.Max(0.1f, copSpeedMult);
+    }
+
+    /// <summary>The mission is over: back to the normal settings.</summary>
+    public void EndMission()
+    {
+        heatMultiplier = 1f;
+        copLimit = -1;
+        copSpeedMultiplier = 1f;
+    }
+
+    public void SetHeat(float value)
+    {
+        if (!Chasing) Heat = Mathf.Clamp01(value);
+    }
+
+    /// <summary>Event: police appear now (an ambush). Starts a chase if there is none.</summary>
+    public void SpawnCopsNow(int count)
+    {
+        if (player == null || count <= 0) return;
+        if (!Chasing)
+        {
+            Chasing = true;
+            chaseTime = 0f;
+            loseTimer = 0f;
+            Busted = 0f;
+            Heat = 1f;
+        }
+        for (int i = 0; i < count; i++) SpawnCop();
+    }
+
     public void AddHeat(float amount)
     {
         if (!Chasing && allowed) Heat = Mathf.Clamp01(Heat + amount);
@@ -81,7 +122,7 @@ public class PoliceDirector : MonoBehaviour
         if (!Chasing)
         {
             float kmh = playerBody.linearVelocity.magnitude * 3.6f;
-            if (kmh > speedLimitKmh) Heat += heatPerSecondAt30Over * ((kmh - speedLimitKmh) / 30f) * Time.deltaTime;
+            if (kmh > speedLimitKmh) Heat += heatPerSecondAt30Over * heatMultiplier * ((kmh - speedLimitKmh) / 30f) * Time.deltaTime;
             else Heat -= heatCoolPerSecond * Time.deltaTime;
             Heat = Mathf.Clamp01(Heat);
             if (Heat >= 1f) StartChase();
@@ -103,7 +144,8 @@ public class PoliceDirector : MonoBehaviour
     void UpdateChase()
     {
         chaseTime += Time.deltaTime;
-        if (cops.Count < maxCops && chaseTime > secondCopDelay * cops.Count) SpawnCop();
+        int limit = copLimit >= 0 ? copLimit : maxCops;
+        if (cops.Count < limit && chaseTime > secondCopDelay * cops.Count) SpawnCop();
 
         float nearest = float.MaxValue;
         foreach (var cop in cops)
@@ -157,6 +199,7 @@ public class PoliceDirector : MonoBehaviour
             Vector3 toPlayer = player.position - p;
             toPlayer.y = 0f;
             ai.Target = player;
+            ai.SpeedMultiplier = copSpeedMultiplier;
             ai.Chasing = true;
             ai.Place(p, Quaternion.LookRotation(toPlayer).eulerAngles.y);
             cops.Add(ai);

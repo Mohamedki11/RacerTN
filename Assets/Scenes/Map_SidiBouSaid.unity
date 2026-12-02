@@ -363,6 +363,9 @@ GameObject:
   - component: {fileID: 72082414}
   - component: {fileID: 72082413}
   - component: {fileID: 72082412}
+  - component: {fileID: 72082415}
+  - component: {fileID: 72082417}
+  - component: {fileID: 72082416}
   m_Layer: 0
   m_Name: Mission_1_CafePackage
   m_TagString: Untagged
@@ -379,11 +382,13 @@ Transform:
   m_GameObject: {fileID: 72082410}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 4773.4, y: 57.902016, z: 5350.8}
+  m_LocalPosition: {x: 4784, y: 63.1, z: 5401}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 97243369}
+  - {fileID: 1676565989}
+  - {fileID: 1052985761}
   m_Father: {fileID: 1645629477}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &72082412
@@ -420,6 +425,12 @@ MonoBehaviour:
   reward: 150
   dropoff: {fileID: 1805853034}
   dropoffRadius: 10
+  storyOrder: 0
+  startHour: -1
+  startHeat: 0
+  heatMultiplier: 1
+  maxCops: -1
+  copSpeedMultiplier: 1
   cargoName: Crates
   fragility: 0.6
   briefing:
@@ -468,6 +479,73 @@ SphereCollider:
   serializedVersion: 3
   m_Radius: 6
   m_Center: {x: 0, y: 0, z: 0}
+--- !u!114 &72082415
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 72082410}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 748b4ba1f37fa564b9d8d01538ce4aa4, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::MissionEvent
+  trigger: 4
+  seconds: 100
+  stopNumber: 1
+  cargoLevel: 0.859
+  lines:
+  - speaker: king
+    text: yoo
+    voice: {fileID: 0}
+  - speaker: 
+    text: 
+    voice: {fileID: 0}
+  spawnCops: 2
+  setHeat: -1
+  setHour: -1
+  addSeconds: 0
+--- !u!114 &72082416
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 72082410}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e9bdb334464997d4da921756a362d03a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::MissionStop
+  label: "Sidi Bou Sa\xEFd"
+  radius: 10
+  bonusSeconds: 0
+  isCheckpoint: 0
+  onArrive: []
+  placeName: "Sidi Bou Sa\xEFd"
+  autoVisual: 1
+  color: {r: 1, g: 0.8, b: 0.15, a: 1}
+--- !u!114 &72082417
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 72082410}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e9bdb334464997d4da921756a362d03a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::MissionStop
+  label: Amilcar
+  radius: 10
+  bonusSeconds: 0
+  isCheckpoint: 0
+  onArrive: []
+  placeName: Amilcar
+  autoVisual: 1
+  color: {r: 1, g: 0.8, b: 0.15, a: 1}
 --- !u!1 &79414999
 GameObject:
   m_ObjectHideFlags: 0
@@ -807,6 +885,679 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0.57, y: -89.688, z: -9.142}
+--- !u!1 &226045103
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 226045104}
+  m_Layer: 0
+  m_Name: "Place_Caf\xE9t\xE9ria Mimosas"
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &226045104
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 226045103}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 4220.571, y: 28.9772, z: 5918.453}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1224547500}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &236824375
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 236824377}
+  - component: {fileID: 236824376}
+  m_Layer: 0
+  m_Name: WorldMap
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &236824376
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 236824375}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6e767b8e8203a42458e307f00bec33f4, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::WorldMap
+  mapTexture: {fileID: 2800000, guid: 820d150a85b6db54894adf18ec269bc0, type: 3}
+  worldMin: {x: 4000, y: 4000}
+  worldMax: {x: 6000, y: 6000}
+  labels:
+  - name: "Sidi Bou Sa\xEFd"
+    kind: district
+    position: {x: 5539.568, y: 4954.8887}
+    importance: 100
+    tier: 0
+  - name: Amilcar
+    kind: district
+    position: {x: 4653.3945, y: 4780.569}
+    importance: 100
+    tier: 0
+  - name: Basilique Majorum
+    kind: historic
+    position: {x: 4199.1143, y: 4538.033}
+    importance: 75
+    tier: 1
+  - name: "\u0645\u0631\u0633\u0649 \u0633\u064A\u062F\u064A \u0628\u0648\u0633\u0639\u064A\u062F"
+    kind: attraction
+    position: {x: 5544.097, y: 4800.4775}
+    importance: 75
+    tier: 1
+  - name: Basilique Saint Cyprian
+    kind: historic
+    position: {x: 4499.977, y: 4158.7305}
+    importance: 75
+    tier: 1
+  - name: Phare de Cap Carthage
+    kind: historic
+    position: {x: 5527.5938, y: 5123.0825}
+    importance: 75
+    tier: 1
+  - name: Jardin Publique
+    kind: park
+    position: {x: 5271.492, y: 4849.251}
+    importance: 60
+    tier: 1
+  - name: "\xC9cole Nationale d'Architecture et d'Urbanisme (ENAU)"
+    kind: park
+    position: {x: 4535.35, y: 5134.4814}
+    importance: 60
+    tier: 1
+  - name: "Universit\xE9 de Carthage"
+    kind: park
+    position: {x: 4263.824, y: 5054.8022}
+    importance: 60
+    tier: 1
+  - name: Amilcar Beach
+    kind: beach
+    position: {x: 4853.6084, y: 4029.985}
+    importance: 60
+    tier: 1
+  - name: Paroisse Saint Cyprien de Carthage
+    kind: park
+    position: {x: 4617.754, y: 5491.739}
+    importance: 60
+    tier: 1
+  - name: "Parc Sidi Bou Sa\xEFd"
+    kind: park
+    position: {x: 4347.409, y: 5370.122}
+    importance: 60
+    tier: 1
+  - name: "Plage Sidi Bou Sa\xEFd"
+    kind: beach
+    position: {x: 5389.629, y: 4364.067}
+    importance: 60
+    tier: 1
+  - name: Club Elyssa
+    kind: park
+    position: {x: 4404.3105, y: 5500.812}
+    importance: 60
+    tier: 1
+  - name: "Cimeti\xE8re de Sidi Bou Sa\xEFd"
+    kind: cemetery
+    position: {x: 5577.1636, y: 5035.307}
+    importance: 60
+    tier: 1
+  - name: Villa Impasse Hannibal
+    kind: hotel
+    position: {x: 4828.6587, y: 4603.452}
+    importance: 50
+    tier: 2
+  - name: La Villa Bleue
+    kind: hotel
+    position: {x: 5852.9517, y: 4841.4717}
+    importance: 50
+    tier: 2
+  - name: Studio Dar Zembra
+    kind: hotel
+    position: {x: 5443.568, y: 4977.7495}
+    importance: 50
+    tier: 2
+  - name: La Menara
+    kind: hotel
+    position: {x: 5246.825, y: 5138.919}
+    importance: 50
+    tier: 2
+  - name: La Chambre Verte
+    kind: hotel
+    position: {x: 5532.7114, y: 4943.4136}
+    importance: 50
+    tier: 2
+  - name: Maison Chaabaine
+    kind: hotel
+    position: {x: 4793.0747, y: 4658.962}
+    importance: 50
+    tier: 2
+  - name: Jamaa Al Ghofrane
+    kind: worship
+    position: {x: 5096.976, y: 4875.123}
+    importance: 50
+    tier: 2
+  - name: Sidi Abu Said
+    kind: museum
+    position: {x: 5696.0815, y: 4892.2544}
+    importance: 50
+    tier: 2
+  - name: Villa Sidi Bou Said
+    kind: hotel
+    position: {x: 5201.727, y: 4632.1504}
+    importance: 50
+    tier: 3
+  - name: Dar El Fell
+    kind: hotel
+    position: {x: 5494.4165, y: 4921.585}
+    importance: 50
+    tier: 2
+  - name: Galerie Saladin
+    kind: museum
+    position: {x: 5086.6646, y: 4803.252}
+    importance: 50
+    tier: 2
+  - name: "Mosqu\xE9e De Sidi Bou Said"
+    kind: worship
+    position: {x: 5505.3545, y: 4949.3486}
+    importance: 50
+    tier: 3
+  - name: 37
+    kind: hotel
+    position: {x: 4470.8994, y: 4871.069}
+    importance: 50
+    tier: 2
+  - name: Dar El-Annabi
+    kind: museum
+    position: {x: 5391.908, y: 4938.564}
+    importance: 50
+    tier: 2
+  - name: "Galerie H\xE9di Turki"
+    kind: museum
+    position: {x: 5377.277, y: 4919.698}
+    importance: 50
+    tier: 2
+  - name: "H\xF4tel Dar Sa\xEFd"
+    kind: hotel
+    position: {x: 5583.1997, y: 4965.482}
+    importance: 50
+    tier: 2
+  - name: Berber Suite
+    kind: hotel
+    position: {x: 5408.1353, y: 4922.5283}
+    importance: 50
+    tier: 2
+  - name: Ennejma Ezzahra
+    kind: museum
+    position: {x: 5474.6504, y: 4752.435}
+    importance: 50
+    tier: 2
+  - name: Galerie A.Gorgi (ex Galerie Ammar Farhat)
+    kind: museum
+    position: {x: 5357.316, y: 4940.2954}
+    importance: 50
+    tier: 2
+  - name: Marabout Sidi Ghimrini
+    kind: worship
+    position: {x: 5310.3525, y: 4973.159}
+    importance: 50
+    tier: 2
+  - name: galerie ghaya
+    kind: museum
+    position: {x: 4933.8003, y: 4845.424}
+    importance: 50
+    tier: 2
+  - name: Villa Punique hotel
+    kind: hotel
+    position: {x: 4740.211, y: 5017.101}
+    importance: 50
+    tier: 2
+  - name: "H\xF4tel Amilcar"
+    kind: hotel
+    position: {x: 4814.702, y: 4246.3716}
+    importance: 50
+    tier: 3
+  - name: "H\xF4tel Sidi Bou Said"
+    kind: hotel
+    position: {x: 5011.3994, y: 5641.4355}
+    importance: 50
+    tier: 3
+  - name: "\xC9cole Polytechnique de Tunisie"
+    kind: school
+    position: {x: 4552.2266, y: 5905.0923}
+    importance: 35
+    tier: 2
+  - name: "Lyc\xE9e Essaada (Ali Douagi/ Ibn Abi Dhiaf)"
+    kind: school
+    position: {x: 4159.868, y: 5699.8696}
+    importance: 35
+    tier: 2
+  - name: "\xC9cole primaire priv\xE9e Da Vinci School"
+    kind: school
+    position: {x: 4155.608, y: 5917.077}
+    importance: 35
+    tier: 2
+  - name: "Lyc\xE9e Gustave Flaubert"
+    kind: school
+    position: {x: 4298.104, y: 5953.312}
+    importance: 35
+    tier: 2
+  - name: Galerie "Le Violon Bleu"
+    kind: arts
+    position: {x: 5548.502, y: 5035.1904}
+    importance: 35
+    tier: 2
+  - name: "\xC9cole Priv\xE9 Archev\xEAch\xE9"
+    kind: school
+    position: {x: 4669.158, y: 5526.38}
+    importance: 35
+    tier: 2
+  - name: La Saydia
+    kind: sports
+    position: {x: 4988.8086, y: 5011.6753}
+    importance: 35
+    tier: 2
+  - name: Institut Superieur d'Hotelerie et de Tourisme de Sidi Dhrif
+    kind: school
+    position: {x: 5019.3086, y: 5482.314}
+    importance: 35
+    tier: 2
+  - name: Institution Laghmani
+    kind: school
+    position: {x: 4527.0474, y: 5435.667}
+    importance: 35
+    tier: 2
+  - name: Palais Ennejma Ezzahra
+    kind: arts
+    position: {x: 5453.973, y: 4782.829}
+    importance: 35
+    tier: 2
+  - name: "\xC9cole Primaire carthage amilcar"
+    kind: school
+    position: {x: 4473.4834, y: 4728.3306}
+    importance: 35
+    tier: 3
+  - name: "march\xE9 sidi bou said"
+    kind: market
+    position: {x: 5006.9634, y: 4789.6353}
+    importance: 35
+    tier: 3
+  - name: La Police Environnementale
+    kind: police
+    position: {x: 5190.8853, y: 4696.572}
+    importance: 35
+    tier: 2
+  - name: Club Nautique de Sidi bou Said
+    kind: sports
+    position: {x: 5662.5303, y: 4575.775}
+    importance: 35
+    tier: 3
+  - name: "\xC9cole Nationale Tunisienne de Tatouage"
+    kind: school
+    position: {x: 4215.7646, y: 5968.658}
+    importance: 35
+    tier: 2
+  - name: Bureau de Poste Amilcar
+    kind: post_office
+    position: {x: 4431.8115, y: 4724.726}
+    importance: 35
+    tier: 3
+  - name: La Poste Tunisienne
+    kind: post_office
+    position: {x: 5149.8623, y: 4797.881}
+    importance: 35
+    tier: 2
+  - name: "Nasser R\xE9cup\xE9ration"
+    kind: restaurant
+    position: {x: 4484.149, y: 4994.1514}
+    importance: 20
+    tier: 3
+  - name: "Caf\xE9 Plage Sidi Bousaid"
+    kind: cafe
+    position: {x: 5585.397, y: 4486.096}
+    importance: 20
+    tier: 3
+  - name: Le Pirate
+    kind: restaurant
+    position: {x: 5661.0503, y: 4642.682}
+    importance: 20
+    tier: 3
+  - name: Pizza's
+    kind: restaurant
+    position: {x: 5023.2085, y: 4892.5317}
+    importance: 20
+    tier: 3
+  - name: "\u0627\u0644\u062E\u064A\u0631\u0627\u062A \u0627\u0644\u0633\u0628\u0639\u0629"
+    kind: fast_food
+    position: {x: 5075.8584, y: 4788.7256}
+    importance: 20
+    tier: 3
+  - name: jasmin cafe
+    kind: cafe
+    position: {x: 4895.0127, y: 4948.019}
+    importance: 20
+    tier: 3
+  - name: BIAT
+    kind: bank
+    position: {x: 4849.701, y: 5043.136}
+    importance: 20
+    tier: 3
+  - name: Coste
+    kind: cafe
+    position: {x: 4847.5967, y: 5055.5874}
+    importance: 20
+    tier: 3
+  - name: "Mores Caf\xE9"
+    kind: cafe
+    position: {x: 4827.0986, y: 4998.3906}
+    importance: 20
+    tier: 3
+  - name: Il Giloso
+    kind: cafe
+    position: {x: 5287.928, y: 4920.0312}
+    importance: 20
+    tier: 3
+  - name: "Vita Caf\xE9"
+    kind: cafe
+    position: {x: 5387.9937, y: 4916.358}
+    importance: 20
+    tier: 3
+  - name: Le Glacier
+    kind: cafe
+    position: {x: 5763.51, y: 4613.4497}
+    importance: 20
+    tier: 3
+  - name: Dar Zarrouk
+    kind: restaurant
+    position: {x: 5558.365, y: 4906.916}
+    importance: 20
+    tier: 3
+  - name: Pharmacie Taieb
+    kind: pharmacy
+    position: {x: 4504.977, y: 4945.589}
+    importance: 20
+    tier: 3
+  - name: "Caf\xE9 Sidi Azizi"
+    kind: cafe
+    position: {x: 5432.182, y: 4884.2085}
+    importance: 20
+    tier: 3
+  - name: Au Beau Vieux Temps
+    kind: restaurant
+    position: {x: 5627.3574, y: 4940.63}
+    importance: 20
+    tier: 3
+  - name: Total
+    kind: fuel
+    position: {x: 4388.1465, y: 4155.4287}
+    importance: 20
+    tier: 3
+  - name: UIB
+    kind: bank
+    position: {x: 4984.0225, y: 4752.514}
+    importance: 20
+    tier: 3
+  - name: Pizza Pesto
+    kind: restaurant
+    position: {x: 4017.7021, y: 5815.69}
+    importance: 20
+    tier: 3
+  - name: Cafe-Restaurant Chargui
+    kind: restaurant
+    position: {x: 5456.006, y: 4938.556}
+    importance: 20
+    tier: 3
+  - name: "Caf\xE9 des Nattes"
+    kind: cafe
+    position: {x: 5473.266, y: 4960.2305}
+    importance: 20
+    tier: 3
+  - name: "Hammadi caf\xE9 lyhoud"
+    kind: cafe
+    position: {x: 5066.666, y: 4826.845}
+    importance: 20
+    tier: 3
+  - name: Le Tam Tam
+    kind: restaurant
+    position: {x: 5008.301, y: 4901.3984}
+    importance: 20
+    tier: 3
+  - name: Banque Zitouna
+    kind: bank
+    position: {x: 5150.0635, y: 4833.047}
+    importance: 20
+    tier: 3
+  - name: "High coffee Shop \u0627\u0644\u0642\u0647\u0648\u0629 \u0627\u0644\u0639\u0627\u0644\u064A\u0629"
+    kind: cafe
+    position: {x: 5442.9526, y: 4957.563}
+    importance: 20
+    tier: 3
+  - name: Le Chergui
+    kind: fast_food
+    position: {x: 5472.0728, y: 4938.298}
+    importance: 20
+    tier: 3
+  - name: "Caf\xE9t\xE9ria Mimosas"
+    kind: cafe
+    position: {x: 4220.571, y: 5918.453}
+    importance: 20
+    tier: 3
+  - name: "Caf\xE9 Sidi Chebaane"
+    kind: cafe
+    position: {x: 5736.6943, y: 4844.149}
+    importance: 20
+    tier: 3
+  - name: Dar Dallaji
+    kind: cafe
+    position: {x: 5252.231, y: 4891.479}
+    importance: 20
+    tier: 3
+  - name: Ayam Zaman Restaurant
+    kind: restaurant
+    position: {x: 5660.096, y: 4930.441}
+    importance: 20
+    tier: 3
+  - name: The Lounge Dar Zarrouk
+    kind: cafe
+    position: {x: 5605.5293, y: 4887.9263}
+    importance: 20
+    tier: 3
+  - name: M.G. SIDI BOU SAID
+    kind: bus_stop
+    position: {x: 4996.6562, y: 4755.2886}
+    importance: 20
+    tier: 3
+  - name: samsoun
+    kind: fast_food
+    position: {x: 4423.412, y: 4885.152}
+    importance: 20
+    tier: 3
+  - name: "\u0639\u0631\u0648\u0633 \u0644\u0628\u0646\u0627\u0646"
+    kind: restaurant
+    position: {x: 4700.6323, y: 5169.8477}
+    importance: 20
+    tier: 3
+  - name: White
+    kind: cafe
+    position: {x: 4793.663, y: 5100.6987}
+    importance: 20
+    tier: 3
+  - name: l'architecte
+    kind: cafe
+    position: {x: 4628.733, y: 5019.0103}
+    importance: 20
+    tier: 3
+  - name: "\u0645\u0644\u0627\u0648\u064A"
+    kind: restaurant
+    position: {x: 4593.6924, y: 5038.3086}
+    importance: 20
+    tier: 3
+  - name: "Ben Rahim - \u0628\u0646 \u0631\u062D\u064A\u0645"
+    kind: cafe
+    position: {x: 5105.754, y: 4819.255}
+    importance: 20
+    tier: 3
+  - name: Chez Christine
+    kind: fast_food
+    position: {x: 5084.079, y: 4801.3765}
+    importance: 20
+    tier: 3
+  - name: Malibu
+    kind: restaurant
+    position: {x: 4881.035, y: 5019.3813}
+    importance: 20
+    tier: 3
+  - name: BURGER STOP - Tunis
+    kind: restaurant
+    position: {x: 4636.7036, y: 5196.4814}
+    importance: 20
+    tier: 3
+  - name: Pharmacie Bassem Miled
+    kind: pharmacy
+    position: {x: 5024.4033, y: 4744.7905}
+    importance: 20
+    tier: 3
+  - name: Pharmacie de Nuit Houissa
+    kind: pharmacy
+    position: {x: 4991.5923, y: 4756.7534}
+    importance: 20
+    tier: 3
+  - name: restaurant haiti
+    kind: restaurant
+    position: {x: 4507.206, y: 4978.0825}
+    importance: 20
+    tier: 3
+  - name: Dabdoub
+    kind: cafe
+    position: {x: 4547.0435, y: 5044.4346}
+    importance: 20
+    tier: 3
+  - name: "caf\xE9 Aziz"
+    kind: cafe
+    position: {x: 4552.8564, y: 5015.4146}
+    importance: 20
+    tier: 3
+  - name: Big Time
+    kind: restaurant
+    position: {x: 4479.0312, y: 4954.478}
+    importance: 20
+    tier: 3
+  - name: Le Cliff
+    kind: restaurant
+    position: {x: 4922.4688, y: 5918.4097}
+    importance: 20
+    tier: 3
+  - name: "Caf\xE9 Hadj Amor"
+    kind: cafe
+    position: {x: 5473.8203, y: 4973.2773}
+    importance: 20
+    tier: 3
+  - name: "Caf\xE9 Essaad"
+    kind: cafe
+    position: {x: 5442.8726, y: 4937.3213}
+    importance: 20
+    tier: 3
+  - name: "Keens Caf\xE9"
+    kind: cafe
+    position: {x: 5012.028, y: 4724.515}
+    importance: 20
+    tier: 3
+  - name: "Ra\xEFs Labhar"
+    kind: restaurant
+    position: {x: 5047.469, y: 4795.817}
+    importance: 20
+    tier: 3
+  - name: "L\u2019oceana"
+    kind: cafe
+    position: {x: 5295.3374, y: 4919.299}
+    importance: 20
+    tier: 3
+  - name: IJA COOL
+    kind: restaurant
+    position: {x: 4656.4263, y: 5198.8677}
+    importance: 20
+    tier: 3
+  - name: Pizza Positano
+    kind: fast_food
+    position: {x: 4720.515, y: 5187.437}
+    importance: 20
+    tier: 3
+  - name: "Le Grand Caf\xE9 Vert"
+    kind: cafe
+    position: {x: 4731.036, y: 5160.5366}
+    importance: 20
+    tier: 3
+  - name: "Delish\u2019s"
+    kind: restaurant
+    position: {x: 4745.1504, y: 5145.0557}
+    importance: 20
+    tier: 3
+  - name: "Cook\u2019s"
+    kind: cafe
+    position: {x: 5044.286, y: 4743.5806}
+    importance: 20
+    tier: 3
+  - name: Le Gourmet
+    kind: restaurant
+    position: {x: 4134.0933, y: 5930.66}
+    importance: 20
+    tier: 3
+  - name: Victor Hugo
+    kind: restaurant
+    position: {x: 4056.1572, y: 5835.6543}
+    importance: 20
+    tier: 3
+  - name: Time Out
+    kind: cafe
+    position: {x: 4690.147, y: 5191.488}
+    importance: 20
+    tier: 3
+  - name: monsoon
+    kind: restaurant
+    position: {x: 4417.8813, y: 4422.594}
+    importance: 20
+    tier: 3
+  extraLabels: []
+  openKey: 3
+  minViewMeters: 120
+  clickToSetWaypoint: 1
+--- !u!4 &236824377
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 236824375}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &246149976
 GameObject:
   m_ObjectHideFlags: 0
@@ -1027,6 +1778,12 @@ MonoBehaviour:
   reward: 100
   dropoff: {fileID: 1768007794}
   dropoffRadius: 10
+  storyOrder: 0
+  startHour: -1
+  startHeat: 0
+  heatMultiplier: 1
+  maxCops: -1
+  copSpeedMultiplier: 1
   cargoName: Cargo
   fragility: 1
   briefing: []
@@ -1375,15 +2132,15 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 2677084498757696580, guid: ff5c9d07cffdb144eb9490a38097e02b, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 4186.92
+      value: 4583
       objectReference: {fileID: 0}
     - target: {fileID: 2677084498757696580, guid: ff5c9d07cffdb144eb9490a38097e02b, type: 3}
       propertyPath: m_LocalPosition.y
-      value: 45.05
+      value: 48
       objectReference: {fileID: 0}
     - target: {fileID: 2677084498757696580, guid: ff5c9d07cffdb144eb9490a38097e02b, type: 3}
       propertyPath: m_LocalPosition.z
-      value: 4094.91
+      value: 5415
       objectReference: {fileID: 0}
     - target: {fileID: 2677084498757696580, guid: ff5c9d07cffdb144eb9490a38097e02b, type: 3}
       propertyPath: m_LocalRotation.w
@@ -1471,6 +2228,37 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 2677084498757696580, guid: ff5c9d07cffdb144eb9490a38097e02b, type: 3}
   m_PrefabInstance: {fileID: 653808309}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &676880505
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 676880506}
+  m_Layer: 0
+  m_Name: "Place_Caf\xE9 Cailloux"
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &676880506
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 676880505}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 4265.579, y: 0, z: 6034.0225}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1224547500}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &688678126
 GameObject:
   m_ObjectHideFlags: 0
@@ -1656,6 +2444,12 @@ MonoBehaviour:
   reward: 400
   dropoff: {fileID: 762759563}
   dropoffRadius: 10
+  storyOrder: 0
+  startHour: -1
+  startHeat: 0
+  heatMultiplier: 1
+  maxCops: -1
+  copSpeedMultiplier: 1
   cargoName: Glassware
   fragility: 1.8
   briefing:
@@ -2931,6 +3725,7 @@ GameObject:
   - component: {fileID: 961739756}
   - component: {fileID: 961739757}
   - component: {fileID: 961739758}
+  - component: {fileID: 961739759}
   m_Layer: 0
   m_Name: Main Camera
   m_TagString: MainCamera
@@ -3166,6 +3961,23 @@ MonoBehaviour:
   fastMultiplier: 4
   lookSensitivity: 0.12
   needRightMouseToLook: 1
+--- !u!114 &961739759
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 961739749}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ec6884327386cd948af195128b62d04e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::LookBack
+  key: 38
+  ahead: 7
+  height: 4
+  lookBehind: 12
+  lookHeight: 0.8
 --- !u!1 &977083658
 GameObject:
   m_ObjectHideFlags: 0
@@ -3371,6 +4183,58 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1028939479}
   m_Mesh: {fileID: 4300000, guid: c43fe1d38b46a704db5d8664a6c9aa62, type: 2}
+--- !u!1 &1052985760
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1052985761}
+  - component: {fileID: 1052985762}
+  m_Layer: 0
+  m_Name: sidi
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1052985761
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1052985760}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -56, y: 132.15898, z: -598}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 72082411}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1052985762
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1052985760}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e9bdb334464997d4da921756a362d03a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::MissionStop
+  label: "Sidi Bou Sa\xEFd"
+  radius: 10
+  bonusSeconds: 0
+  isCheckpoint: 0
+  onArrive: []
+  placeName: "Sidi Bou Sa\xEFd"
+  autoVisual: 1
+  color: {r: 1, g: 0.8, b: 0.15, a: 1}
 --- !u!1 &1069482464
 GameObject:
   m_ObjectHideFlags: 0
@@ -3388,6 +4252,7 @@ GameObject:
   - component: {fileID: 1069482471}
   - component: {fileID: 1069482472}
   - component: {fileID: 1069482473}
+  - component: {fileID: 1069482474}
   m_Layer: 0
   m_Name: Systems
   m_TagString: Untagged
@@ -3409,6 +4274,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::MissionManager
   player: {fileID: 0}
   cargoWarningLevel: 0.35
+  unlockAllStoryMissions: 0
 --- !u!114 &1069482466
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -3483,6 +4349,8 @@ MonoBehaviour:
   osmJson: {fileID: 4900000, guid: d9ae4c4ee5b8e974cb9db4b071d698e8, type: 3}
   player: {fileID: 0}
   refreshSeconds: 1.5
+  arriveRadius: 8
+  showWaypointInfo: 1
   color: {r: 0.2, g: 0.9, b: 1, a: 0.9}
   width: 2.2
   lift: 0.35
@@ -3542,6 +4410,28 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SaveBootstrap
   autosaveSeconds: 30
+--- !u!114 &1069482474
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1069482464}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9b8139f94d087c84f9ffe3abcd41cab8, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::AreaBanner
+  osmJson: {fileID: 4900000, guid: d9ae4c4ee5b8e974cb9db4b071d698e8, type: 3}
+  showRegions: 1
+  showLandmarks: 1
+  showRoads: 1
+  fadeIn: 0.5
+  hold: 2.6
+  fadeOut: 1.2
+  landmarkRadius: 60
+  roadSnap: 9
+  roadRepeatSeconds: 90
 --- !u!1 &1072081288
 GameObject:
   m_ObjectHideFlags: 0
@@ -3769,6 +4659,37 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1097730839}
   m_Mesh: {fileID: 4300000, guid: d964e4200d4750b4083f62c9b6f23d63, type: 2}
+--- !u!1 &1108235130
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1108235131}
+  m_Layer: 0
+  m_Name: "Place_\u062C\u0627\u0645\u0639 \u0627\u0644\u063A\u0641\u0631\u0627\u0646"
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1108235131
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1108235130}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 5096.976, y: 65.53124, z: 4875.123}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1224547500}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1125240007
 GameObject:
   m_ObjectHideFlags: 0
@@ -3829,7 +4750,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 64b6670291b3e94449053f9c7ae183d0, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::TimeOfDay
-  hour: 6.3
+  hour: 6.7
   dayLengthMinutes: 5
   freezeTime: 0
   debugKeys: 1
@@ -4145,6 +5066,40 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1218613554}
   m_Mesh: {fileID: 4300000, guid: 9312e71716120c64db04ae314e0f3ab8, type: 2}
+--- !u!1 &1224547499
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1224547500}
+  m_Layer: 0
+  m_Name: Places
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1224547500
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1224547499}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 226045104}
+  - {fileID: 1108235131}
+  - {fileID: 676880506}
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1273391015
 GameObject:
   m_ObjectHideFlags: 0
@@ -4870,6 +5825,61 @@ Transform:
   - {fileID: 762759563}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &1676565988
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1676565989}
+  - component: {fileID: 1676565990}
+  m_Layer: 0
+  m_Name: amili
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1676565989
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1676565988}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -130.60547, y: 86.6895, z: -620.43115}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 72082411}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1676565990
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1676565988}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e9bdb334464997d4da921756a362d03a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::MissionStop
+  label: Amilcar
+  radius: 10
+  bonusSeconds: 0
+  isCheckpoint: 1
+  onArrive:
+  - speaker: 
+    text: sahit bitch
+    voice: {fileID: 0}
+  placeName: Amilcar
+  autoVisual: 1
+  color: {r: 1, g: 0.8, b: 0.15, a: 1}
 --- !u!1 &1711658950
 GameObject:
   m_ObjectHideFlags: 0
@@ -7409,3 +8419,5 @@ SceneRoots:
   - {fileID: 1645629477}
   - {fileID: 1200363076}
   - {fileID: 828060602}
+  - {fileID: 1224547500}
+  - {fileID: 236824377}
