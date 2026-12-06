@@ -45,6 +45,12 @@ public class MissionDialogue : MonoBehaviour
                 Instance.queue.Enqueue(l);
     }
 
+    /// <summary>True while a line is playing or waiting in the queue.</summary>
+    public static bool Busy => Instance != null && (Instance.current != null || Instance.queue.Count > 0 || Instance.gapLeft > 0f);
+
+    /// <summary>True while a recorded voice clip is playing (the other sounds duck under it).</summary>
+    public static bool VoicePlaying => Instance != null && Instance.voice != null && Instance.voice.isPlaying;
+
     public static void Stop()
     {
         if (Instance != null) Instance.Clear();
@@ -81,18 +87,47 @@ public class MissionDialogue : MonoBehaviour
         timeLeft = len;
     }
 
+    GUIStyle textStyle, shadowStyle;
+
     void OnGUI()
     {
         if (current == null || string.IsNullOrEmpty(current.text)) return;
         GUI.depth = -5;                                // above the HUD, below the pause menu
         Vector2 screen = GuiKit.Begin();
 
-        var r = new Rect(screen.x / 2 - 560, 840, 1120, 104);
+        if (textStyle == null)
+        {
+            textStyle = new GUIStyle(GUI.skin.label) { fontSize = 30, wordWrap = true, alignment = TextAnchor.UpperLeft, fontStyle = FontStyle.Bold };
+            textStyle.normal.textColor = Color.white;
+            shadowStyle = new GUIStyle(textStyle);
+            shadowStyle.normal.textColor = new Color(0f, 0f, 0f, 0.8f);
+        }
+
+        // Long lines wrap onto 2 or 3 rows; the box grows upward to fit, and the font shrinks a little if needed
+        float boxW = 1120f, textW = boxW - 48f;
+        int size = 30;
+        textStyle.fontSize = size;
+        float textH = textStyle.CalcHeight(new GUIContent(current.text), textW);
+        while (textH > 120f && size > 22)
+        {
+            size -= 2;
+            textStyle.fontSize = size;
+            textH = textStyle.CalcHeight(new GUIContent(current.text), textW);
+        }
+        shadowStyle.fontSize = size;
+
+        bool hasSpeaker = !string.IsNullOrEmpty(current.speaker);
+        float top = hasSpeaker ? 40f : 14f;
+        float boxH = top + textH + 16f;
+        var r = new Rect(screen.x / 2 - boxW / 2, 944f - boxH, boxW, boxH);
         GuiKit.Dim(r, 0.6f);
-        if (!string.IsNullOrEmpty(current.speaker))
+        if (hasSpeaker)
             GuiKit.Text(new Rect(r.x + 24, r.y + 6, r.width - 48, 34), current.speaker, 24,
                         new Color(1f, 0.85f, 0.3f), TextAnchor.MiddleLeft);
-        GuiKit.Text(new Rect(r.x + 24, r.y + 40, r.width - 48, 56), current.text, 30, Color.white, TextAnchor.MiddleLeft);
+
+        var tr = new Rect(r.x + 24, r.y + top, textW, textH);
+        GUI.Label(new Rect(tr.x + 2, tr.y + 2, tr.width, tr.height), current.text, shadowStyle);
+        GUI.Label(tr, current.text, textStyle);
 
         GuiKit.End();
     }

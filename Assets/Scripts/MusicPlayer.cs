@@ -2,7 +2,7 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 
 /// <summary>
-/// Plays a playlist. N = next track, M = mute / unmute.
+/// Plays a playlist. N = next track, K = mute / unmute (M is the map).
 /// Put on an empty GameObject called "Music" (an AudioSource is added automatically).
 /// </summary>
 [RequireComponent(typeof(AudioSource))]
@@ -23,21 +23,21 @@ public class MusicPlayer : MonoBehaviour
         src.playOnAwake = false;
         src.loop = false;
         src.spatialBlend = 0f;          // 2D sound, same volume everywhere
-        src.volume = volume * SettingsManager.Music;
+        src.volume = volume;
     }
 
     void Start() => Next(false);
 
     void Update()
     {
-        src.volume = volume * SettingsManager.Music;   // follows the Settings slider live
-
         var k = Keyboard.current;
         if (k != null)
         {
-            if (k.mKey.wasPressedThisFrame) ToggleMute();
+            if (k.kKey.wasPressedThisFrame) ToggleMute();      // K (M opens the map)
             if (k.nKey.wasPressedThisFrame && !GameState.Paused) Next(true);
         }
+
+        src.volume = volume * SoundMix.Music;    // a mission can fade the car music out
 
         // Track finished -> play the next one.
         if (!GameState.Paused && tracks != null && tracks.Length > 0 && !src.isPlaying)

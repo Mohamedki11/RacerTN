@@ -379,6 +379,19 @@ public class RoadBuilder : EditorWindow
             case "track":          width = 3.5f; shoulder = 3f; layer = 0; break;
             default:               width = 0f;  shoulder = 0f; return false;
         }
+        if (r.oneway || r.roundabout)
+        {
+            // One direction only: one side of a dual carriageway, a slip road or a roundabout.
+            // Built at full two-way width, they overlapped their twin road.
+            bool main = r.type == "motorway" || r.type == "trunk" || r.type == "primary" || r.type == "secondary" || r.type == "tertiary";
+            bool link = r.type.EndsWith("_link");
+            if (r.lanes > 0) width = r.lanes * 3.4f;
+            else if (r.roundabout) width = Mathf.Clamp(width, 5.5f, 7.5f);
+            else if (main) width = 7f;
+            else if (link) width = 4.5f;
+            else width = Mathf.Min(width, 4.5f);
+            return true;
+        }
         if (r.lanes > 0) width = Mathf.Max(width, r.lanes * 3.3f);
         return true;
     }

@@ -200,7 +200,7 @@ public class AreaBanner : MonoBehaviour
         if (style == null) style = new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleCenter, fontStyle = FontStyle.Bold, wordWrap = false };
         style.fontSize = Mathf.RoundToInt((size == 0 ? 54 : size == 1 ? 34 : 24) * ui);
 
-        float y = (size == 2 ? 150f : 110f) * ui + (1f - a) * -10f * ui;          // drifts down a little while it fades in
+        float y = (size == 2 ? 300f : 245f) * ui + (1f - a) * -10f * ui;      // below the mission title and timer          // drifts down a little while it fades in
         Vector2 ts = style.CalcSize(new GUIContent(text));
         Rect r = new Rect((Screen.width - ts.x) * 0.5f, y, ts.x, ts.y);
 

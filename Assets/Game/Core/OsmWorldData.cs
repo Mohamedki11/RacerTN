@@ -9,6 +9,8 @@ public class OsmRoad
     public int lanes;          // 0 = unknown
     public bool bridge;
     public bool tunnel;
+    public bool oneway;        // one direction only (one side of a dual carriageway, a slip road, a roundabout)
+    public bool roundabout;    // part of a roundabout ring
     public Vector2[] points;   // game meters: x = east, y = north (game Z)
 }
 

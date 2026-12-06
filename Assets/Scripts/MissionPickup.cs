@@ -32,6 +32,18 @@ public class MissionPickup : MonoBehaviour
     [Tooltip("How close (metres) you must get to the drop-off to win.")]
     public float dropoffRadius = 10f;
 
+    [Header("Start")]
+    [Tooltip("Starts by itself when the game starts (if not finished yet). Use it for the opening mission. Its pickup marker is hidden.")]
+    public bool autoStart = false;
+    [Tooltip("Optional: the car is moved here when the mission starts or restarts (e.g. the coast road).")]
+    public Transform startPoint;
+    [Tooltip("Optional: a cutscene that plays when the mission starts.")]
+    public Cutscene introCutscene;
+    [Tooltip("Story days this mission uses up when it is completed.")]
+    public int daysCost = 0;
+    [Tooltip("Untick for missions with no cargo at all. With cargo, a leg can 'Load' it later; if none does, it is in the car from the start.")]
+    public bool hasCargo = true;
+
     [Header("Story")]
     [Tooltip("0 = a side mission: always open, can be repeated for money. 1, 2, 3... = story missions, played in that order.")]
     public int storyOrder = 0;

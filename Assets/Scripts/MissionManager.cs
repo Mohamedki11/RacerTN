@@ -1,3 +1,4 @@
+using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -6,14 +7,13 @@ public enum MissionState { Idle, Active, Success, Failed }
 
 /// <summary>
 /// The runner of the mission system. Put on the "Systems" GameObject.
-/// Idle -> (press E at a pickup) -> Active -> Success / Failed -> (Continue) -> Idle.
+/// Idle -> (press E at a pickup, or Auto Start) -> Active -> Success / Failed -> (Continue) -> Idle.
 ///
-/// For every mission it uses only the data on the mission object (a MissionPickup):
-///   - story order: story missions (Story Order 1, 2, 3...) open one after the other, side missions (0) are always open
-///   - start hour, police settings, briefing lines
-///   - goes through the stops in order (MissionStop children, or the old single dropoff)
-///   - runs the MissionEvent children (ambushes, lines, time changes...)
-///   - fails on time out, destroyed cargo or when busted; pays the reward and saves on success
+/// A mission (MissionPickup) is a list of legs: each MissionStop child is one leg, played in Hierarchy order.
+/// A leg ends when you arrive (or when its lines finish, or after some seconds). Then, in this order:
+/// arrival lines -> cutscene -> wait for the lines -> fade / screen text / new hour -> next leg.
+/// Each leg can have its own clock, speed cap, phone call on the way, and can load or unload the cargo.
+/// MissionEvent children still work (ambushes, extra lines...).
 /// The public members below are used by the HUD, minimap, route line, pause menu and police, so keep their names.
 /// </summary>
 public class MissionManager : MonoBehaviour
@@ -26,6 +26,8 @@ public class MissionManager : MonoBehaviour
     [SerializeField, Range(0f, 1f)] float cargoWarningLevel = 0.35f;
     [Tooltip("Tick to open every story mission (for testing).")]
     [SerializeField] bool unlockAllStoryMissions = false;
+    [Tooltip("Untick to stop 'Auto Start' missions from starting (handy while building other missions).")]
+    [SerializeField] bool allowAutoStart = true;
 
     MissionPickup[] pickups;
     CarReset carReset;
@@ -38,9 +40,18 @@ public class MissionManager : MonoBehaviour
     int stopsReached;
     float elapsed;
 
+    // The current leg
+    float legElapsed;
+    bool legLinesPlayed;
+    bool clockOn;
+    bool cargoLoaded;
+    bool busy;                  // an arrival sequence (cutscene, fade...) is running
+    Coroutine sequence;
+
     // Checkpoint (saved when you reach a stop that has "Is Checkpoint" ticked)
     int cpStopIndex = -1, cpStopsReached;
     float cpTimeLeft, cpElapsed, cpYaw;
+    bool cpClockOn, cpCargoLoaded;
     Vector3 cpPos;
     bool[] cpEventsFired;
 
@@ -62,7 +73,30 @@ public class MissionManager : MonoBehaviour
     public int StopCount => stops.Count;
     public string CurrentStopName => stopIndex < stops.Count ? stops[stopIndex].name : "";
     public float Elapsed => elapsed;
-    public Transform Destination => (Current != null && stopIndex < stops.Count) ? stops[stopIndex].transform : null;
+    /// <summary>True when the mission clock is counting down on this leg (the HUD hides it otherwise).</summary>
+    public bool ClockRunning => State == MissionState.Active && clockOn;
+    /// <summary>True while the cargo is in the car (the HUD hides the cargo bar otherwise).</summary>
+    public bool CargoInCar => cargoLoaded;
+    /// <summary>The help line of the current leg ("" = none).</summary>
+    public string CurrentHint
+    {
+        get
+        {
+            if (State != MissionState.Active || busy || stopIndex >= stops.Count || stops[stopIndex].stop == null) return "";
+            return stops[stopIndex].stop.hint;
+        }
+    }
+    /// <summary>The place to drive to, or null when this leg has no visible place (a phone call, a cutscene).</summary>
+    public Transform Destination
+    {
+        get
+        {
+            if (Current == null || stopIndex >= stops.Count || busy) return null;
+            var s = stops[stopIndex].stop;
+            if (s != null && (!s.showMarker || s.completeWhen != MissionStop.CompleteWhen.Arrive)) return null;
+            return stops[stopIndex].transform;
+        }
+    }
     public bool IsFinished => State == MissionState.Success || State == MissionState.Failed;
 
     void Awake()
@@ -88,6 +122,18 @@ public class MissionManager : MonoBehaviour
     {
         foreach (var p in pickups) p.HideStops();
         RefreshAvailability();
+        if (allowAutoStart) StartCoroutine(AutoStart());
+    }
+
+    IEnumerator AutoStart()
+    {
+        yield return new WaitForSeconds(0.5f);          // let the car, terrain and save settle first
+        foreach (var p in pickups)
+            if (p.autoStart && IsUnlocked(p) && !IsCompleted(p.name) && State == MissionState.Idle)
+            {
+                BeginMission(p, true);
+                yield break;
+            }
     }
 
     void Update()
@@ -98,7 +144,7 @@ public class MissionManager : MonoBehaviour
         {
             var k = Keyboard.current;
             if (Nearby != null && k != null && k.eKey.wasPressedThisFrame)
-                BeginMission(Nearby);
+                BeginMission(Nearby, false);
         }
         else if (State == MissionState.Active)
         {
@@ -138,7 +184,7 @@ public class MissionManager : MonoBehaviour
 
     void RefreshAvailability()
     {
-        foreach (var p in pickups) p.SetAvailable(IsUnlocked(p));
+        foreach (var p in pickups) p.SetAvailable(IsUnlocked(p) && !p.autoStart);
         Debug.Log("MissionManager: next story mission = " + NextStoryOrder);
     }
 
@@ -146,49 +192,136 @@ public class MissionManager : MonoBehaviour
 
     void Tick()
     {
-        float dt = Time.deltaTime;
-        TimeLeft -= dt;
-        elapsed += dt;
+        if (busy) return;                               // a cutscene or a fade is playing: nothing counts
 
-        if (cargo != null)
+        float dt = Time.deltaTime;
+        if (clockOn) TimeLeft -= dt;
+        elapsed += dt;
+        legElapsed += dt;
+
+        if (cargo != null && cargoLoaded)
         {
             CargoLeft = cargo.Health;
             if (!warned && CargoLeft < cargoWarningLevel)
             {
                 warned = true;
-                if (Current.cargoWarning != null) MissionDialogue.Play(new[] { Current.cargoWarning }, false);
+                if (Current.cargoWarning != null && !string.IsNullOrEmpty(Current.cargoWarning.text))
+                    MissionDialogue.Play(new[] { Current.cargoWarning }, false);
             }
             if (CargoLeft <= 0f) { Finish(false, "Cargo destroyed!"); return; }
         }
 
         foreach (var ev in events)
             if (ev != null && ev.ShouldFire(elapsed, TimeLeft, CargoLeft, stopsReached)) ev.Fire(this);
-
         if (State != MissionState.Active) return;
 
+        var info = stops[stopIndex];
+        var s = info.stop;
+
+        // The phone call on the way
+        if (!legLinesPlayed && s != null && legElapsed >= s.linesDelay)
+        {
+            legLinesPlayed = true;
+            MissionDialogue.Play(s.linesOnStart, false);
+        }
+
         UpdateDistance();
-        var stop = stops[stopIndex];
-        if (Distance <= stop.radius) { ArriveAtStop(); return; }
-        if (TimeLeft <= 0f) { TimeLeft = 0f; Finish(false, "Time ran out!"); }
+        bool done;
+        if (s == null || s.completeWhen == MissionStop.CompleteWhen.Arrive)
+            done = Distance <= info.radius || (s != null && s.orAfterSeconds > 0f && legElapsed >= s.orAfterSeconds);
+        else if (s.completeWhen == MissionStop.CompleteWhen.LinesFinished) done = legLinesPlayed && !MissionDialogue.Busy;
+        else done = legElapsed >= s.completeSeconds;
+
+        if (done) { sequence = StartCoroutine(CompleteLeg()); return; }
+        if (clockOn && TimeLeft <= 0f) { TimeLeft = 0f; Finish(false, "Time ran out!"); }
     }
 
-    void ArriveAtStop()
+    /// <summary>Starts the leg at stopIndex: marker, clock, speed cap, the call on the way.</summary>
+    void BeginLeg()
     {
-        var stop = stops[stopIndex];
+        var info = stops[stopIndex];
+        var s = info.stop;
+        legElapsed = 0f;
+        legLinesPlayed = s == null || s.linesOnStart == null || s.linesOnStart.Length == 0;
+
+        Current.ShowStop(info);                          // MissionStop hides its own marker when it should
+
+        if (s == null) clockOn = true;                  // the old single dropoff: the mission clock runs
+        else if (s.timer > 0f) { TimeLeft = s.timer; clockOn = true; }
+        else if (s.timer == 0f) clockOn = false;
+        // timer -1: keep the clock as it is
+
+        player.SpeedLimitKmh = s != null ? s.speedLimitKmh : 0f;
+        if (s != null && s.changeSoundLevels) SoundMix.SetLevels(s.carSound, s.worldSound);
+        if (s != null)
+        {
+            switch (s.music)
+            {
+                case MissionStop.MusicChoice.CarMusic: MusicDirector.Radio(); break;
+                case MissionStop.MusicChoice.Silence: MusicDirector.Silence(); break;
+                case MissionStop.MusicChoice.MissionTrack: MusicDirector.Play(s.musicClip, s.musicLoop, s.musicVolume); break;
+            }
+        }
+        UpdateDistance();
+    }
+
+    IEnumerator CompleteLeg()
+    {
+        busy = true;
+        var info = stops[stopIndex];
+        var s = info.stop;
         bool last = stopIndex >= stops.Count - 1;
         stopsReached++;
+        Current.HideStops();
 
-        if (stop.stop != null && stop.stop.onArrive != null && stop.stop.onArrive.Length > 0)
-            MissionDialogue.Play(stop.stop.onArrive, false);
+        if (s != null)
+        {
+            if (s.onArrive != null && s.onArrive.Length > 0) MissionDialogue.Play(s.onArrive, false);
+            DoCargo(s.cargo);
+            if (s.cutscene != null) yield return StartCoroutine(s.cutscene.Play());
+            if (s.waitForLines) while (MissionDialogue.Busy) yield return null;
 
-        if (last) { Finish(true, ""); return; }
+            if (s.fadeToBlack)
+            {
+                yield return ScreenFader.FadeOut(0.8f);
+                if (s.setHour >= 0f && TimeOfDay.Instance != null) TimeOfDay.Instance.SetHour(s.setHour);
+                if (!string.IsNullOrEmpty(s.screenText)) yield return ScreenFader.ShowTextAndWait(s.screenText, 2f);
+                else yield return new WaitForSeconds(0.6f);
+                yield return ScreenFader.FadeIn(0.8f);
+            }
+            else
+            {
+                if (s.setHour >= 0f && TimeOfDay.Instance != null) TimeOfDay.Instance.GoToHour(s.setHour, 2.5f);
+                if (!string.IsNullOrEmpty(s.screenText)) ScreenFader.ShowText(s.screenText, 2.5f);
+            }
+        }
 
-        if (stop.stop != null) TimeLeft += stop.stop.bonusSeconds;
+        busy = false;
+        sequence = null;
+        if (State != MissionState.Active) yield break;   // failed or busted meanwhile
+
+        if (last) { Finish(true, ""); yield break; }
+
+        if (s != null) TimeLeft += s.bonusSeconds;
         stopIndex++;
-        Current.ShowStop(stops[stopIndex]);
-        UpdateDistance();
+        BeginLeg();
+        if (s != null && s.isCheckpoint) SaveCheckpoint();
+    }
 
-        if (stop.stop != null && stop.stop.isCheckpoint) SaveCheckpoint();
+    void DoCargo(MissionStop.CargoAction action)
+    {
+        if (action == MissionStop.CargoAction.Load)
+        {
+            cargoLoaded = true;
+            CargoLeft = 1f;
+            warned = false;
+            if (cargo != null) cargo.Begin(Current.fragility);
+        }
+        else if (action == MissionStop.CargoAction.Unload)
+        {
+            cargoLoaded = false;
+            if (cargo != null) { CargoLeft = cargo.Health; cargo.End(); }
+        }
     }
 
     void SaveCheckpoint()
@@ -197,6 +330,8 @@ public class MissionManager : MonoBehaviour
         cpStopsReached = stopsReached;
         cpTimeLeft = TimeLeft;
         cpElapsed = elapsed;
+        cpClockOn = clockOn;
+        cpCargoLoaded = cargoLoaded;
         cpPos = player.transform.position;
         cpYaw = player.transform.eulerAngles.y;
         cpEventsFired = new bool[events.Length];
@@ -204,28 +339,30 @@ public class MissionManager : MonoBehaviour
         Debug.Log("MissionManager: checkpoint saved (next stop " + (cpStopIndex + 1) + ")");
     }
 
-    /// <summary>Retry from the last checkpoint: same stop, same clock (at least 30 s), full cargo, no police.</summary>
+    /// <summary>Retry from the last checkpoint: same leg, same clock (at least 30 s), full cargo, no police.</summary>
     void ResumeFromCheckpoint()
     {
         var p = Current;
         stopIndex = cpStopIndex;
         stopsReached = cpStopsReached;
         elapsed = cpElapsed;
-        TimeLeft = Mathf.Max(cpTimeLeft, 30f);
         for (int i = 0; i < events.Length; i++)
             if (events[i] != null) events[i].SetFired(cpEventsFired != null && i < cpEventsFired.Length && cpEventsFired[i]);
 
         State = MissionState.Active;
         FailReason = "";
+        busy = false;
         CargoLeft = 1f;
         warned = false;
-        if (cargo != null) cargo.Begin(p.fragility);
+        cargoLoaded = cpCargoLoaded;
+        if (cargo != null) { if (cargoLoaded) cargo.Begin(p.fragility); else cargo.End(); }
 
-        p.ShowStop(stops[stopIndex]);
         if (PoliceDirector.Instance != null)
             PoliceDirector.Instance.BeginMission(p.startHeat, p.heatMultiplier, p.maxCops, p.copSpeedMultiplier);
         if (carReset != null) carReset.TeleportTo(cpPos, cpYaw);
-        UpdateDistance();
+        BeginLeg();
+        clockOn = cpClockOn;
+        TimeLeft = Mathf.Max(cpTimeLeft, 30f);
     }
 
     void UpdateDistance()
@@ -239,7 +376,7 @@ public class MissionManager : MonoBehaviour
     public void AddTime(float seconds) { TimeLeft = Mathf.Max(1f, TimeLeft + seconds); }
 
     // ---------- called by the pickups ----------
-    public void SetNearby(MissionPickup p) { if (State == MissionState.Idle && IsUnlocked(p)) Nearby = p; }
+    public void SetNearby(MissionPickup p) { if (State == MissionState.Idle && IsUnlocked(p) && !p.autoStart) Nearby = p; }
     public void ClearNearby(MissionPickup p) { if (Nearby == p) Nearby = null; }
 
     // ---------- called by the UI ----------
@@ -247,13 +384,13 @@ public class MissionManager : MonoBehaviour
     {
         if (Current == null) return;
         var p = Current;
+        StopSequence();
         p.HideStops();
         EndPolice();
         MissionDialogue.Stop();
         GameState.SetPaused(false);
         if (HasCheckpoint) { ResumeFromCheckpoint(); return; }
-        if (carReset != null) carReset.TeleportTo(p.transform.position, p.transform.eulerAngles.y);
-        BeginMission(p);
+        BeginMission(p, true);
     }
 
     /// <summary>Retry from the pickup even if a checkpoint exists (for a second "From the start" button).</summary>
@@ -265,11 +402,15 @@ public class MissionManager : MonoBehaviour
 
     public void Continue()
     {
+        StopSequence();
         if (Current != null) Current.HideStops();
         Current = null;
         State = MissionState.Idle;
         MissionDialogue.Stop();
         EndPolice();
+        if (player != null) player.SpeedLimitKmh = 0f;
+        MusicDirector.Radio();                          // back to the normal car music
+        SoundMix.ResetLevels();                         // and the normal sound levels
         RefreshAvailability();
         GameState.SetPaused(false);
     }
@@ -280,7 +421,7 @@ public class MissionManager : MonoBehaviour
     }
 
     // ---------- internals ----------
-    void BeginMission(MissionPickup p)
+    void BeginMission(MissionPickup p, bool moveCar)
     {
         var list = p.GetStops();
         if (list.Count == 0)
@@ -289,6 +430,7 @@ public class MissionManager : MonoBehaviour
             return;
         }
 
+        StopSequence();
         Current = p;
         cpStopIndex = -1;
         stops = list;
@@ -300,21 +442,53 @@ public class MissionManager : MonoBehaviour
 
         Nearby = null;
         TimeLeft = p.timeLimit;
+        clockOn = true;
         State = MissionState.Active;
         FailReason = "";
         CargoLeft = 1f;
         warned = false;
-        if (cargo != null) cargo.Begin(p.fragility);
+
+        // Cargo: if any leg loads it, the car starts empty; otherwise it is in the car from the start (old missions)
+        bool usesLoad = false;
+        foreach (var st in stops) if (st.stop != null && st.stop.cargo == MissionStop.CargoAction.Load) usesLoad = true;
+        cargoLoaded = p.hasCargo && !usesLoad;
+        if (cargo != null) { if (cargoLoaded) cargo.Begin(p.fragility); else cargo.End(); }
 
         foreach (var x in pickups) x.SetAvailable(false);
-        p.ShowStop(stops[0]);
 
-        if (p.startHour >= 0f && TimeOfDay.Instance != null) TimeOfDay.Instance.GoToHour(p.startHour, 2.5f);
+        if (moveCar && carReset != null)
+        {
+            Transform at = p.startPoint != null ? p.startPoint : p.transform;
+            carReset.TeleportTo(at.position, at.eulerAngles.y);
+        }
+
+        if (p.startHour >= 0f && TimeOfDay.Instance != null)
+        {
+            if (moveCar) TimeOfDay.Instance.SetHour(p.startHour);
+            else TimeOfDay.Instance.GoToHour(p.startHour, 2.5f);
+        }
         if (PoliceDirector.Instance != null)
             PoliceDirector.Instance.BeginMission(p.startHeat, p.heatMultiplier, p.maxCops, p.copSpeedMultiplier);
 
         MissionDialogue.Play(p.briefing);
-        UpdateDistance();
+        BeginLeg();
+        if (p.introCutscene != null) sequence = StartCoroutine(Intro(p.introCutscene));
+    }
+
+    IEnumerator Intro(Cutscene c)
+    {
+        busy = true;
+        yield return StartCoroutine(c.Play());
+        busy = false;
+        sequence = null;
+    }
+
+    void StopSequence()
+    {
+        if (sequence != null) StopCoroutine(sequence);
+        sequence = null;
+        busy = false;
+        Cutscene.StopAny();
     }
 
     void EndPolice()
@@ -324,18 +498,21 @@ public class MissionManager : MonoBehaviour
 
     void Finish(bool success, string reason)
     {
+        StopSequence();
         State = success ? MissionState.Success : MissionState.Failed;
         FailReason = reason;
         Current.HideStops();
         EndPolice();
+        if (player != null) player.SpeedLimitKmh = 0f;
 
-        if (cargo != null) { CargoLeft = cargo.Health; cargo.End(); }
+        if (cargo != null) { if (cargoLoaded) CargoLeft = cargo.Health; cargo.End(); }
 
         // Damaged cargo pays less: 100% health = full reward, 0% = half
         LastReward = success ? Mathf.RoundToInt(Current.reward * Mathf.Lerp(0.5f, 1f, CargoLeft)) : 0;
         if (success)
         {
             GameState.Money += LastReward;
+            if (Current.daysCost > 0) DayClock.Spend(Current.daysCost);
             completedThisSession.Add(Current.name);
             SaveSystem.RecordMission(Current.name, TimeLeft);
             SaveSystem.Save();

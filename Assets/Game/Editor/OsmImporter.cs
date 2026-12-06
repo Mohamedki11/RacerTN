@@ -107,6 +107,8 @@ public class OsmImporter : EditorWindow
                     lanes = ParseInt(tags, "lanes"),
                     bridge = IsSet(tags, "bridge"),
                     tunnel = IsSet(tags, "tunnel"),
+                    oneway = IsOneway(tags, value),
+                    roundabout = IsRoundabout(tags),
                     points = pts.ToArray()
                 });
             }
@@ -460,6 +462,20 @@ public class OsmImporter : EditorWindow
         foreach (var t in e.Elements("tag"))
             tags[(string)t.Attribute("k")] = (string)t.Attribute("v");
         return tags;
+    }
+
+    static bool IsRoundabout(Dictionary<string, string> tags)
+    {
+        string v;
+        return tags.TryGetValue("junction", out v) && (v == "roundabout" || v == "circular");
+    }
+
+    // One-way: tagged so, or a roundabout, or a motorway (one-way by default in OSM)
+    static bool IsOneway(Dictionary<string, string> tags, string highway)
+    {
+        string v;
+        if (tags.TryGetValue("oneway", out v)) return v == "yes" || v == "1" || v == "true" || v == "-1";
+        return IsRoundabout(tags) || highway == "motorway";
     }
 
     static bool IsSet(Dictionary<string, string> tags, string key)

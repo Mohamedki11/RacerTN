@@ -56,6 +56,10 @@ Material:
         m_Texture: {fileID: 0}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
+    - _NormalMap:
+        m_Texture: {fileID: 2800000, guid: a214bd1c621e02b4c85780d0aeade492, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
     - _OcclusionMap:
         m_Texture: {fileID: 0}
         m_Scale: {x: 1, y: 1}
@@ -89,6 +93,8 @@ Material:
     - _Blend: 0
     - _BlendModePreserveSpecular: 1
     - _BumpScale: 1
+    - _CausticSize: 2.5
+    - _Caustics: 0.8
     - _ClearCoatMask: 0
     - _ClearCoatSmoothness: 0
     - _ClearDepth: 3
@@ -98,21 +104,31 @@ Material:
     - _DetailNormalMapScale: 1
     - _DstBlend: 0
     - _DstBlendAlpha: 0
+    - _EdgeFade: 300
     - _EnvironmentReflections: 1
     - _FoamAmount: 0.55
+    - _FoamSize: 3
     - _FoamWidth: 0.8
     - _GlossMapScale: 0
     - _Glossiness: 0
     - _GlossyReflections: 0
+    - _HorizonHaze: 0.7
+    - _MaxDepth: 30
     - _Metallic: 0
+    - _NormalSize: 14
+    - _NormalStrength: 0.308
     - _OcclusionStrength: 1
     - _Parallax: 0.005
     - _QueueOffset: 0
     - _ReceiveShadows: 1
+    - _ReflectionStrength: 1
     - _Refraction: 0.02
+    - _RippleSize: 2.5
+    - _RippleStrength: 0.043
     - _ScreenSpaceReflections: 1
     - _ScreenSpaceReflectionsContributeTransparent: 1
-    - _Sharpness: 0.92
+    - _Sharpness: 1
+    - _ShoreWaves: 0.6
     - _Smoothness: 0.5
     - _SmoothnessTextureChannel: 0
     - _SpecularHighlights: 1
@@ -120,8 +136,14 @@ Material:
     - _SrcBlendAlpha: 1
     - _SunGlitter: 2
     - _Surface: 0
+    - _SwellAngle: 210
+    - _SwellHeight: 0.35
+    - _SwellLength: 55
+    - _Translucency: 0.8
     - _WaveLength: 40
-    - _WaveSlope: 0.18
+    - _WaveSlope: 0.134
+    - _WaveVariety: 0.6
+    - _Whitecaps: 0.15
     - _WorkflowMode: 1
     - _XRMotionVectorsPass: 1
     - _ZWrite: 1
@@ -130,6 +152,7 @@ Material:
     - _Color: {r: 1, g: 1, b: 1, a: 1}
     - _DeepColor: {r: 0.02, g: 0.16999996, b: 0.29999998, a: 1}
     - _EmissionColor: {r: 0, g: 0, b: 0, a: 1}
+    - _LandRect: {r: 4000, g: 4000, b: 6000, a: 6000}
     - _ShallowColor: {r: 0.24999997, g: 0.75, b: 0.72, a: 1}
     - _SpecColor: {r: 0.19999996, g: 0.19999996, b: 0.19999996, a: 1}
   m_BuildTextureStacks: []

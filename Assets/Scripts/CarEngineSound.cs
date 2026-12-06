@@ -84,7 +84,7 @@ public class CarEngineSound : MonoBehaviour
         if (low == null) { midW += lowW; lowW = 0f; }
         if (high == null) { midW += highW; highW = 0f; }
 
-        float vol = volume * SettingsManager.Engine * Mathf.Lerp(offThrottleVolume, 1f, throttle);
+        float vol = volume * Mathf.Lerp(offThrottleVolume, 1f, throttle) * SoundMix.Car;
         Vector2 range = (low != null || high != null) ? pitchLayered : pitchSingle;
         float pitch = Mathf.Lerp(range.x, range.y, rpm);
 

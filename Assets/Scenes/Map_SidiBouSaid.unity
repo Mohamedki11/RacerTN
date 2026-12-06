@@ -425,6 +425,11 @@ MonoBehaviour:
   reward: 150
   dropoff: {fileID: 1805853034}
   dropoffRadius: 10
+  autoStart: 0
+  startPoint: {fileID: 0}
+  introCutscene: {fileID: 0}
+  daysCost: 0
+  hasCargo: 1
   storyOrder: 0
   startHour: -1
   startHeat: 0
@@ -518,11 +523,33 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e9bdb334464997d4da921756a362d03a, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MissionStop
+  completeWhen: 0
+  completeSeconds: 10
+  orAfterSeconds: 0
+  timer: -1
+  speedLimitKmh: 0
+  showMarker: 1
+  linesOnStart: []
+  linesDelay: 0
+  hint: 
+  changeSoundLevels: 0
+  carSound: 1
+  worldSound: 1
+  music: 0
+  musicClip: {fileID: 0}
+  musicLoop: 1
+  musicVolume: 0.6
   label: "Sidi Bou Sa\xEFd"
   radius: 10
   bonusSeconds: 0
   isCheckpoint: 0
   onArrive: []
+  cutscene: {fileID: 0}
+  cargo: 0
+  waitForLines: 1
+  fadeToBlack: 0
+  screenText: 
+  setHour: -1
   placeName: "Sidi Bou Sa\xEFd"
   autoVisual: 1
   color: {r: 1, g: 0.8, b: 0.15, a: 1}
@@ -538,11 +565,33 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e9bdb334464997d4da921756a362d03a, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MissionStop
+  completeWhen: 0
+  completeSeconds: 10
+  orAfterSeconds: 0
+  timer: -1
+  speedLimitKmh: 0
+  showMarker: 1
+  linesOnStart: []
+  linesDelay: 0
+  hint: 
+  changeSoundLevels: 0
+  carSound: 1
+  worldSound: 1
+  music: 0
+  musicClip: {fileID: 0}
+  musicLoop: 1
+  musicVolume: 0.6
   label: Amilcar
   radius: 10
   bonusSeconds: 0
   isCheckpoint: 0
   onArrive: []
+  cutscene: {fileID: 0}
+  cargo: 0
+  waitForLines: 1
+  fadeToBlack: 0
+  screenText: 
+  setHour: -1
   placeName: Amilcar
   autoVisual: 1
   color: {r: 1, g: 0.8, b: 0.15, a: 1}
@@ -1778,6 +1827,11 @@ MonoBehaviour:
   reward: 100
   dropoff: {fileID: 1768007794}
   dropoffRadius: 10
+  autoStart: 0
+  startPoint: {fileID: 0}
+  introCutscene: {fileID: 0}
+  daysCost: 0
+  hasCargo: 1
   storyOrder: 0
   startHour: -1
   startHeat: 0
@@ -2444,6 +2498,11 @@ MonoBehaviour:
   reward: 400
   dropoff: {fileID: 762759563}
   dropoffRadius: 10
+  autoStart: 0
+  startPoint: {fileID: 0}
+  introCutscene: {fileID: 0}
+  daysCost: 0
+  hasCargo: 1
   storyOrder: 0
   startHour: -1
   startHeat: 0
@@ -3726,6 +3785,7 @@ GameObject:
   - component: {fileID: 961739757}
   - component: {fileID: 961739758}
   - component: {fileID: 961739759}
+  - component: {fileID: 961739760}
   m_Layer: 0
   m_Name: Main Camera
   m_TagString: MainCamera
@@ -3978,6 +4038,18 @@ MonoBehaviour:
   height: 4
   lookBehind: 12
   lookHeight: 0.8
+--- !u!114 &961739760
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 961739749}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 40844f20c889c3f43be6da7c7b13535a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ShotRecorder
 --- !u!1 &977083658
 GameObject:
   m_ObjectHideFlags: 0
@@ -4092,6 +4164,37 @@ Transform:
   m_Children: []
   m_Father: {fileID: 278380638}
   m_LocalEulerAnglesHint: {x: 1.485, y: -18.304, z: 92.128}
+--- !u!1 &1015694429
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1015694430}
+  m_Layer: 0
+  m_Name: Shot1_End
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1015694430
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1015694429}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0.18309474, y: -0.13810962, z: 0.025985079, w: 0.97299886}
+  m_LocalPosition: {x: 10.348145, y: 14.508064, z: -35.71582}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1371417699}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1028939479
 GameObject:
   m_ObjectHideFlags: 0
@@ -4227,11 +4330,33 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e9bdb334464997d4da921756a362d03a, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MissionStop
+  completeWhen: 0
+  completeSeconds: 10
+  orAfterSeconds: 0
+  timer: -1
+  speedLimitKmh: 0
+  showMarker: 1
+  linesOnStart: []
+  linesDelay: 0
+  hint: 
+  changeSoundLevels: 0
+  carSound: 1
+  worldSound: 1
+  music: 0
+  musicClip: {fileID: 0}
+  musicLoop: 1
+  musicVolume: 0.6
   label: "Sidi Bou Sa\xEFd"
   radius: 10
   bonusSeconds: 0
   isCheckpoint: 0
   onArrive: []
+  cutscene: {fileID: 0}
+  cargo: 0
+  waitForLines: 1
+  fadeToBlack: 0
+  screenText: 
+  setHour: -1
   placeName: "Sidi Bou Sa\xEFd"
   autoVisual: 1
   color: {r: 1, g: 0.8, b: 0.15, a: 1}
@@ -4253,6 +4378,7 @@ GameObject:
   - component: {fileID: 1069482472}
   - component: {fileID: 1069482473}
   - component: {fileID: 1069482474}
+  - component: {fileID: 1069482475}
   m_Layer: 0
   m_Name: Systems
   m_TagString: Untagged
@@ -4275,6 +4401,7 @@ MonoBehaviour:
   player: {fileID: 0}
   cargoWarningLevel: 0.35
   unlockAllStoryMissions: 0
+  allowAutoStart: 1
 --- !u!114 &1069482466
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -4300,7 +4427,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MissionHUD
   minimap: {fileID: 910689773}
-  minimapCorner: 0
+  minimapCorner: 1
   minimapSize: 300
   margin: 30
 --- !u!4 &1069482468
@@ -4384,7 +4511,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::PoliceDirector
   policePrefab: {fileID: 2093404162}
   onlyDuringMissions: 1
-  speedLimitKmh: 40
+  speedLimitKmh: 100
   heatPerSecondAt30Over: 0.08
   heatCoolPerSecond: 0.03
   maxCops: 2
@@ -4432,6 +4559,22 @@ MonoBehaviour:
   landmarkRadius: 60
   roadSnap: 9
   roadRepeatSeconds: 90
+--- !u!114 &1069482475
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1069482464}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a28bc1dfc44ae92469b4641c9a154bac, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Speedometer
+  radius: 118
+  margin: 36
+  dialMaxKmh: 0
+  segments: 46
 --- !u!1 &1072081288
 GameObject:
   m_ObjectHideFlags: 0
@@ -4721,6 +4864,98 @@ Transform:
   m_Children: []
   m_Father: {fileID: 2093404171}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &1137964842
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1137964843}
+  - component: {fileID: 1137964844}
+  m_Layer: 0
+  m_Name: L4_ChokriCall
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1137964843
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1137964842}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1781292870}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1137964844
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1137964842}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e9bdb334464997d4da921756a362d03a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::MissionStop
+  completeWhen: 1
+  completeSeconds: 10
+  orAfterSeconds: 0
+  timer: 0
+  speedLimitKmh: 45
+  showMarker: 0
+  linesOnStart:
+  - speaker: Chokri
+    text: Skander! I knew you'd call. Everyone calls Chokri in the end.
+    voice: {fileID: 0}
+  - speaker: "Skander\t"
+    text: I need work.
+    voice: {fileID: 0}
+  - speaker: Chokri
+    text: Work? Just like that, without a hello? ...Fine, fine, I get it.
+    voice: {fileID: 0}
+  - speaker: Chokri
+    text: I have a small thing. A box. You pick it up, you drop it off, you don't open it, you don't ask. Easy money.
+    voice: {fileID: 0}
+  - speaker: Skander
+    text: How much?
+    voice: {fileID: 0}
+  - speaker: Chokri
+    text: Enough. I'll send you the place.
+    voice: {fileID: 0}
+  linesDelay: 0
+  hint: 'Hold X: look behind  Tab : Map '
+  changeSoundLevels: 0
+  carSound: 1
+  worldSound: 1
+  music: 0
+  musicClip: {fileID: 0}
+  musicLoop: 1
+  musicVolume: 0.6
+  label: 
+  radius: 10
+  bonusSeconds: 0
+  isCheckpoint: 0
+  onArrive: []
+  cutscene: {fileID: 0}
+  cargo: 0
+  waitForLines: 1
+  fadeToBlack: 0
+  screenText: 
+  setHour: -1
+  placeName: 
+  autoVisual: 1
+  color: {r: 1, g: 0.8, b: 0.15, a: 1}
 --- !u!1 &1200363074
 GameObject:
   m_ObjectHideFlags: 0
@@ -4750,8 +4985,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 64b6670291b3e94449053f9c7ae183d0, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::TimeOfDay
-  hour: 6.7
-  dayLengthMinutes: 5
+  hour: 8
+  dayLengthMinutes: 20
   freezeTime: 0
   debugKeys: 1
   showClock: 1
@@ -5100,6 +5335,154 @@ Transform:
   - {fileID: 676880506}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &1240127790
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1240127791}
+  - component: {fileID: 1240127792}
+  m_Layer: 0
+  m_Name: L2_SeaDrive
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1240127791
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1240127790}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0.00075298664, y: 0.98319477, z: 0.0022389602, w: 0.18254465}
+  m_LocalPosition: {x: 158.48, y: 19.66, z: -234.61}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1781292870}
+  m_LocalEulerAnglesHint: {x: -0.268, y: 158.964, z: -0.038}
+--- !u!114 &1240127792
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1240127790}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e9bdb334464997d4da921756a362d03a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::MissionStop
+  completeWhen: 0
+  completeSeconds: 0
+  orAfterSeconds: 50
+  timer: 0
+  speedLimitKmh: 55
+  showMarker: 1
+  linesOnStart: []
+  linesDelay: 0
+  hint: 'Follow the coast road '
+  changeSoundLevels: 0
+  carSound: 1
+  worldSound: 1
+  music: 0
+  musicClip: {fileID: 0}
+  musicLoop: 1
+  musicVolume: 0.6
+  label: 
+  radius: 10
+  bonusSeconds: 0
+  isCheckpoint: 0
+  onArrive: []
+  cutscene: {fileID: 0}
+  cargo: 0
+  waitForLines: 1
+  fadeToBlack: 0
+  screenText: 
+  setHour: -1
+  placeName: 
+  autoVisual: 1
+  color: {r: 1, g: 0.8, b: 0.15, a: 1}
+--- !u!1 &1262152222
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1262152223}
+  - component: {fileID: 1262152224}
+  m_Layer: 0
+  m_Name: L1_title
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1262152223
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1262152222}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1781292870}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1262152224
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1262152222}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e9bdb334464997d4da921756a362d03a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::MissionStop
+  completeWhen: 2
+  completeSeconds: 10
+  orAfterSeconds: 0
+  timer: 0
+  speedLimitKmh: 45
+  showMarker: 0
+  linesOnStart: []
+  linesDelay: 0
+  hint: 'Z / S: drive    Q/ D: steer    Space: brake'
+  changeSoundLevels: 1
+  carSound: 0.169
+  worldSound: 1
+  music: 3
+  musicClip: {fileID: 8300000, guid: 9690eee8d781b794ebd190cad0dd6141, type: 3}
+  musicLoop: 1
+  musicVolume: 0.6
+  label: 
+  radius: 10
+  bonusSeconds: 0
+  isCheckpoint: 0
+  onArrive: []
+  cutscene: {fileID: 0}
+  cargo: 0
+  waitForLines: 1
+  fadeToBlack: 0
+  screenText: RacerTN
+  setHour: -1
+  placeName: 
+  autoVisual: 1
+  color: {r: 1, g: 0.8, b: 0.15, a: 1}
 --- !u!1 &1273391015
 GameObject:
   m_ObjectHideFlags: 0
@@ -5190,11 +5573,139 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1273391015}
   m_Mesh: {fileID: 4300000, guid: d5aeaaa41b8227342b97ede0d79e5ba8, type: 2}
+--- !u!1 &1317770671
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1317770672}
+  m_Layer: 0
+  m_Name: start
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1317770672
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1317770671}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0.095882304, y: 0.8362558, z: 0.1819626, w: 0.50830346}
+  m_LocalPosition: {x: 4797.03, y: 54.6, z: 5850.1177}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: -23.691, y: 117.092, z: 1.541}
 --- !u!4 &1336219965 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 2136061858472705095, guid: ff5c9d07cffdb144eb9490a38097e02b, type: 3}
   m_PrefabInstance: {fileID: 653808309}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &1360194593
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1360194594}
+  m_Layer: 0
+  m_Name: Shot1_End
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1360194594
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1360194593}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0.18309474, y: -0.13810962, z: 0.025985079, w: 0.97299886}
+  m_LocalPosition: {x: 10.348145, y: 14.508064, z: -35.71582}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1669953087}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &1371417697
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1371417699}
+  - component: {fileID: 1371417698}
+  m_Layer: 0
+  m_Name: cut_test
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1371417698
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1371417697}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e5262e8b0f07a534b9da81f53e473052, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Cutscene
+  shots:
+  - from: {fileID: 1935948980}
+    to: {fileID: 1015694430}
+    seconds: 3
+    lookAtCar: 0
+    lookAt: {fileID: 0}
+    onShot:
+      m_PersistentCalls:
+        m_Calls: []
+  lines: []
+  waitForLines: 1
+  stopCar: 1
+  letterbox: 1
+  skippable: 1
+  onStart:
+    m_PersistentCalls:
+      m_Calls: []
+  onEnd:
+    m_PersistentCalls:
+      m_Calls: []
+--- !u!4 &1371417699
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1371417697}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 5005.6587, y: 83.74056, z: 5719.2734}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 1935948980}
+  - {fileID: 1015694430}
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1416943041
 GameObject:
   m_ObjectHideFlags: 0
@@ -5289,6 +5800,92 @@ Terrain:
   m_EnableTreesAndDetailsRayTracing: 0
   m_EnableHeightmapLODFrustumCulling: 1
   m_TreeMotionVectorModeOverride: 3
+--- !u!1 &1503582104
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1503582105}
+  - component: {fileID: 1503582106}
+  m_Layer: 0
+  m_Name: L3_ClinicCall
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1503582105
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1503582104}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1781292870}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1503582106
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1503582104}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e9bdb334464997d4da921756a362d03a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::MissionStop
+  completeWhen: 1
+  completeSeconds: 10
+  orAfterSeconds: 0
+  timer: 0
+  speedLimitKmh: 45
+  showMarker: 0
+  linesOnStart:
+  - speaker: Clinic
+    text: Hello, this is the clinic. A message for Mr. Skander, about your father, Mr. Abdelaziz.
+    voice: {fileID: 0}
+  - speaker: Clinic
+    text: The doctor saw the results and confirmed the treatment. It must start within two months at most.
+    voice: {fileID: 8300000, guid: db2d1067f75b8a44ca25133751e60900, type: 3}
+  - speaker: Clinic
+    text: The deposit is thirty thousand dinars. Call us back when you can. May God heal him.
+    voice: {fileID: 0}
+  - speaker: Skander
+    text: Thirty thousand...
+    voice: {fileID: 0}
+  linesDelay: 0
+  hint: 
+  changeSoundLevels: 0
+  carSound: 1
+  worldSound: 1
+  music: 0
+  musicClip: {fileID: 0}
+  musicLoop: 1
+  musicVolume: 0.6
+  label: 
+  radius: 10
+  bonusSeconds: 0
+  isCheckpoint: 0
+  onArrive: []
+  cutscene: {fileID: 0}
+  cargo: 0
+  waitForLines: 1
+  fadeToBlack: 0
+  screenText: Day 1 - 60 days left
+  setHour: -1
+  placeName: 
+  autoVisual: 1
+  color: {r: 1, g: 0.8, b: 0.15, a: 1}
 --- !u!1 &1513836773 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 1685983250814283926, guid: ff5c9d07cffdb144eb9490a38097e02b, type: 3}
@@ -5825,6 +6422,83 @@ Transform:
   - {fileID: 762759563}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &1669953085
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1669953087}
+  - component: {fileID: 1669953086}
+  m_Layer: 0
+  m_Name: cut_test (1)
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1669953086
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1669953085}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e5262e8b0f07a534b9da81f53e473052, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Cutscene
+  shots:
+  - from: {fileID: 2030190753}
+    to: {fileID: 1360194594}
+    seconds: 3
+    lookAtCar: 0
+    lookAt: {fileID: 0}
+    onShot:
+      m_PersistentCalls:
+        m_Calls: []
+  - from: {fileID: 1791456788}
+    to: {fileID: 1898909545}
+    seconds: 10
+    lookAtCar: 1
+    lookAt: {fileID: 0}
+    onShot:
+      m_PersistentCalls:
+        m_Calls: []
+  lines: []
+  waitForLines: 1
+  stopCar: 1
+  letterbox: 1
+  skippable: 1
+  onStart:
+    m_PersistentCalls:
+      m_Calls: []
+  onEnd:
+    m_PersistentCalls:
+      m_Calls: []
+--- !u!4 &1669953087
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1669953085}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 5005.6587, y: 83.74056, z: 5719.2734}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 2030190753}
+  - {fileID: 1360194594}
+  - {fileID: 1791456788}
+  - {fileID: 1898909545}
+  - {fileID: 1885295784}
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1676565988
 GameObject:
   m_ObjectHideFlags: 0
@@ -5869,6 +6543,22 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e9bdb334464997d4da921756a362d03a, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MissionStop
+  completeWhen: 0
+  completeSeconds: 10
+  orAfterSeconds: 0
+  timer: -1
+  speedLimitKmh: 0
+  showMarker: 1
+  linesOnStart: []
+  linesDelay: 0
+  hint: 
+  changeSoundLevels: 0
+  carSound: 1
+  worldSound: 1
+  music: 0
+  musicClip: {fileID: 0}
+  musicLoop: 1
+  musicVolume: 0.6
   label: Amilcar
   radius: 10
   bonusSeconds: 0
@@ -5877,6 +6567,12 @@ MonoBehaviour:
   - speaker: 
     text: sahit bitch
     voice: {fileID: 0}
+  cutscene: {fileID: 0}
+  cargo: 0
+  waitForLines: 1
+  fadeToBlack: 0
+  screenText: 
+  setHour: -1
   placeName: Amilcar
   autoVisual: 1
   color: {r: 1, g: 0.8, b: 0.15, a: 1}
@@ -6089,6 +6785,133 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1768007793}
   m_Mesh: {fileID: 10206, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!1 &1781292867
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1781292870}
+  - component: {fileID: 1781292869}
+  - component: {fileID: 1781292868}
+  m_Layer: 0
+  m_Name: Mission_1
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1781292868
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1781292867}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c95f5a8155c09c742befabde6161263c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::MissionPickup
+  title: Easy Money
+  description: 
+  timeLimit: 90
+  reward: 100
+  dropoff: {fileID: 0}
+  dropoffRadius: 10
+  autoStart: 1
+  startPoint: {fileID: 1317770672}
+  introCutscene: {fileID: 0}
+  daysCost: 1
+  hasCargo: 0
+  storyOrder: 1
+  startHour: 16.5
+  startHeat: 0
+  heatMultiplier: 1
+  maxCops: -1
+  copSpeedMultiplier: 1
+  cargoName: Cargo
+  fragility: 1.18
+  briefing: []
+  cargoWarning:
+    speaker: Kamel
+    text: 
+    voice: {fileID: 0}
+  onSuccess: []
+  onFail: []
+--- !u!135 &1781292869
+SphereCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1781292867}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Radius: 0.5
+  m_Center: {x: 0, y: 0, z: 0}
+--- !u!4 &1781292870
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1781292867}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 5005.6597, y: 83.74075, z: 5719.2725}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 1262152223}
+  - {fileID: 1240127791}
+  - {fileID: 1503582105}
+  - {fileID: 1137964843}
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &1791456787
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1791456788}
+  m_Layer: 0
+  m_Name: Shot2_Start
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1791456788
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1791456787}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0.048169125, y: 0.9176492, z: -0.11737403, w: -0.37659407}
+  m_LocalPosition: {x: -774.33936, y: -46.46641, z: 281.28613}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1669953087}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1798557435
 GameObject:
   m_ObjectHideFlags: 0
@@ -6254,7 +7077,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1818147264}
-  m_Enabled: 1
+  m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: e49b07e9a5869cc49b9effee0373cce9, type: 3}
   m_Name: 
@@ -6391,6 +7214,99 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1879215226}
   m_Mesh: {fileID: 10206, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!1 &1885295783
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1885295784}
+  m_Layer: 0
+  m_Name: Shot3_Start
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1885295784
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1885295783}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0.015991023, y: 0.70743316, z: 0.016014006, w: -0.7064179}
+  m_LocalPosition: {x: -886.3535, y: -54.56144, z: 253.50732}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1669953087}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &1898909544
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1898909545}
+  m_Layer: 0
+  m_Name: Shot2_End
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1898909545
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1898909544}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0.015991023, y: 0.70743316, z: 0.016014006, w: -0.7064179}
+  m_LocalPosition: {x: -882.45215, y: -54.737305, z: 239.63867}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1669953087}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &1935948979
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1935948980}
+  m_Layer: 0
+  m_Name: Shot1_Start
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1935948980
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1935948979}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0.18309474, y: -0.13810962, z: 0.025985079, w: 0.97299886}
+  m_LocalPosition: {x: 10.348145, y: 14.508064, z: -35.71582}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1371417699}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!4 &1961158232 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 455075493421049486, guid: ff5c9d07cffdb144eb9490a38097e02b, type: 3}
@@ -6820,6 +7736,37 @@ Transform:
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &2030190752
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 2030190753}
+  m_Layer: 0
+  m_Name: Shot1_Start
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &2030190753
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2030190752}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0.18309474, y: -0.13810962, z: 0.025985079, w: 0.97299886}
+  m_LocalPosition: {x: 10.348145, y: 14.508064, z: -35.71582}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1669953087}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &2046643025
 GameObject:
@@ -8421,3 +9368,7 @@ SceneRoots:
   - {fileID: 828060602}
   - {fileID: 1224547500}
   - {fileID: 236824377}
+  - {fileID: 1371417699}
+  - {fileID: 1669953087}
+  - {fileID: 1781292870}
+  - {fileID: 1317770672}

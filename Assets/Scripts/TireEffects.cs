@@ -127,7 +127,7 @@ public class TireEffects : MonoBehaviour
         {
             float target = anySqueal ? Mathf.Clamp01(0.35f + side / 10f) * skidVolume : 0f;
             skidGain = Mathf.MoveTowards(skidGain, target, Time.deltaTime * (target > skidGain ? 6f : 3f));
-            skidSound.Update(skidGain, Mathf.Lerp(0.9f, 1.15f, Mathf.Clamp01(side / 12f)));
+            skidSound.Update(skidGain * SoundMix.Car, Mathf.Lerp(0.9f, 1.15f, Mathf.Clamp01(side / 12f)));
         }
     }
 

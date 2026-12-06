@@ -26,9 +26,20 @@ public class RouteGuide : MonoBehaviour
     [SerializeField] bool showWaypointInfo = true;
 
     [Header("Line in the world")]
-    [SerializeField] Color color = new Color(0.2f, 0.9f, 1f, 0.9f);
-    [SerializeField] float width = 2.2f;
-    [SerializeField] float lift = 0.35f;            // metres above the ground
+    [SerializeField] Color lineColor = new Color(0.4f, 0.85f, 1f, 1f);
+    [SerializeField] float lineWidth = 0.9f;
+    [Tooltip("How solid the line is between the arrows. 1 = see-through, 2.5 = almost solid.")]
+    [SerializeField] float lineOpacity = 1.8f;
+    [Tooltip("Metres above the road surface.")]
+    [SerializeField] float heightAboveRoad = 0.05f;
+    [SerializeField] float arrowSpacing = 3.5f;
+    [SerializeField] float arrowSpeed = 5f;
+    [Tooltip("The line is hidden this close to the car (metres), so the car never looks like it sits in it.")]
+    [SerializeField] float hideAroundCar = 3.5f;
+    [Tooltip("The line fades out this far from the camera (metres).")]
+    [SerializeField] float fadeAfter = 250f;
+    [Tooltip("Drag Assets/Shaders/RouteLine.shader here. Needed so the line also looks right in a built game.")]
+    [SerializeField] Shader lineShader;
 
     [Header("Line on the minimap")]
     [SerializeField] float mapWidth = 7f;
@@ -57,7 +68,9 @@ public class RouteGuide : MonoBehaviour
     readonly MinHeap heap = new MinHeap();
 
     LineRenderer worldLine, mapLine;
-    Material mat;
+    Material mat, mapMat;
+    bool fancyLine;
+    readonly RaycastHit[] hitBuffer = new RaycastHit[16];
     Transform lastDest;
     Vector3 waypoint;
     bool hasWaypoint;
@@ -75,6 +88,7 @@ public class RouteGuide : MonoBehaviour
     {
         if (Instance == this) Instance = null;
         if (mat != null) Destroy(mat);
+        if (mapMat != null) Destroy(mapMat);
     }
 
     void Start()
@@ -95,17 +109,32 @@ public class RouteGuide : MonoBehaviour
         if (data == null || data.roads == null) { Debug.LogWarning("RouteGuide: the JSON has no roads."); enabled = false; return; }
         BuildGraph(data);
 
-        Shader sh = Shader.Find("Sprites/Default");
-        if (sh == null) sh = Shader.Find("Universal Render Pipeline/Unlit");
-        mat = new Material(sh);
+        Shader plain = Shader.Find("Sprites/Default");
+        if (plain == null) plain = Shader.Find("Universal Render Pipeline/Unlit");
+        mapMat = new Material(plain);
+
+        // The pretty road line needs RouteLine.shader in the project. Without it, a plain line is used.
+        Shader fancy = lineShader != null ? lineShader : Shader.Find("RacerTN/RouteLine");
+        fancyLine = fancy != null;
+        if (!fancyLine) Debug.LogWarning("RouteGuide: RouteLine.shader not found, using a plain line. Put RouteLine.shader in Assets/Shaders.");
+        mat = new Material(fancyLine ? fancy : plain);
+        if (fancyLine)
+        {
+            mat.SetColor("_Color", lineColor);
+            mat.SetFloat("_Spacing", arrowSpacing);
+            mat.SetFloat("_Speed", arrowSpeed);
+            mat.SetFloat("_FadeNear", hideAroundCar);
+            mat.SetFloat("_FadeFar", fadeAfter);
+            mat.SetFloat("_BodyOpacity", lineOpacity);
+        }
 
         int mapLayer = Mathf.Max(0, LayerMask.NameToLayer("Minimap"));
-        worldLine = MakeLine("RouteLine_World", 0, width);
-        mapLine = MakeLine("RouteLine_Minimap", mapLayer, mapWidth);
+        worldLine = MakeLine("RouteLine_World", 0, lineWidth, mat, fancyLine ? Color.white : lineColor);
+        mapLine = MakeLine("RouteLine_Minimap", mapLayer, mapWidth, mapMat, lineColor);
         graphReady = true;
     }
 
-    LineRenderer MakeLine(string name, int layer, float lineWidth)
+    LineRenderer MakeLine(string name, int layer, float lineWidth, Material material, Color tint)
     {
         var go = new GameObject(name);
         go.transform.SetParent(transform, false);
@@ -115,13 +144,14 @@ public class RouteGuide : MonoBehaviour
         lr.useWorldSpace = true;
         lr.alignment = LineAlignment.TransformZ;
         lr.widthMultiplier = lineWidth;
-        lr.numCornerVertices = 3;
-        lr.numCapVertices = 3;
+        lr.numCornerVertices = 4;
+        lr.numCapVertices = 4;
+        lr.textureMode = LineTextureMode.Stretch;     // u goes 0..1 along the whole line, by distance
         lr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
         lr.receiveShadows = false;
-        lr.sharedMaterial = mat;
-        lr.startColor = color;
-        lr.endColor = color;
+        lr.sharedMaterial = material;
+        lr.startColor = tint;
+        lr.endColor = tint;
         lr.positionCount = 0;
         go.SetActive(false);
         return lr;
@@ -154,6 +184,7 @@ public class RouteGuide : MonoBehaviour
         worldLine.gameObject.SetActive(active);
         mapLine.gameObject.SetActive(active);
         if (!active) { lastDest = null; RouteLength = 0f; return; }
+        if (fancyLine && player != null) mat.SetVector("_FadeCenter", player.position);
         if (GameState.Paused) return;
 
         // A mission always wins over a waypoint you set by hand
@@ -279,16 +310,42 @@ public class RouteGuide : MonoBehaviour
         var terrains = Terrain.activeTerrains;
         var w = new Vector3[pts.Count];
         var mp = new Vector3[pts.Count];
+        float prevY = player.position.y;
+        float length3d = 0f;
         for (int i = 0; i < pts.Count; i++)
         {
-            float y = GroundY(terrains, pts[i].x, pts[i].y);
-            w[i] = new Vector3(pts[i].x, y + lift, pts[i].y);
+            float y = SurfaceY(terrains, pts[i].x, pts[i].y, prevY);
+            prevY = y;
+            w[i] = new Vector3(pts[i].x, y + heightAboveRoad, pts[i].y);
             mp[i] = new Vector3(pts[i].x, mapHeight, pts[i].y);
+            if (i > 0) length3d += Vector3.Distance(w[i - 1], w[i]);
         }
+        if (fancyLine) mat.SetFloat("_Length", Mathf.Max(1f, length3d));
         worldLine.positionCount = w.Length;
         worldLine.SetPositions(w);
         mapLine.positionCount = mp.Length;
         mapLine.SetPositions(mp);
+    }
+
+    // The real surface here: the road mesh if it has a collider, otherwise the terrain.
+    // Only surfaces near the previous point's height count (so a bridge above or a road below is ignored),
+    // and among those the highest wins (the road sits on top of the terrain).
+    float SurfaceY(Terrain[] terrains, float x, float z, float prevY)
+    {
+        float ground = GroundY(terrains, x, z);
+        int n = Physics.RaycastNonAlloc(new Vector3(x, ground + 10f, z), Vector3.down, hitBuffer, 14f, ~0, QueryTriggerInteraction.Ignore);
+        bool found = Mathf.Abs(ground - prevY) < 1.5f;
+        float best = found ? ground : float.MinValue;
+        float closest = ground, closestDiff = Mathf.Abs(ground - prevY);
+        for (int i = 0; i < n; i++)
+        {
+            var h = hitBuffer[i];
+            if (h.collider.attachedRigidbody != null) continue;      // cars
+            float y = h.point.y, d = Mathf.Abs(y - prevY);
+            if (d < 1.5f && y > best) { best = y; found = true; }
+            if (d < closestDiff) { closestDiff = d; closest = y; }
+        }
+        return found ? best : closest;
     }
 
     float GroundY(Terrain[] terrains, float x, float z)

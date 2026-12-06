@@ -50,7 +50,7 @@ public class LookBack : MonoBehaviour
     {
         if (back == null) return;
         var k = Keyboard.current;
-        bool want = k != null && k[key].isPressed && !GameState.Paused && !FreeCamera.Active && !WorldMap.Active;
+        bool want = k != null && k[key].isPressed && !GameState.Paused && !FreeCamera.Active && !WorldMap.Active && !Cutscene.Active;
 
         if (want)
         {

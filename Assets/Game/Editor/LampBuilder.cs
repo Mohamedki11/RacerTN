@@ -9,6 +9,9 @@ using UnityEngine.Rendering;
 // Editor tool: places street lamps along the wide asphalt roads of the OSM data.
 // Cheap by design: every lamp is just a few flat boxes merged into ONE mesh per chunk, plus a second mesh with
 // a soft light pool on the road. No real lights here: the StreetLampSystem script handles those at night.
+// Grounding: poles stand on the LOWEST ground under their four corners and go a bit into it, and the light pool
+// is a small draped grid that follows the real road / terrain surface (found with rays), so nothing floats.
+// Colliders: each chunk gets one simple collider mesh with just the poles, so cars hit them.
 // Order: 1) Terrain Builder  2) Road Builder  3) Road Mesh Builder  4) Building Builder  5) Lamp Builder  6) Tree Builder
 public class LampBuilder : EditorWindow
 {
@@ -61,6 +64,10 @@ public class LampBuilder : EditorWindow
     [SerializeField] float roadWidthScale = 1.2f;     // keep equal to the Road Builder value
     [SerializeField] int maxLamps = 700;              // safety limit
     [SerializeField] int seed = 1;
+    [SerializeField] float poleSink = 1f;             // how far the pole goes into the ground (hides gaps on slopes)
+    [SerializeField] float poolLift = 0.08f;          // light pool height above the road surface
+    [SerializeField] bool addColliders = true;
+    [SerializeField] float colliderThickness = 0.3f;  // a bit thicker than the pole, so fast cars don't pass through
 
     Dictionary<Vector2Int, ChunkInfo> chunks;
     OsmWorldData data;
@@ -95,11 +102,18 @@ public class LampBuilder : EditorWindow
         poleHeight = EditorGUILayout.FloatField("Pole height (m)", poleHeight);
         armLength = EditorGUILayout.FloatField("Arm length (m)", armLength);
         poolRadius = EditorGUILayout.FloatField("Light pool radius (m)", poolRadius);
+        poleSink = EditorGUILayout.FloatField("Pole depth into the ground (m)", poleSink);
+        poolLift = EditorGUILayout.FloatField("Light pool above the road (m)", poolLift);
+
+        EditorGUILayout.Space();
+        EditorGUILayout.LabelField("Physics", EditorStyles.boldLabel);
+        addColliders = EditorGUILayout.Toggle("Poles have colliders", addColliders);
+        colliderThickness = EditorGUILayout.FloatField("Collider thickness (m)", colliderThickness);
 
         EditorGUILayout.Space();
         if (GUILayout.Button("Build street lamps", GUILayout.Height(30))) Run(Build);
         if (GUILayout.Button("Remove street lamps", GUILayout.Height(22))) Run(RemoveAll);
-        EditorGUILayout.HelpBox("Run after the Building Builder. Needs the StreetLampSystem script (the tool adds it to a 'StreetLamps' object). Rebuilding the terrain removes nothing here, but run this again after rebuilding roads.", MessageType.Info);
+        EditorGUILayout.HelpBox("Run after the Building Builder. Needs the StreetLampSystem script (the tool adds it to a 'StreetLamps' object). Run it again after you rebuild the terrain or the roads, so the lamps sit on the new ground.", MessageType.Info);
         EditorGUILayout.EndScrollView();
     }
 
@@ -148,6 +162,22 @@ public class LampBuilder : EditorWindow
     }
 
     static long Key(int a, int b) { return ((long)a << 32) | (uint)b; }
+
+    // Height of what is really there (road mesh or terrain). The ray starts just above the terrain,
+    // so tree tops are ignored, and anything with a Rigidbody (cars) or a trigger is skipped.
+    float GroundAt(float x, float z, float fallback)
+    {
+        float th, steep; Vector2Int k;
+        if (!Sample(x, z, out th, out steep, out k)) th = fallback;
+        float best = float.MinValue;
+        var hits = Physics.RaycastAll(new Vector3(x, th + 1.5f, z), Vector3.down, 4f, ~0, QueryTriggerInteraction.Ignore);
+        foreach (var h in hits)
+        {
+            if (h.collider.attachedRigidbody != null) continue;
+            if (h.point.y > best) best = h.point.y;
+        }
+        return best > float.MinValue ? Mathf.Max(best, th) : th;
+    }
 
     void BuildTables()
     {
@@ -271,11 +301,13 @@ public class LampBuilder : EditorWindow
 
         GameObject root = GameObject.Find("World");
         RemoveOld(root);
+        Physics.SyncTransforms();          // so the rays see the scene as it is now
         BuildTables();
 
         float cs = config.chunkSize;
         var poleMeshes = new Dictionary<Vector2Int, MD>();
         var poolMeshes = new Dictionary<Vector2Int, MD>();
+        var colMeshes = new Dictionary<Vector2Int, MD>();
         var bulbs = new List<Vector3>();
         var pts = new List<Vector2>();
         int skippedBuilding = 0, skippedClose = 0, skippedOther = 0;
@@ -316,16 +348,26 @@ public class LampBuilder : EditorWindow
                 if (!lampGrid.TryGetValue(lk, out ll)) { ll = new List<Vector2>(); lampGrid[lk] = ll; }
                 ll.Add(pos);
 
-                MD pm, qm;
+                MD pm, qm, cm;
                 if (!poleMeshes.TryGetValue(key, out pm)) { pm = new MD(2); poleMeshes[key] = pm; }
                 if (!poolMeshes.TryGetValue(key, out qm)) { qm = new MD(1); poolMeshes[key] = qm; }
+                if (!colMeshes.TryGetValue(key, out cm)) { cm = new MD(1); colMeshes[key] = cm; }
                 Vector3 origin = new Vector3(key.x * cs, 0f, key.y * cs);
-                bulbs.Add(AddLamp(pm, qm, new Vector3(pos.x, h, pos.y), new Vector3(toRoad.x, 0f, toRoad.y), origin));
+                bulbs.Add(AddLamp(pm, qm, cm, pos, h, new Vector3(toRoad.x, 0f, toRoad.y), origin));
             }
         }
 
         if (!AssetDatabase.IsValidFolder(ChunkFolder)) AssetDatabase.CreateFolder("Assets/Game", "Chunks");
-        foreach (var kv in poleMeshes) MakeObject(root.transform, "Lamps_" + kv.Key.x + "_" + kv.Key.y, kv.Value, kv.Key, cs, new[] { metal, glow });
+        foreach (var kv in poleMeshes)
+        {
+            string name = "Lamps_" + kv.Key.x + "_" + kv.Key.y;
+            GameObject go = MakeObject(root.transform, name, kv.Value, kv.Key, cs, new[] { metal, glow });
+            if (addColliders)
+            {
+                var mc = go.AddComponent<MeshCollider>();
+                mc.sharedMesh = SaveMesh("LampColliders_" + kv.Key.x + "_" + kv.Key.y, colMeshes[kv.Key]);
+            }
+        }
         foreach (var kv in poolMeshes) MakeObject(root.transform, "LampPools_" + kv.Key.x + "_" + kv.Key.y, kv.Value, kv.Key, cs, new[] { pool });
 
         // The runtime system, with the lamp positions it needs for the real lights
@@ -343,26 +385,68 @@ public class LampBuilder : EditorWindow
                   + "At night the lamps glow and the 'StreetLamps' object gives the nearest few a real light. Tick 'Always On' there to test.");
     }
 
-    // One lamp: pole, arm, housing and glowing bulb as boxes, plus a soft light pool on the road. Returns the bulb position.
-    Vector3 AddLamp(MD poles, MD pools, Vector3 basePos, Vector3 toRoad, Vector3 origin)
+    // One lamp: pole, arm, housing and glowing bulb as boxes, plus a soft light pool draped on the road,
+    // plus a simple box in the collider mesh. Returns the bulb position.
+    Vector3 AddLamp(MD poles, MD pools, MD cols, Vector2 pos, float terrainH, Vector3 toRoad, Vector3 origin)
     {
+        // Stand on the lowest ground under the pole's corners, so no corner floats on a slope
+        float g = GroundAt(pos.x, pos.y, terrainH);
+        float low = g;
+        const float r = 0.25f;
+        low = Mathf.Min(low, GroundAt(pos.x - r, pos.y - r, terrainH));
+        low = Mathf.Min(low, GroundAt(pos.x + r, pos.y - r, terrainH));
+        low = Mathf.Min(low, GroundAt(pos.x - r, pos.y + r, terrainH));
+        low = Mathf.Min(low, GroundAt(pos.x + r, pos.y + r, terrainH));
+
+        Vector3 basePos = new Vector3(pos.x, g, pos.y);
         Quaternion rot = Quaternion.LookRotation(toRoad, Vector3.up);
         Vector3 top = basePos + Vector3.up * (poleHeight - 0.1f);
         Vector3 head = top + toRoad * (armLength - 0.1f);
 
-        Box(poles, 0, basePos + Vector3.up * (poleHeight * 0.5f - 0.3f), Quaternion.identity, new Vector3(0.16f, poleHeight + 0.6f, 0.16f), origin);   // pole (sunk a bit for slopes)
+        float bottom = low - poleSink;
+        float poleLen = top.y + 0.05f - bottom;
+        Vector3 poleCenter = new Vector3(pos.x, bottom + poleLen * 0.5f, pos.y);
+        Box(poles, 0, poleCenter, Quaternion.identity, new Vector3(0.16f, poleLen, 0.16f), origin);                                                  // pole
         Box(poles, 0, top + toRoad * (armLength * 0.5f), rot, new Vector3(0.1f, 0.1f, armLength), origin);                                            // arm
         Box(poles, 0, head, rot, new Vector3(0.38f, 0.14f, 0.7f), origin);                                                                           // housing
         Box(poles, 1, head + Vector3.down * 0.08f, rot, new Vector3(0.3f, 0.05f, 0.55f), origin);                                                    // glowing bulb
 
-        Vector3 c = new Vector3(head.x, basePos.y + 0.12f, head.z);
-        float R = poolRadius;
-        Quad(pools, 0, c + new Vector3(-R, 0f, -R), c + new Vector3(R, 0f, -R), c + new Vector3(-R, 0f, R), c + new Vector3(R, 0f, R), Vector3.up, origin);
+        // Collider: just the pole, from the ground up to 4 m (cars can't reach higher)
+        float colTop = g + 4f;
+        Box(cols, 0, new Vector3(pos.x, (bottom + colTop) * 0.5f, pos.y), Quaternion.identity,
+            new Vector3(colliderThickness, colTop - bottom, colliderThickness), origin);
 
+        DrapedPool(pools, new Vector2(head.x, head.z), g, origin);
         return head + Vector3.down * 0.2f;
     }
 
-    void MakeObject(Transform parent, string name, MD md, Vector2Int key, float cs, Material[] mats)
+    // The light pool as a small grid whose points each sit on the real surface below them
+    void DrapedPool(MD md, Vector2 c, float fallbackH, Vector3 origin)
+    {
+        const int G = 6;                       // 6 x 6 squares, enough to follow a curb or a cambered road
+        float R = poolRadius;
+        int start = md.verts.Count;
+        for (int j = 0; j <= G; j++)
+            for (int i = 0; i <= G; i++)
+            {
+                float u = i / (float)G, v = j / (float)G;
+                float x = c.x + (u * 2f - 1f) * R, z = c.y + (v * 2f - 1f) * R;
+                float y = GroundAt(x, z, fallbackH) + poolLift;
+                md.verts.Add(new Vector3(x, y, z) - origin);
+                md.normals.Add(Vector3.up);
+                md.uvs.Add(new Vector2(u, v));
+            }
+        List<int> t = md.tris[0];
+        for (int j = 0; j < G; j++)
+            for (int i = 0; i < G; i++)
+            {
+                int a = start + j * (G + 1) + i, b = a + 1, up = a + G + 1, upR = up + 1;
+                t.Add(a); t.Add(up); t.Add(b);              // same winding as Quad (faces up)
+                t.Add(b); t.Add(up); t.Add(upR);
+            }
+    }
+
+    static Mesh SaveMesh(string name, MD md)
     {
         var mesh = new Mesh { name = name, indexFormat = IndexFormat.UInt32 };
         mesh.SetVertices(md.verts);
@@ -375,6 +459,12 @@ public class LampBuilder : EditorWindow
         string path = ChunkFolder + "/" + name + ".asset";
         AssetDatabase.DeleteAsset(path);
         AssetDatabase.CreateAsset(mesh, path);
+        return mesh;
+    }
+
+    GameObject MakeObject(Transform parent, string name, MD md, Vector2Int key, float cs, Material[] mats)
+    {
+        Mesh mesh = SaveMesh(name, md);
 
         var go = new GameObject(name);
         go.transform.SetParent(parent, false);
@@ -386,6 +476,7 @@ public class LampBuilder : EditorWindow
         mr.lightProbeUsage = LightProbeUsage.Off;
         mr.reflectionProbeUsage = ReflectionProbeUsage.Off;
         if (name.StartsWith("LampPools_")) mr.receiveShadows = false;
+        return go;
     }
 
     // ---------------------------------------------------------------- mesh helpers

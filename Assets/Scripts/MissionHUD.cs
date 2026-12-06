@@ -10,8 +10,8 @@ public class MissionHUD : MonoBehaviour
     public enum Corner { TopLeft, BottomLeft }
 
     [SerializeField] MinimapCamera minimap;
-    [SerializeField] Corner minimapCorner = Corner.TopLeft;
-    [SerializeField] float minimapSize = 300f;
+    [SerializeField] Corner minimapCorner = Corner.BottomLeft;
+    [SerializeField] float minimapSize = 260f;
     [SerializeField] float margin = 30f;
 
     static readonly Color Gold = new Color(1f, 0.85f, 0.3f);
@@ -29,6 +29,7 @@ public class MissionHUD : MonoBehaviour
 
     void OnGUI()
     {
+        if (Cutscene.Active) return;                    // cutscenes show only the picture and the subtitles
         GUI.depth = 0;
         Vector2 screen = GuiKit.Begin();
         var m = MissionManager.Instance;
@@ -69,16 +70,33 @@ public class MissionHUD : MonoBehaviour
 
     void DrawActive(Vector2 screen, MissionManager m)
     {
-        Color timeColor = m.TimeLeft < 10f ? new Color(1f, 0.3f, 0.25f) : Color.white;
-        GuiKit.Text(new Rect(screen.x / 2 - 200, 20, 400, 80), FormatTime(m.TimeLeft), 64, timeColor);
+        if (m.ClockRunning)
+        {
+            Color timeColor = m.TimeLeft < 10f ? new Color(1f, 0.3f, 0.25f) : Color.white;
+            GuiKit.Text(new Rect(screen.x / 2 - 200, 20, 400, 80), FormatTime(m.TimeLeft), 64, timeColor);
+        }
         GuiKit.Text(new Rect(screen.x / 2 - 300, 100, 600, 40), m.Current.title, 26, new Color(0.85f, 0.85f, 0.85f));
 
         // Road distance when the route line is available, otherwise straight-line distance
-        float shown = (RouteGuide.Instance != null && RouteGuide.Instance.RouteLength > 0f)
-                      ? RouteGuide.Instance.RouteLength : m.Distance;
-        string dist = shown >= 1000f ? (shown / 1000f).ToString("0.0") + " km"
-                                     : Mathf.RoundToInt(shown) + " m";
-        GuiKit.Text(new Rect(screen.x / 2 - 300, 135, 600, 50), dist, 36, Gold);
+        if (m.Destination != null)
+        {
+            float shown = (RouteGuide.Instance != null && RouteGuide.Instance.RouteLength > 0f)
+                          ? RouteGuide.Instance.RouteLength : m.Distance;
+            string dist = shown >= 1000f ? (shown / 1000f).ToString("0.0") + " km"
+                                         : Mathf.RoundToInt(shown) + " m";
+            GuiKit.Text(new Rect(screen.x / 2 - 300, 135, 600, 50), dist, 36, Gold);
+        }
+
+        // Tutorial / help line of this leg
+        if (!string.IsNullOrEmpty(m.CurrentHint))
+        {
+            // at the very bottom, under the subtitles, between the minimap and the speedometer
+            var hr = new Rect(screen.x / 2 - 420, 1004, 840, 38);
+            GuiKit.Dim(hr, 0.45f);
+            GuiKit.Text(hr, m.CurrentHint, 22, new Color(0.92f, 0.92f, 0.92f));
+        }
+
+        if (!m.CargoInCar) return;
 
         // Cargo health bar
         float h = Mathf.Clamp01(m.CargoLeft);
@@ -107,6 +125,8 @@ public class MissionHUD : MonoBehaviour
             GuiKit.Text(new Rect(panel.x, panel.y + 150, panel.width, 50), "Time left: " + FormatTime(m.TimeLeft), 38, Color.white);
             GuiKit.Text(new Rect(panel.x, panel.y + 205, panel.width, 50), "Cargo: " + Mathf.RoundToInt(m.CargoLeft * 100f) + "%", 38, Color.white);
             GuiKit.Text(new Rect(panel.x, panel.y + 260, panel.width, 50), "Reward: +" + m.LastReward + " DT", 38, Gold);
+            if (m.Current != null && m.Current.storyOrder > 0)
+                GuiKit.Text(new Rect(panel.x, panel.y + 300, panel.width, 40), DayClock.DaysLeft + " days left", 30, new Color(1f, 0.55f, 0.45f));
         }
         else
         {

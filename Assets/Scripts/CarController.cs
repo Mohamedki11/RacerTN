@@ -52,6 +52,13 @@ public class CarController : MonoBehaviour
     public float Steer;
     public float Brake;
 
+    /// <summary>Speed cap in km/h for story moments (0 = no limit). Set by the mission runner.</summary>
+    public float SpeedLimitKmh;
+
+    /// <summary>For the speedometer.</summary>
+    public float TopSpeedKmh => topSpeedKmh;
+    public float SpeedKmh => rb != null ? rb.linearVelocity.magnitude * 3.6f : 0f;
+
     Rigidbody rb;
     float smoothedSteer;
     readonly List<WheelCollider[]> axles = new List<WheelCollider[]>();   // left/right pairs for the anti-roll bar
@@ -136,6 +143,14 @@ public class CarController : MonoBehaviour
         // No input = gentle engine braking so the car doesn't roll forever
         else if (Mathf.Approximately(Throttle, 0f)) brake = Mathf.Max(brake, 0.15f);
 
+        // Story speed cap: no power above the limit, and a gentle brake if well above it
+        if (SpeedLimitKmh > 0f && motor > 0f)
+        {
+            float over = forwardSpeed * 3.6f - SpeedLimitKmh;
+            if (over > 0f) motor = 0f;
+            if (over > 4f) brake = Mathf.Max(brake, Mathf.Clamp01(over / 20f) * 0.5f);
+        }
+
         // Engine power fades to zero at top speed
         float limit = (motor >= 0f ? topSpeedKmh : reverseSpeedKmh) / 3.6f;
         float ratio = Mathf.Clamp01(Mathf.Abs(forwardSpeed) / Mathf.Max(1f, limit));
@@ -201,39 +216,5 @@ public class CarController : MonoBehaviour
             w.collider.GetWorldPose(out Vector3 pos, out Quaternion rot);
             w.visual.SetPositionAndRotation(pos, rot);
         }
-    }
-
-    GUIStyle speedStyle, unitStyle;
-
-    void OnGUI()
-    {
-        if (speedStyle == null)
-        {
-            speedStyle = new GUIStyle(GUI.skin.label)
-            {
-                fontSize = 64,
-                fontStyle = FontStyle.Bold,
-                alignment = TextAnchor.LowerRight
-            };
-            speedStyle.normal.textColor = Color.white;
-            unitStyle = new GUIStyle(speedStyle) { fontSize = 22 };
-        }
-
-        float kmh = rb.linearVelocity.magnitude * 3.6f;
-        float w = 260f, h = 100f;
-        float x = Screen.width - w - 30f, y = Screen.height - h - 30f;
-
-        // dark backing panel so it reads on any background
-        Color old = GUI.color;
-        GUI.color = new Color(0f, 0f, 0f, 0.55f);
-        GUI.DrawTexture(new Rect(x - 10f, y - 5f, w + 20f, h + 10f), Texture2D.whiteTexture);
-        GUI.color = old;
-
-        // shadow, then text
-        speedStyle.normal.textColor = Color.black;
-        GUI.Label(new Rect(x + 2f, y + 2f, w - 90f, h), kmh.ToString("0"), speedStyle);
-        speedStyle.normal.textColor = Color.white;
-        GUI.Label(new Rect(x, y, w - 90f, h), kmh.ToString("0"), speedStyle);
-        GUI.Label(new Rect(x + w - 85f, y - 4f, 85f, h), "km/h", unitStyle);
     }
 }

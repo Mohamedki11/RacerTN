@@ -72,12 +72,12 @@ if (k != null)
 
         // Wind: a breath when still, strong when fast
         float wv = Mathf.Lerp(0.05f, 1f, Mathf.Clamp01(kmh / Mathf.Max(1f, windFullKmh)));
-        if (wind != null) wind.Update(wv * windVolume, Mathf.Lerp(0.85f, 1.25f, Mathf.Clamp01(kmh / windFullKmh)));
+        if (wind != null) wind.Update(wv * windVolume * SoundMix.World, Mathf.Lerp(0.85f, 1.25f, Mathf.Clamp01(kmh / windFullKmh)));
 
         // Sea: loud at the shore, gone up the hill. Town and birds take over as it fades.
         float nearSea = 1f - Mathf.Clamp01(Mathf.InverseLerp(seaLoudBelow, seaSilentAbove, height));
-        if (sea != null) sea.Update(nearSea * seaVolume, 1f);
-        if (town != null) town.Update((1f - 0.7f * nearSea) * townVolume, 1f);
+        if (sea != null) sea.Update(nearSea * seaVolume * SoundMix.World, 1f);
+        if (town != null) town.Update((1f - 0.7f * nearSea) * townVolume * SoundMix.World, 1f);
 
         UpdateMusic();
     }
@@ -105,6 +105,6 @@ if (k != null)
         float env = Mathf.Min(Mathf.Clamp01(t / fade), Mathf.Clamp01((len - t) / fade));
 
         musicGain = Mathf.MoveTowards(musicGain, musicOn ? 1f : 0f, Time.deltaTime / 1.5f);   // smooth M on/off
-        musicSource.volume = env * musicGain * musicVolume;
+        musicSource.volume = env * musicGain * musicVolume * SoundMix.Music;
     }
 }

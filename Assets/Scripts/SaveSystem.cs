@@ -25,6 +25,7 @@ public class SaveData
     public Vector3 position;
     public float yaw;
     public List<MissionRecord> missions = new List<MissionRecord>();
+    public int daysLeft = DayClock.StartDays;   // the story clock (days before the treatment)
     public string savedAt = "";
 
     public int MissionsCompleted

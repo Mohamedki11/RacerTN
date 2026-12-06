@@ -8,6 +8,43 @@ using UnityEngine;
 /// </summary>
 public class MissionStop : MonoBehaviour
 {
+    public enum CompleteWhen { Arrive, LinesFinished, Seconds }
+    public enum CargoAction { Keep, Load, Unload }
+
+    [Header("This leg (the drive TO this stop)")]
+    [Tooltip("Arrive = drive into the circle. LinesFinished = the leg ends when 'Lines On Start' are done (no place needed). Seconds = after a time.")]
+    public CompleteWhen completeWhen = CompleteWhen.Arrive;
+    [Tooltip("For 'Seconds': how long this leg lasts.")]
+    public float completeSeconds = 10f;
+    [Tooltip("For 'Arrive': the leg also ends after this many seconds even if you never arrive (a safety net). 0 = wait until you arrive.")]
+    public float orAfterSeconds = 0f;
+    [Tooltip("-1 = keep the mission clock running as it is. 0 = no clock on this leg. More than 0 = a new clock of this many seconds.")]
+    public float timer = -1f;
+    [Tooltip("Speed cap in km/h on this leg (slow drive). 0 = no limit.")]
+    public float speedLimitKmh = 0f;
+    [Tooltip("Show the marker, beam and route line for this stop. Untick for invisible trigger points.")]
+    public bool showMarker = true;
+    [Tooltip("Lines that play when this leg starts (a phone call on the way).")]
+    public MissionLine[] linesOnStart;
+    [Tooltip("Seconds to wait before 'Lines On Start' play.")]
+    public float linesDelay = 0f;
+
+    [Tooltip("A small help line shown during this leg, e.g. 'W / S: drive   A / D: steer'. Good for the tutorial. Latin letters only.")]
+    public string hint = "";
+
+    [Tooltip("Change how loud the car and the world are on this leg (they fade there).")]
+    public bool changeSoundLevels = false;
+    [Range(0f, 1f)] public float carSound = 1f;      // engine and tyres
+    [Range(0f, 1f)] public float worldSound = 1f;    // wind, sea, town
+
+    public enum MusicChoice { Keep, CarMusic, Silence, MissionTrack }
+    [Tooltip("When this leg starts. Keep = no change. Car Music = the normal music. Silence = no music. Mission Track = play the clip below.")]
+    public MusicChoice music = MusicChoice.Keep;
+    public AudioClip musicClip;
+    public bool musicLoop = true;
+    [Range(0f, 1f)] public float musicVolume = 0.6f;
+
+    [Header("On arrival")]
     [Tooltip("Name shown to the player. Leave empty to use the object's name.")]
     public string label = "";
     [Tooltip("How close (metres) you must get to count as arrived.")]
@@ -18,6 +55,18 @@ public class MissionStop : MonoBehaviour
     public bool isCheckpoint = false;
     [Tooltip("Lines played when you arrive.")]
     public MissionLine[] onArrive;
+    [Tooltip("A cutscene that plays when you arrive (the clock is paused while it plays).")]
+    public Cutscene cutscene;
+    [Tooltip("Load = the cargo is now in the car (damage counts). Unload = it is delivered.")]
+    public CargoAction cargo = CargoAction.Keep;
+    [Tooltip("Wait until all lines are finished before the next stop appears.")]
+    public bool waitForLines = true;
+    [Tooltip("Fade to black after arriving (for time jumps). Screen Text shows on the black screen.")]
+    public bool fadeToBlack = false;
+    [Tooltip("Text in the middle of the screen after arriving, e.g. 'That night' or 'Day 1 - 60 days left'. Latin letters only for now.")]
+    public string screenText = "";
+    [Tooltip("Change the time of day after arriving (0 to 24). -1 = leave it. With 'Fade To Black' it changes at once while the screen is black.")]
+    public float setHour = -1f;
 
     [Header("Linked place (set by the 'Find places...' button, only used in the editor)")]
     public string placeName = "";
@@ -58,7 +107,7 @@ public class MissionStop : MonoBehaviour
     /// <summary>Show or hide this stop's marker.</summary>
     public void SetVisible(bool on)
     {
-        if (visual != null) visual.SetActive(on);
+        if (visual != null) visual.SetActive(on && showMarker && completeWhen == CompleteWhen.Arrive);
     }
 
     void OnDrawGizmos()
