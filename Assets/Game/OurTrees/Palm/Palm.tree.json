@@ -1,0 +1,21 @@
+{
+  "id": "Palm",
+  "lists": [
+    "roadside",
+    "park"
+  ],
+  "collider": true,
+  "sway": 0.45,
+  "swayHeight": 10.0,
+  "bendStart": 1.0,
+  "flutter": 0.6,
+  "flutterSpeed": 6.0,
+  "translucency": 0.35,
+  "leafSmoothness": 0.05,
+  "barkSmoothness": 0.02,
+  "farColor": [
+    0.445,
+    0.505,
+    0.278
+  ]
+}

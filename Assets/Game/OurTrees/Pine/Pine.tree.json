@@ -1,0 +1,20 @@
+{
+  "id": "Pine",
+  "lists": [
+    "forest"
+  ],
+  "collider": true,
+  "sway": 0.3,
+  "swayHeight": 10.0,
+  "bendStart": 3.0,
+  "flutter": 0.5,
+  "flutterSpeed": 6.0,
+  "translucency": 0.2,
+  "leafSmoothness": 0.05,
+  "barkSmoothness": 0.02,
+  "farColor": [
+    0.522,
+    0.554,
+    0.336
+  ]
+}

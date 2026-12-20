@@ -12,4 +12,5 @@ EditorBuildSettings:
     path: Assets/Scenes/Map_SidiBouSaid.unity
     guid: d14ba1c75d0110c4b8b6a748f6ceb4e8
   m_configObjects:
+    com.unity.addressableassets: {fileID: 11400000, guid: 54f450e7813518e4daa3fdbe5bcab74a, type: 2}
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}

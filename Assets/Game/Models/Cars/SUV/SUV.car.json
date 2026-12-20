@@ -1,0 +1,63 @@
+{
+  "id": "SUV",
+  "displayName": "Ech-Chbah's SUV",
+  "role": "Parked",
+  "length": 5.2,
+  "wheelRadius": 0.4,
+  "wheelWidth": 0.255,
+  "wheelX": 0.8638,
+  "frontAxleZ": 1.647,
+  "rearAxleZ": -1.44,
+  "archRadius": 0.472,
+  "archInnerX": 0.686,
+  "roofLowestY": 1.785,
+  "headLamp": [
+    0.674,
+    1.104,
+    2.367
+  ],
+  "tailLamp": [
+    0.681,
+    1.227,
+    -2.463
+  ],
+  "colliderCenter": [
+    0.0,
+    1.072,
+    0.0
+  ],
+  "colliderSize": [
+    2.034,
+    1.823,
+    5.16
+  ],
+  "mass": 2400,
+  "paintColor": [
+    0.03,
+    0.03,
+    0.035
+  ],
+  "paintMetallic": 0.35,
+  "paintShine": 0.65,
+  "paintVariation": 1.0,
+  "rimColor": [
+    0.06,
+    0.06,
+    0.065
+  ],
+  "rimMetallic": 0.6,
+  "rimShine": 0.55,
+  "headlightGlow": 2.4,
+  "tailLightGlow": 3.0,
+  "hazardFront": [
+    0.674,
+    1.104,
+    2.367
+  ],
+  "hazardRear": [
+    0.681,
+    1.227,
+    -2.463
+  ],
+  "surfaceDetail": 1.0
+}

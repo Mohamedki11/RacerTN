@@ -1,0 +1,21 @@
+{
+  "id": "Ficus",
+  "lists": [
+    "park",
+    "roadside"
+  ],
+  "collider": true,
+  "sway": 0.18,
+  "swayHeight": 9.0,
+  "bendStart": 2.5,
+  "flutter": 0.7,
+  "flutterSpeed": 7.0,
+  "translucency": 0.25,
+  "leafSmoothness": 0.05,
+  "barkSmoothness": 0.02,
+  "farColor": [
+    0.333,
+    0.421,
+    0.236
+  ]
+}

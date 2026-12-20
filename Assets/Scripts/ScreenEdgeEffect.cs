@@ -42,7 +42,7 @@ public class ScreenEdgeEffect : MonoBehaviour
 
         float a = flash;
         var m = MissionManager.Instance;
-        if (m != null && m.State == MissionState.Active && m.TimeLeft < lowTimeSeconds)
+        if (m != null && m.ClockRunning && m.TimeLeft < lowTimeSeconds)
             a = Mathf.Max(a, 0.2f + 0.2f * (0.5f + 0.5f * Mathf.Sin(Time.unscaledTime * 7f)));
         if (a <= 0.01f) return;
 

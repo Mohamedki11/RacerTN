@@ -1,0 +1,21 @@
+{
+  "id": "Olive",
+  "lists": [
+    "farm",
+    "park"
+  ],
+  "collider": true,
+  "sway": 0.2,
+  "swayHeight": 6.0,
+  "bendStart": 1.5,
+  "flutter": 0.9,
+  "flutterSpeed": 7.0,
+  "translucency": 0.3,
+  "leafSmoothness": 0.05,
+  "barkSmoothness": 0.02,
+  "farColor": [
+    0.508,
+    0.538,
+    0.445
+  ]
+}

@@ -64,6 +64,23 @@ public class TreeBuilder : EditorWindow
     [SerializeField] WorldConfig config;
     [SerializeField] string osmJsonPath = "Assets/Game/RawData/SidiBouSaid/osm_world.json";
 
+    // Our own trees: a folder of tree folders (each with <Id>.obj + <Id>.tree.json). The json says which lists
+    // the tree goes in, so the lists below fill themselves when you press Build.
+    [SerializeField] string ourTreesFolder = "Assets/Game/OurTrees";
+    [SerializeField] bool useOurTrees = true;
+    [SerializeField] bool ourTreesReplace = true;   // a list that gets one of our trees loses the old Quaternius trees
+
+    // Grass and wheat: Unity terrain details, drawn only near the camera
+    enum WheatSeason { Golden, Green, Mixed }
+    [SerializeField] string grassFolder = "Assets/Game/OurGrass";
+    [SerializeField] WheatSeason wheatSeason = WheatSeason.Mixed;
+    [SerializeField] float wheatAmount = 1f;          // 1 = full fields
+    [SerializeField] float grassAmount = 1f;          // 1 = normal
+    [SerializeField] bool grassOnOpenLand = true;     // land with no area (between places)
+    [SerializeField] float grassDistance = 50f;       // meters: farther than this, no grass is drawn
+    [SerializeField] float grassDensity = 0.7f;       // 0..1 how much of it is drawn (the FPS slider)
+    [SerializeField] int grassResolution = 1024;      // cells per terrain chunk side (1024 = 1 m cells for 1 km chunks)
+
     // Drag the tree models (FBX or prefabs) into these lists
     [SerializeField] GameObject[] forestPrefabs;
     [SerializeField] GameObject[] scrubPrefabs;
@@ -97,7 +114,10 @@ public class TreeBuilder : EditorWindow
     [SerializeField] bool fixFbxAxis = true;                 // turns on Bake Axis Conversion in the FBX import settings
     [SerializeField] Vector3 modelRotation = Vector3.zero;   // only if trees STILL lean after the fix: try (-90,0,0) or (90,0,0)
 
-    [SerializeField] bool treeShadows = false;   // shadows from thousands of trees are very expensive
+    enum TreeShadowMode { Off, Cheap, Full }
+    // Off: no tree shadows. Cheap: an invisible trunk + crown blob casts the shadow (fast).
+    // Full: every leaf casts and receives shadows (beautiful, expensive).
+    [SerializeField] TreeShadowMode treeShadowMode = TreeShadowMode.Cheap;
     List<float> protoScale;                      // makes every model the right size in meters
 
     Dictionary<Vector2Int, ChunkInfo> chunks;
@@ -107,6 +127,7 @@ public class TreeBuilder : EditorWindow
     Dictionary<long, List<int>> areaGrid, buildGrid;
     Dictionary<long, List<RoadPoint>> roadGrid;
     List<GameObject> protos;                 // the wrapped prefabs that are really used
+    List<bool> protoCollide;                 // does this prototype get a trunk collider
     Dictionary<GameObject, int> protoMap;    // original model -> index in protos
     Dictionary<Vector2Int, List<Placed>> placed;
     float noiseOff;
@@ -122,8 +143,15 @@ public class TreeBuilder : EditorWindow
         osmJsonPath = EditorGUILayout.TextField("OSM JSON", osmJsonPath);
 
         EditorGUILayout.Space();
-        EditorGUILayout.LabelField("Tree models (drag several at once onto a list name)", EditorStyles.boldLabel);
         var so = new SerializedObject(this);
+        EditorGUILayout.LabelField("Our trees (folder)", EditorStyles.boldLabel);
+        useOurTrees = EditorGUILayout.Toggle("Use our trees folder", useOurTrees);
+        ourTreesFolder = EditorGUILayout.TextField("Folder", ourTreesFolder);
+        ourTreesReplace = EditorGUILayout.Toggle("Replace old trees in those lists", ourTreesReplace);
+        if (GUILayout.Button("Fill lists from folder now")) { so.Update(); FillFromFolder(true); so.Update(); }
+        EditorGUILayout.HelpBox("Each tree folder has <Id>.obj and <Id>.tree.json; the json's \"lists\" says where it goes (forest, scrub, park, farm, roadside). Build trees does this by itself.", MessageType.None);
+        EditorGUILayout.Space();
+        EditorGUILayout.LabelField("Tree models (drag several at once onto a list name)", EditorStyles.boldLabel);
         so.Update();
         EditorGUILayout.PropertyField(so.FindProperty("forestPrefabs"), new GUIContent("Forest (pines, trees)"), true);
         EditorGUILayout.PropertyField(so.FindProperty("scrubPrefabs"), new GUIContent("Scrub (bushes)"), true);
@@ -164,6 +192,8 @@ public class TreeBuilder : EditorWindow
         EditorGUILayout.LabelField("Speed", EditorStyles.boldLabel);
         fullDetailSize = EditorGUILayout.Slider("Full detail until (screen size)", fullDetailSize, 0.03f, 0.4f);
         treeColliders = EditorGUILayout.Toggle("Trunk colliders", treeColliders);
+        treeShadowMode = (TreeShadowMode)EditorGUILayout.EnumPopup(new GUIContent("Tree shadows",
+            "Off: none. Cheap: a simple invisible shape casts a soft tree shadow (fast). Full: every leaf casts shadows (expensive). Press Build trees after changing it."), treeShadowMode);
         treeDistance = EditorGUILayout.FloatField("Terrain Trees draw distance (m)", treeDistance);
         cullScreenSize = EditorGUILayout.Slider("Real Objects cull size", cullScreenSize, 0.005f, 0.1f);
         applySpeedSettings = EditorGUILayout.Toggle("Also set terrain speed options", applySpeedSettings);
@@ -177,6 +207,24 @@ public class TreeBuilder : EditorWindow
         if (GUILayout.Button("Build trees", GUILayout.Height(30))) Run(Build);
         if (GUILayout.Button("Remove all trees", GUILayout.Height(22))) Run(RemoveAll);
         EditorGUILayout.HelpBox("Run this last, after the Road Builder and Building Builder. Running it again replaces the old trees.", MessageType.Info);
+
+        EditorGUILayout.Space();
+        EditorGUILayout.LabelField("Grass & wheat", EditorStyles.boldLabel);
+        grassFolder = EditorGUILayout.TextField("Grass folder", grassFolder);
+        wheatSeason = (WheatSeason)EditorGUILayout.EnumPopup("Wheat fields", wheatSeason);
+        wheatAmount = EditorGUILayout.Slider("Wheat amount", wheatAmount, 0f, 1.5f);
+        grassAmount = EditorGUILayout.Slider("Wild grass amount", grassAmount, 0f, 2f);
+        grassOnOpenLand = EditorGUILayout.Toggle("Grass on open land", grassOnOpenLand);
+        grassResolution = EditorGUILayout.IntPopup("Grass detail", grassResolution, new[] { "Low (2 m cells)", "High (1 m cells)" }, new[] { 512, 1024 });
+        EditorGUILayout.LabelField("Speed (change anytime, then press Apply speed)", EditorStyles.miniBoldLabel);
+        grassDistance = EditorGUILayout.Slider("Grass draw distance (m)", grassDistance, 15f, 120f);
+        grassDensity = EditorGUILayout.Slider("Grass density drawn", grassDensity, 0.1f, 1f);
+        EditorGUILayout.BeginHorizontal();
+        if (GUILayout.Button("Build grass", GUILayout.Height(26))) Run(BuildGrass);
+        if (GUILayout.Button("Apply speed", GUILayout.Height(26))) Run(ApplyGrassSpeed);
+        if (GUILayout.Button("Remove grass", GUILayout.Height(26))) Run(RemoveGrass);
+        EditorGUILayout.EndHorizontal();
+        EditorGUILayout.HelpBox("Wheat grows on farmland, wild grass on scrub, parks, forests and open land. If FPS drops: lower the draw distance first, then the density.", MessageType.None);
         EditorGUILayout.EndScrollView();
     }
 
@@ -437,7 +485,10 @@ public class TreeBuilder : EditorWindow
                 if (!protoMap.TryGetValue(go, out idx))
                 {
                     if (fixFbxAxis) FixImport(go);
-                    GameObject wrapped = Wrap(go, collide && treeColliders, targetHeight); // upright wrapper (uses the Extra model rotation)
+                    bool c = collide; bool own;
+                    if (ourCollide.TryGetValue(go, out own)) c = own;   // our trees decide for themselves (olives in farmland do collide)
+                    GameObject wrapped = Wrap(go, c && treeColliders, targetHeight);
+                    protoCollide.Add(c && treeColliders); // upright wrapper (uses the Extra model rotation)
                     protos.Add(wrapped);
                     protoScale.Add(MeasureScale(wrapped, targetHeight));
                     idx = protos.Count - 1;
@@ -474,7 +525,16 @@ public class TreeBuilder : EditorWindow
         child.transform.localRotation = Quaternion.Euler(modelRotation);
         child.transform.localScale = Vector3.one;
 
-        Renderer[] renderers = child.GetComponentsInChildren<Renderer>();
+        // Our trees carry an invisible "ShadowProxy" (their cheap shadow shape): keep it apart from the visible parts
+        var ownShadow = new List<Renderer>(); var visible = new List<Renderer>();
+        foreach (var rr in child.GetComponentsInChildren<Renderer>())
+            if (rr.gameObject.name == "ShadowProxy") ownShadow.Add(rr); else visible.Add(rr);
+        foreach (var rr in ownShadow)
+        {
+            if (treeShadowMode == TreeShadowMode.Cheap) rr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.ShadowsOnly;
+            else rr.enabled = false;
+        }
+        Renderer[] renderers = visible.ToArray();
         if (renderers.Length == 0)
         {
             Debug.LogWarning("Model has no renderers, it will be invisible: " + src.name);
@@ -491,10 +551,11 @@ public class TreeBuilder : EditorWindow
                 if (vol > bigVolume) { bigVolume = vol; biggest = r; }
 
                 // cheaper rendering for every tree
-                r.receiveShadows = false;
+                r.receiveShadows = treeShadowMode == TreeShadowMode.Full;   // shade inside the crowns: only in Full
                 r.lightProbeUsage = UnityEngine.Rendering.LightProbeUsage.Off;
                 r.reflectionProbeUsage = UnityEngine.Rendering.ReflectionProbeUsage.Off;
-                if (!treeShadows) r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                r.shadowCastingMode = treeShadowMode == TreeShadowMode.Full
+                    ? UnityEngine.Rendering.ShadowCastingMode.On : UnityEngine.Rendering.ShadowCastingMode.Off;
                 foreach (var m in r.sharedMaterials)
                     if (m != null && !m.enableInstancing) { m.enableInstancing = true; EditorUtility.SetDirty(m); }
             }
@@ -502,29 +563,67 @@ public class TreeBuilder : EditorWindow
             // Far version: a trunk and a low-poly blob in the tree's own leaf colour
             Color leaf = new Color(0.25f, 0.45f, 0.2f);
             Material bm = biggest.sharedMaterial;
-            if (bm != null)
+            Material farMat = null;   // our own trees (RacerTN/TreeWind) store their average leaf colour in _FarColor
+            foreach (var r in renderers)
+                foreach (var m in r.sharedMaterials)
+                    if (farMat == null && m != null && m.HasProperty("_FarColor") && m.IsKeywordEnabled("_ALPHATEST_ON")) farMat = m;
+            if (farMat != null) leaf = farMat.GetColor("_FarColor");
+            else if (bm != null)
             {
                 if (bm.HasProperty("_BaseColor")) leaf = bm.GetColor("_BaseColor");
                 else if (bm.HasProperty("_Color")) leaf = bm.GetColor("_Color");
             }
 
+            // Where the leaves really are: our trees keep them in their 2nd submesh. Otherwise guess from the size.
+            Vector3 crownCenter = new Vector3(b.center.x, b.min.y + b.size.y * 0.68f, b.center.z);
+            Vector3 crownSize = new Vector3(Mathf.Max(0.3f, b.size.x * 0.5f), b.size.y * 0.3f, Mathf.Max(0.3f, b.size.z * 0.5f));
+            foreach (var r in renderers)
+            {
+                var mf = r.GetComponent<MeshFilter>();
+                if (mf == null || mf.sharedMesh == null || mf.sharedMesh.subMeshCount < 2) continue;
+                Bounds lb = mf.sharedMesh.GetSubMesh(1).bounds;
+                Vector3 sc = r.transform.lossyScale;
+                crownCenter = root.transform.InverseTransformPoint(r.transform.TransformPoint(lb.center));
+                crownSize = new Vector3(Mathf.Abs(lb.extents.x * sc.x), Mathf.Abs(lb.extents.y * sc.y), Mathf.Abs(lb.extents.z * sc.z)) * 0.9f;
+                break;
+            }
+
             var far = new GameObject("Far");
             far.transform.SetParent(root.transform, false);
             float trunkR = b.size.y * 0.03f;
-            Renderer trunk = MakeProxy(far.transform, "Trunk", GetProxyMesh("ProxyTrunk", false),
-                ProxyMaterial("Proxy_Trunk", new Color(0.3f, 0.2f, 0.12f)),
-                new Vector3(0f, b.min.y, 0f), new Vector3(trunkR, b.size.y * 0.55f, trunkR));
-            Renderer canopy = MakeProxy(far.transform, "Canopy", GetProxyMesh("ProxyCanopy", true),
-                ProxyMaterial("Proxy_" + src.name, leaf),
-                new Vector3(b.center.x, b.min.y + b.size.y * 0.68f, b.center.z),
-                new Vector3(Mathf.Max(0.3f, b.size.x * 0.5f), b.size.y * 0.3f, Mathf.Max(0.3f, b.size.z * 0.5f)));
+            Mesh trunkMesh = GetProxyMesh("ProxyTrunk", false), canopyMesh = GetProxyMesh("ProxyCanopy", true);
+            Material trunkMat = ProxyMaterial("Proxy_Trunk", new Color(0.3f, 0.2f, 0.12f)), canopyMat = ProxyMaterial("Proxy_" + src.name, leaf);
+            Vector3 trunkPos = new Vector3(0f, b.min.y, 0f), trunkScale = new Vector3(trunkR, Mathf.Max(0.1f, crownCenter.y - b.min.y), trunkR);
+            Renderer trunk = MakeProxy(far.transform, "Trunk", trunkMesh, trunkMat, trunkPos, trunkScale);
+            Renderer canopy = MakeProxy(far.transform, "Canopy", canopyMesh, canopyMat, crownCenter, crownSize);
+            var nearRenderers = new List<Renderer>(renderers);
+            if (treeShadowMode != TreeShadowMode.Off)
+            {
+                trunk.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.On;     // far blobs cast their shadow too
+                canopy.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.On;
+            }
+            if (treeShadowMode == TreeShadowMode.Cheap)
+            {
+                // Invisible shapes that only cast the shadow of the detailed tree (much cheaper than every leaf).
+                // Our trees bring their own crown shape (one blob per leaf clump); others get a lumpy cluster.
+                var sp = new GameObject("CheapShadow");
+                sp.transform.SetParent(root.transform, false);
+                var parts = new List<Renderer> { MakeProxy(sp.transform, "Trunk", trunkMesh, trunkMat, trunkPos, trunkScale) };
+                if (ownShadow.Count > 0) nearRenderers.AddRange(ownShadow);
+                else parts.Add(MakeProxy(sp.transform, "Crown", GetProxyMesh("ProxyCanopyLumpy", true), canopyMat, crownCenter, crownSize));
+                foreach (var pr in parts)
+                {
+                    pr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.ShadowsOnly;
+                    nearRenderers.Add(pr);
+                }
+            }
 
             var lodGroup = root.AddComponent<LODGroup>();
             lodGroup.fadeMode = LODFadeMode.None;
             float full = Mathf.Max(fullDetailSize, cullScreenSize + 0.01f);
             lodGroup.SetLODs(new[]
             {
-                new LOD(full, renderers),
+                new LOD(full, nearRenderers.ToArray()),
                 new LOD(cullScreenSize, new[] { trunk, canopy })
             });
             lodGroup.RecalculateBounds();
@@ -583,9 +682,32 @@ public class TreeBuilder : EditorWindow
         string path = WrapFolder + "/" + name + ".asset";
         var existing = AssetDatabase.LoadAssetAtPath<Mesh>(path);
         if (existing != null) return existing;
-        Mesh m = canopy ? BuildIcosahedron() : BuildTrunkMesh();
+        Mesh m = name == "ProxyCanopyLumpy" ? BuildLumpyCanopy() : canopy ? BuildIcosahedron() : BuildTrunkMesh();
         m.name = name;
         AssetDatabase.CreateAsset(m, path);
+        return m;
+    }
+
+    // A crown shadow that isn't a ball: 7 lumpy blobs placed randomly inside the crown (140 triangles)
+    static Mesh BuildLumpyCanopy()
+    {
+        Mesh ico = BuildIcosahedron();
+        Vector3[] iv = ico.vertices; int[] it = ico.triangles;
+        var verts = new List<Vector3>(); var tris = new List<int>();
+        var rnd = new System.Random(12345);
+        for (int k = 0; k < 7; k++)
+        {
+            float a = (float)(rnd.NextDouble() * Mathf.PI * 2), e = (float)(rnd.NextDouble() - 0.4) * 1.2f;
+            float d = k == 0 ? 0f : 0.42f + 0.12f * (float)rnd.NextDouble();
+            Vector3 c = new Vector3(Mathf.Cos(a) * Mathf.Cos(e), Mathf.Sin(e) * 0.7f, Mathf.Sin(a) * Mathf.Cos(e)) * d;
+            float s = k == 0 ? 0.62f : 0.42f + 0.14f * (float)rnd.NextDouble();
+            Quaternion q = Quaternion.Euler(0f, (float)rnd.NextDouble() * 360f, (float)rnd.NextDouble() * 30f);
+            int b = verts.Count;
+            foreach (var v in iv) verts.Add(c + q * (v * s * (0.85f + 0.3f * (float)rnd.NextDouble())));
+            foreach (int t in it) tris.Add(b + t);
+        }
+        var m = new Mesh();
+        m.SetVertices(verts); m.SetTriangles(tris, 0); m.RecalculateNormals(); m.RecalculateBounds();
         return m;
     }
 
@@ -640,11 +762,191 @@ public class TreeBuilder : EditorWindow
         return m;
     }
 
+    [System.Serializable] class OurTreeInfo { public string id; public string[] lists; public bool collider = true; }
+    Dictionary<GameObject, bool> ourCollide = new Dictionary<GameObject, bool>();   // our trees say themselves if they have a trunk collider
+
+    // Sets up every tree in the folder (materials, pictures) and puts it in the lists its json names.
+    void FillFromFolder(bool showResult)
+    {
+        if (!AssetDatabase.IsValidFolder(ourTreesFolder))
+        {
+            if (showResult) EditorUtility.DisplayDialog("Tree Builder", "Folder not found: " + ourTreesFolder, "OK");
+            return;
+        }
+        SetUpTrees.SetUpFolder(ourTreesFolder);
+        var found = new Dictionary<string, List<GameObject>>();
+        string report = "";
+        foreach (string guid in AssetDatabase.FindAssets("", new[] { ourTreesFolder }))
+        {
+            string jsonPath = AssetDatabase.GUIDToAssetPath(guid);
+            if (!jsonPath.EndsWith(".tree.json")) continue;
+            var info = JsonUtility.FromJson<OurTreeInfo>(System.IO.File.ReadAllText(jsonPath));
+            string dir = System.IO.Path.GetDirectoryName(jsonPath).Replace('\\', '/');
+            var model = SetUpTrees.ModelFor(dir, info.id);
+            if (model == null) { report += info.id + ": no model (" + info.id + ".prefab or .obj)\n"; continue; }
+            if (info.lists == null || info.lists.Length == 0) { report += info.id + ": no \"lists\" in its json\n"; continue; }
+            ourCollide[model] = info.collider;
+            foreach (string l in info.lists)
+            {
+                string key = l.Trim().ToLowerInvariant();
+                if (!found.ContainsKey(key)) found[key] = new List<GameObject>();
+                found[key].Add(model);
+            }
+            report += info.id + " -> " + string.Join(", ", info.lists) + "\n";
+        }
+        foreach (var kv in found)
+        {
+            switch (kv.Key)
+            {
+                case "forest": forestPrefabs = Merge(forestPrefabs, kv.Value); break;
+                case "scrub": scrubPrefabs = Merge(scrubPrefabs, kv.Value); break;
+                case "park": parkPrefabs = Merge(parkPrefabs, kv.Value); break;
+                case "farm": farmPrefabs = Merge(farmPrefabs, kv.Value); break;
+                case "roadside": roadsidePrefabs = Merge(roadsidePrefabs, kv.Value); break;
+                default: report += "Unknown list name: " + kv.Key + "\n"; break;
+            }
+        }
+        Repaint();
+        if (report == "") report = "No <Id>.tree.json files found in " + ourTreesFolder;
+        Debug.Log("Tree Builder, our trees:\n" + report);
+        if (showResult) EditorUtility.DisplayDialog("Tree Builder", report, "OK");
+    }
+
+    GameObject[] Merge(GameObject[] list, List<GameObject> ours)
+    {
+        var result = new List<GameObject>();
+        if (!ourTreesReplace && list != null)
+            foreach (var g in list) if (g != null) result.Add(g);
+        foreach (var g in ours) if (!result.Contains(g)) result.Add(g);
+        return result.ToArray();
+    }
+
+    // ---------------------------------------------------------------- grass and wheat
+
+    void BuildGrass()
+    {
+        if (!Load()) return;
+        if (!AssetDatabase.IsValidFolder(grassFolder)) { Debug.LogError("Grass folder not found: " + grassFolder); return; }
+        EditorUtility.DisplayProgressBar("Grass", "Setting up grass models...", 0.02f);
+        string log;
+        var kinds = SetUpTrees.SetUpGrassFolder(grassFolder, out log);
+        Debug.Log("Grass models:\n" + log);
+
+        // one detail layer per grass model
+        var prefabs = new List<GameObject>();
+        System.Func<string, int[]> layersOf = k =>
+        {
+            var idx = new List<int>();
+            List<GameObject> l;
+            if (kinds.TryGetValue(k, out l)) foreach (var g in l) { idx.Add(prefabs.Count); prefabs.Add(g); }
+            return idx.ToArray();
+        };
+        int[] gold = layersOf("WheatGold"), green = layersOf("WheatGreen"), wild = layersOf("WildGrass");
+        if (prefabs.Count == 0) { Debug.LogError("No grass models found in " + grassFolder); return; }
+
+        var protos = new DetailPrototype[prefabs.Count];
+        for (int i = 0; i < prefabs.Count; i++)
+        {
+            protos[i] = new DetailPrototype
+            {
+                prototype = prefabs[i],
+                usePrototypeMesh = true,
+                useInstancing = true,                       // drawn in big batches with our wind material
+                renderMode = DetailRenderMode.VertexLit,
+                minWidth = 0.85f, maxWidth = 1.2f,
+                minHeight = 0.85f, maxHeight = 1.2f,
+                noiseSpread = 0.3f,
+                healthyColor = Color.white, dryColor = Color.white
+            };
+        }
+
+        BuildTables();
+        float cs = config.chunkSize;
+        int res = grassResolution;
+        var rng = new System.Random(seed + 77);
+        float off = (float)rng.NextDouble() * 1000f;
+        int total = 0, ci = 0;
+        foreach (var kv in chunks)
+        {
+            ChunkInfo c = kv.Value;
+            ci++;
+            c.td.SetDetailResolution(res, 32);
+            c.td.SetDetailScatterMode(DetailScatterMode.InstanceCountMode);
+            c.td.detailPrototypes = protos;
+            var maps = new int[prefabs.Count][,];
+            for (int l = 0; l < maps.Length; l++) maps[l] = new int[res, res];
+
+            for (int i = 0; i < res; i++)
+            {
+                if (i % 64 == 0) EditorUtility.DisplayProgressBar("Grass", "Chunk " + ci + " of " + chunks.Count, (ci - 1 + (float)i / res) / chunks.Count);
+                float v = (i + 0.5f) / res, z = c.oz + v * cs;
+                for (int j = 0; j < res; j++)
+                {
+                    float u = (j + 0.5f) / res, x = c.ox + u * cs;
+                    string kind = TopmostKind(x, z);
+                    float patch = Mathf.PerlinNoise(x * 0.06f + off, z * 0.06f + off);   // clumps and bare spots
+                    int[] pool = null; float want = 0f;
+                    switch (kind)
+                    {
+                        case "farmland":
+                            bool isGold = wheatSeason == WheatSeason.Golden ||
+                                (wheatSeason == WheatSeason.Mixed && Mathf.PerlinNoise(x * 0.004f + off, z * 0.004f) > 0.5f);
+                            pool = isGold ? gold : green;
+                            want = 3f * wheatAmount * Mathf.Lerp(0.7f, 1.1f, patch); break;
+                        case "scrub": pool = wild; want = patch > 0.35f ? 1.6f * grassAmount : 0f; break;
+                        case "park": case "cemetery": pool = wild; want = patch > 0.45f ? 1.0f * grassAmount : 0f; break;
+                        case "forest": pool = wild; want = patch > 0.55f ? 0.8f * grassAmount : 0f; break;
+                        case "dirt": pool = wild; want = patch > 0.7f ? 0.6f * grassAmount : 0f; break;
+                        case null: if (grassOnOpenLand) { pool = wild; want = patch > 0.5f ? 0.8f * grassAmount : 0f; } break;
+                    }
+                    if (pool == null || pool.Length == 0 || want <= 0f) continue;
+                    int n = Mathf.FloorToInt(want + (float)rng.NextDouble());
+                    if (n <= 0) continue;
+                    float gy = c.td.GetInterpolatedHeight(u, v) + c.baseY;
+                    if (gy < minHeight || c.td.GetSteepness(u, v) > 32f) continue;
+                    if (NearRoad(x, z) || NearBuilding(x, z)) continue;
+                    maps[pool[rng.Next(pool.Length)]][i, j] += Mathf.Min(n, 8);
+                    total += n;
+                }
+            }
+            for (int l = 0; l < maps.Length; l++) c.td.SetDetailLayer(0, 0, l, maps[l]);
+            EditorUtility.SetDirty(c.td);
+        }
+        ApplyGrassSpeed();
+        Debug.Log("Grass: placed " + total + " clumps (" + gold.Length + " golden wheat, " + green.Length + " green wheat, " + wild.Length + " wild grass models).");
+    }
+
+    void ApplyGrassSpeed()
+    {
+        if (chunks == null && !Load()) return;
+        foreach (var kv in chunks)
+        {
+            var t = kv.Value.terrain;
+            t.drawTreesAndFoliage = true;
+            t.detailObjectDistance = grassDistance;
+            t.detailObjectDensity = grassDensity;
+            EditorUtility.SetDirty(t);
+        }
+    }
+
+    void RemoveGrass()
+    {
+        if (!Load()) return;
+        foreach (var kv in chunks)
+        {
+            kv.Value.td.detailPrototypes = new DetailPrototype[0];
+            EditorUtility.SetDirty(kv.Value.td);
+        }
+        Debug.Log("Grass removed.");
+    }
+
     void Build()
     {
         if (!Load()) return;
+        if (useOurTrees) FillFromFolder(false);
 
         protos = new List<GameObject>();
+        protoCollide = new List<bool>();
         protoScale = new List<float>();
         protoMap = new Dictionary<GameObject, int>();
         EditorUtility.DisplayProgressBar("Tree Builder", "Preparing models...", 0.02f);
@@ -652,7 +954,7 @@ public class TreeBuilder : EditorWindow
         int[] forest = ProtoIndices(forestPrefabs, 9f, true);
         int[] scrub = ProtoIndices(scrubPrefabs, 1.5f, false);
         int[] park = ProtoIndices(parkPrefabs, 6f, true);
-        int[] farm = ProtoIndices(farmPrefabs, 4f, true);
+        int[] farm = ProtoIndices(farmPrefabs, 4f, false);    // crops: no collider, the car drives through them
         int[] roadside = ProtoIndices(roadsidePrefabs, 10f, true);
         if (protos.Count == 0) { Debug.LogError("Drag some tree models into the lists first."); return; }
 
@@ -786,8 +1088,19 @@ public class TreeBuilder : EditorWindow
             c.terrain.drawTreesAndFoliage = true;
             c.terrain.treeDistance = treeDistance;
             c.terrain.treeMaximumFullLODCount = 60;
+            // Tree colliders live in the TerrainCollider. Make sure it points at THIS terrain data (after a terrain
+            // rebuild it can still point at the old one, with the trees in their old places) and rebuilds them now.
+            // (Tree colliders come from the capsule on each tree prefab; "Trunk colliders" off = no capsule.)
             var tc = c.terrain.GetComponent<TerrainCollider>();
-        
+            if (tc != null)
+            {
+                tc.terrainData = c.td;
+                tc.enabled = false; tc.enabled = true;
+                EditorUtility.SetDirty(tc);
+            }
+            else if (treeColliders) Debug.LogWarning("Tree Builder: terrain " + c.terrain.name + " has no TerrainCollider, its trees can't be hit.");
+            c.terrain.Flush();
+            if (applySpeedSettings)
             {
                 c.terrain.basemapDistance = 250f;
                 c.terrain.heightmapPixelError = 8f;
@@ -795,7 +1108,38 @@ public class TreeBuilder : EditorWindow
             }
             total += n;
         }
+        MakeTreeColliders();
         return total;
+    }
+
+    // Terrain tree colliders are unreliable (some trees, often uphill, can't be hit). So every tree that should
+    // stop the car also gets a plain capsule collider: one object per chunk under World/TreeColliders.
+    void MakeTreeColliders()
+    {
+        if (!treeColliders) return;
+        GameObject world = GameObject.Find("World");
+        if (world == null) return;
+        var root = new GameObject("TreeColliders");
+        root.transform.SetParent(world.transform, false);
+        int n = 0;
+        foreach (var kv in placed)
+        {
+            var go = new GameObject("Colliders_" + kv.Key.x + "_" + kv.Key.y);
+            go.transform.SetParent(root.transform, false);
+            go.transform.position = Vector3.zero;
+            go.isStatic = true;
+            foreach (Placed p in kv.Value)
+            {
+                if (p.proto >= protoCollide.Count || !protoCollide[p.proto]) continue;
+                var cap = go.AddComponent<CapsuleCollider>();
+                cap.direction = 1;
+                cap.radius = 0.3f * p.width;
+                cap.height = Mathf.Max(cap.radius * 2f + 0.1f, 3.2f * p.height);
+                cap.center = go.transform.InverseTransformPoint(p.world) + new Vector3(0f, cap.height * 0.5f, 0f);
+                n++;
+            }
+        }
+        Debug.Log("Tree Builder: " + n + " trunk colliders under World/TreeColliders.");
     }
 
     int SaveAsRealObjects()
@@ -840,6 +1184,8 @@ public class TreeBuilder : EditorWindow
         if (world == null) return;
         Transform old = world.transform.Find(TreesRootName);
         if (old != null) DestroyImmediate(old.gameObject);
+        Transform oldCol = world.transform.Find("TreeColliders");
+        if (oldCol != null) DestroyImmediate(oldCol.gameObject);
     }
 
     void RemoveAll()

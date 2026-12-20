@@ -59,6 +59,10 @@ public class MissionStop : MonoBehaviour
     public Cutscene cutscene;
     [Tooltip("Load = the cargo is now in the car (damage counts). Unload = it is delivered.")]
     public CargoAction cargo = CargoAction.Keep;
+    [Tooltip("Money paid when this leg is done (e.g. 300 when Chokri pays). Shows '+300 DT' under your money. 0 = nothing.")]
+    public int pay = 0;
+    [Tooltip("Small text under the money banner, e.g. 'Chokri sent you the money'. Empty = 'Payment received'.")]
+    public string payText = "";
     [Tooltip("Wait until all lines are finished before the next stop appears.")]
     public bool waitForLines = true;
     [Tooltip("Fade to black after arriving (for time jumps). Screen Text shows on the black screen.")]

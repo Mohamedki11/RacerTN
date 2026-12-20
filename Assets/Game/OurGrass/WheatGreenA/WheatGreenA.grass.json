@@ -1,0 +1,18 @@
+{
+  "id": "WheatGreenA",
+  "kind": "WheatGreen",
+  "height": 0.9,
+  "sway": 0.16,
+  "swayHeight": 0.9,
+  "bendStart": 0.0,
+  "flutter": 0.3,
+  "flutterSpeed": 5.0,
+  "translucency": 0.35,
+  "leafSmoothness": 0.05,
+  "barkSmoothness": 0.02,
+  "farColor": [
+    0.479,
+    0.571,
+    0.341
+  ]
+}

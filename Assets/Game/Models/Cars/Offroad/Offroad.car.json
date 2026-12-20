@@ -1,0 +1,77 @@
+{
+  "id": "Offroad",
+  "displayName": "4x4",
+  "role": "Drivable",
+  "length": 4.6,
+  "wheelRadius": 0.46,
+  "wheelWidth": 0.29,
+  "wheelX": 0.8211,
+  "frontAxleZ": 1.331,
+  "rearAxleZ": -1.357,
+  "archRadius": 0.543,
+  "archInnerX": 0.626,
+  "roofLowestY": 2.225,
+  "headLamp": [
+    0.66,
+    1.111,
+    1.96
+  ],
+  "tailLamp": [
+    0.701,
+    1.051,
+    -2.04
+  ],
+  "colliderCenter": [
+    0.0,
+    1.328,
+    0.0
+  ],
+  "colliderSize": [
+    2.006,
+    2.288,
+    4.56
+  ],
+  "mass": 1900,
+  "paintColor": [
+    0.737,
+    0.69,
+    0.612
+  ],
+  "paintMetallic": 0.05,
+  "paintShine": 0.35,
+  "paintVariation": 1.0,
+  "rimColor": [
+    0.1,
+    0.1,
+    0.11
+  ],
+  "rimMetallic": 0.3,
+  "rimShine": 0.35,
+  "headlightGlow": 2.4,
+  "tailLightGlow": 3.0,
+  "hazardFront": [
+    0.66,
+    1.111,
+    1.96
+  ],
+  "hazardRear": [
+    0.701,
+    1.051,
+    -2.04
+  ],
+  "roofLights": [
+    -0.55,
+    2.3,
+    0.33,
+    -0.19,
+    2.3,
+    0.33,
+    0.19,
+    2.3,
+    0.33,
+    0.55,
+    2.3,
+    0.33
+  ],
+  "surfaceDetail": 1.0
+}

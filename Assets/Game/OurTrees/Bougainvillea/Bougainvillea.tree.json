@@ -1,0 +1,20 @@
+{
+  "id": "Bougainvillea",
+  "lists": [
+    "scrub"
+  ],
+  "collider": false,
+  "sway": 0.12,
+  "swayHeight": 2.5,
+  "bendStart": 0.2,
+  "flutter": 1.0,
+  "flutterSpeed": 8.0,
+  "translucency": 0.35,
+  "leafSmoothness": 0.05,
+  "barkSmoothness": 0.02,
+  "farColor": [
+    0.613,
+    0.305,
+    0.335
+  ]
+}

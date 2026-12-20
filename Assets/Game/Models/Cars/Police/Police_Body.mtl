@@ -1,0 +1,3 @@
+newmtl M_Police_Body
+Kd 1 1 1
+map_Kd T_Police_Body.png

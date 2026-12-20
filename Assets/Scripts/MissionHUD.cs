@@ -36,6 +36,7 @@ public class MissionHUD : MonoBehaviour
 
         // Money (top right)
         GuiKit.Text(new Rect(screen.x - 330, 20, 300, 50), GameState.Money + " DT", 36, Gold, TextAnchor.MiddleRight);
+        if (m != null) DrawPay(screen, m);
 
         DrawMinimap(screen);
 
@@ -108,6 +109,22 @@ public class MissionHUD : MonoBehaviour
                     m.Current.cargoName + " " + Mathf.RoundToInt(h * 100f) + "%", 22, Color.white);
     }
 
+    // Big "+300 DT" banner in the middle of the screen when a leg pays you
+    void DrawPay(Vector2 screen, MissionManager m)
+    {
+        const float show = 4f;
+        float since = Time.unscaledTime - m.LastPayTime;
+        if (m.LastPay <= 0 || since < 0f || since > show) return;
+
+        float a = Mathf.Clamp01(since / 0.25f) * Mathf.Clamp01((show - since) / 0.6f);   // fade in, then out
+        float pop = 1f + 0.15f * Mathf.Clamp01(1f - since / 0.3f);                       // small "pop" at the start
+        var box = new Rect(screen.x / 2 - 320, 210, 640, 150);
+        GuiKit.Dim(box, 0.55f * a);
+        GuiKit.Text(new Rect(box.x, box.y + 8, box.width, 90), "+" + m.LastPay + " DT",
+                    Mathf.RoundToInt(64 * pop), new Color(0.45f, 1f, 0.5f, a));
+        GuiKit.Text(new Rect(box.x, box.y + 92, box.width, 44), m.LastPayText, 30, new Color(1f, 1f, 1f, a));
+    }
+
     void DrawResult(Vector2 screen, MissionManager m)
     {
         bool win = m.State == MissionState.Success;
@@ -122,7 +139,8 @@ public class MissionHUD : MonoBehaviour
 
         if (win)
         {
-            GuiKit.Text(new Rect(panel.x, panel.y + 150, panel.width, 50), "Time left: " + FormatTime(m.TimeLeft), 38, Color.white);
+            if (m.FinishedWithClock)
+                GuiKit.Text(new Rect(panel.x, panel.y + 150, panel.width, 50), "Time left: " + FormatTime(m.TimeLeft), 38, Color.white);
             GuiKit.Text(new Rect(panel.x, panel.y + 205, panel.width, 50), "Cargo: " + Mathf.RoundToInt(m.CargoLeft * 100f) + "%", 38, Color.white);
             GuiKit.Text(new Rect(panel.x, panel.y + 260, panel.width, 50), "Reward: +" + m.LastReward + " DT", 38, Gold);
             if (m.Current != null && m.Current.storyOrder > 0)

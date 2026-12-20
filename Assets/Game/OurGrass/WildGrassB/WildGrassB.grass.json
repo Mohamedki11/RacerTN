@@ -1,0 +1,18 @@
+{
+  "id": "WildGrassB",
+  "kind": "WildGrass",
+  "height": 0.75,
+  "sway": 0.14,
+  "swayHeight": 0.8,
+  "bendStart": 0.0,
+  "flutter": 0.4,
+  "flutterSpeed": 6.0,
+  "translucency": 0.3,
+  "leafSmoothness": 0.05,
+  "barkSmoothness": 0.02,
+  "farColor": [
+    0.531,
+    0.541,
+    0.369
+  ]
+}

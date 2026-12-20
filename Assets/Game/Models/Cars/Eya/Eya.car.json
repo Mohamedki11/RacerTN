@@ -1,0 +1,63 @@
+{
+  "id": "Eya",
+  "displayName": "Eya's car",
+  "role": "Parked",
+  "length": 3.4,
+  "wheelRadius": 0.29,
+  "wheelWidth": 0.165,
+  "wheelX": 0.6375,
+  "frontAxleZ": 1.041,
+  "rearAxleZ": -1.177,
+  "archRadius": 0.342,
+  "archInnerX": 0.5,
+  "roofLowestY": 1.42,
+  "headLamp": [
+    0.578,
+    0.706,
+    1.523
+  ],
+  "tailLamp": [
+    0.614,
+    0.877,
+    -1.599
+  ],
+  "colliderCenter": [
+    0.0,
+    0.828,
+    0.0
+  ],
+  "colliderSize": [
+    1.542,
+    1.416,
+    3.36
+  ],
+  "mass": 850,
+  "paintColor": [
+    0.627,
+    0.204,
+    0.22
+  ],
+  "paintMetallic": 0.05,
+  "paintShine": 0.32,
+  "paintVariation": 1.0,
+  "rimColor": [
+    0.47,
+    0.48,
+    0.5
+  ],
+  "rimMetallic": 0.55,
+  "rimShine": 0.45,
+  "headlightGlow": 0.0,
+  "tailLightGlow": 0.0,
+  "hazardFront": [
+    0.578,
+    0.706,
+    1.523
+  ],
+  "hazardRear": [
+    0.614,
+    0.877,
+    -1.599
+  ],
+  "surfaceDetail": 1.0
+}

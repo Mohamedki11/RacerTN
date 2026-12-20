@@ -14,20 +14,32 @@ public class MissionDialogue : MonoBehaviour
     [Tooltip("Subtitle time per character when a line has no voice clip.")]
     [SerializeField] float secondsPerChar = 0.055f;
     [SerializeField] float minSeconds = 2.2f;
-    [SerializeField] float gapSeconds = 0.35f;
+    [Tooltip("Pause between two lines, in seconds.\n" +
+             "0.15 = natural conversation. Bigger = slower, calmer.\n" +
+             "Negative = the next line starts BEFORE this one ends, so people cut each other off (try -0.3).")]
+    [SerializeField, Range(-1.5f, 2f)] float gapSeconds = 0.15f;
+    [Tooltip("With a negative gap, the next line never starts earlier than this many seconds into the current one.")]
+    [SerializeField] float minSecondsBeforeNext = 0.4f;
+    [Tooltip("How long a subtitle stays after its voice ends (if no other line replaces it).")]
+    [SerializeField] float subtitleLinger = 0.25f;
 
     readonly Queue<MissionLine> queue = new Queue<MissionLine>();
-    AudioSource voice;
+    readonly AudioSource[] voices = new AudioSource[2];   // two, so lines can overlap
+    int nextVoice;
     MissionLine current;
-    float timeLeft, gapLeft;
+    float lineLeft;   // how long the current subtitle still shows
+    float waitLeft;   // how long until the next line may start
 
     void Awake()
     {
         Instance = this;
-        voice = gameObject.AddComponent<AudioSource>();
-        voice.playOnAwake = false;
-        voice.spatialBlend = 0f;
-        voice.volume = voiceVolume;
+        for (int i = 0; i < voices.Length; i++)
+        {
+            voices[i] = gameObject.AddComponent<AudioSource>();
+            voices[i].playOnAwake = false;
+            voices[i].spatialBlend = 0f;
+            voices[i].volume = voiceVolume;
+        }
     }
 
     void OnDestroy()
@@ -46,10 +58,17 @@ public class MissionDialogue : MonoBehaviour
     }
 
     /// <summary>True while a line is playing or waiting in the queue.</summary>
-    public static bool Busy => Instance != null && (Instance.current != null || Instance.queue.Count > 0 || Instance.gapLeft > 0f);
+    public static bool Busy => Instance != null &&
+        (Instance.current != null || Instance.queue.Count > 0 || Instance.waitLeft > 0f || Instance.AnyVoicePlaying());
 
     /// <summary>True while a recorded voice clip is playing (the other sounds duck under it).</summary>
-    public static bool VoicePlaying => Instance != null && Instance.voice != null && Instance.voice.isPlaying;
+    public static bool VoicePlaying => Instance != null && Instance.AnyVoicePlaying();
+
+    bool AnyVoicePlaying()
+    {
+        foreach (var v in voices) if (v != null && v.isPlaying) return true;
+        return false;
+    }
 
     public static void Stop()
     {
@@ -60,8 +79,9 @@ public class MissionDialogue : MonoBehaviour
     {
         queue.Clear();
         current = null;
-        gapLeft = 0f;
-        if (voice != null) voice.Stop();
+        lineLeft = 0f;
+        waitLeft = 0f;
+        foreach (var v in voices) if (v != null) v.Stop();
     }
 
     void Update()
@@ -69,22 +89,39 @@ public class MissionDialogue : MonoBehaviour
         if (AudioListener.pause) return;               // pause menu open: freeze
         float dt = Time.unscaledDeltaTime;             // also works on the result screen (time stopped)
 
+        // the subtitle of the line that is playing
         if (current != null)
         {
-            timeLeft -= dt;
-            if (timeLeft > 0f) return;
-            current = null;
-            gapLeft = gapSeconds;
+            lineLeft -= dt;
+            if (lineLeft <= 0f) current = null;
         }
-        if (gapLeft > 0f) { gapLeft -= dt; return; }
+
+        // wait until the next line may start (this can be before the current one ends)
+        if (waitLeft > 0f)
+        {
+            waitLeft -= dt;
+            if (waitLeft > 0f) return;
+        }
         if (queue.Count == 0) return;
 
-        current = queue.Dequeue();
-        float len = current.voice != null
-            ? current.voice.length + 0.25f
-            : Mathf.Max(minSeconds, (current.text != null ? current.text.Length : 0) * secondsPerChar);
-        if (current.voice != null) { voice.clip = current.voice; voice.Play(); }
-        timeLeft = len;
+        // start the next line
+        var line = queue.Dequeue();
+        float len = line.voice != null
+            ? line.voice.length
+            : Mathf.Max(minSeconds, (line.text != null ? line.text.Length : 0) * secondsPerChar);
+
+        if (line.voice != null)
+        {
+            var src = voices[nextVoice];
+            nextVoice = (nextVoice + 1) % voices.Length;
+            src.clip = line.voice;
+            src.volume = voiceVolume;
+            src.Play();
+        }
+
+        current = line;                                            // the new subtitle replaces the old one
+        lineLeft = len + (line.voice != null ? subtitleLinger : 0f);
+        waitLeft = Mathf.Max(minSecondsBeforeNext, len + gapSeconds);
     }
 
     GUIStyle textStyle, shadowStyle;

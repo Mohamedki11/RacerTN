@@ -19,3 +19,10 @@
 # Big third-party packs (keep a backup copy outside git)
 /Assets/ThirdParty/
 /Assets/ThirdParty.meta
+/Library/
+/Temp/
+/Logs/
+/obj/
+/Build/
+*.zip
+*.tgz

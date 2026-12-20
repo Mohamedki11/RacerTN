@@ -1,0 +1,3 @@
+newmtl M_Car_Body
+Kd 1 1 1
+map_Kd T_Car_Body.png

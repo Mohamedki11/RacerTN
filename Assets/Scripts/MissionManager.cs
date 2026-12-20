@@ -28,6 +28,9 @@ public class MissionManager : MonoBehaviour
     [SerializeField] bool unlockAllStoryMissions = false;
     [Tooltip("Untick to stop 'Auto Start' missions from starting (handy while building other missions).")]
     [SerializeField] bool allowAutoStart = true;
+    [Tooltip("TESTING: start missions at this leg (5 = start at the 5th stop, L5). The car is put at the end of the leg before, " +
+             "the cargo and the hour are set as if you played the earlier legs. 0 = normal game. Set it back to 0 when you're done!")]
+    [SerializeField] int testStartLeg = 0;
 
     MissionPickup[] pickups;
     CarReset carReset;
@@ -46,12 +49,14 @@ public class MissionManager : MonoBehaviour
     bool clockOn;
     bool cargoLoaded;
     bool busy;                  // an arrival sequence (cutscene, fade...) is running
+    int legPay;                 // money paid by legs during this mission (e.g. Chokri's 300)
     Coroutine sequence;
 
     // Checkpoint (saved when you reach a stop that has "Is Checkpoint" ticked)
     int cpStopIndex = -1, cpStopsReached;
     float cpTimeLeft, cpElapsed, cpYaw;
     bool cpClockOn, cpCargoLoaded;
+    int cpLegPay;
     Vector3 cpPos;
     bool[] cpEventsFired;
 
@@ -69,6 +74,12 @@ public class MissionManager : MonoBehaviour
     public float CargoLeft { get; private set; } = 1f;   // 0..1, live during a mission, kept on the result screen
     public string FailReason { get; private set; } = "";
     public int LastReward { get; private set; }
+    /// <summary>The last money a leg paid, and when (the HUD shows "+300 DT" for a few seconds).</summary>
+    public int LastPay { get; private set; }
+    public string LastPayText { get; private set; } = "";
+    /// <summary>True if the mission clock was still counting when the mission ended (the result screen shows "Time left" only then).</summary>
+    public bool FinishedWithClock { get; private set; }
+    public float LastPayTime { get; private set; } = -99f;
     public int StopIndex => stopIndex;
     public int StopCount => stops.Count;
     public string CurrentStopName => stopIndex < stops.Count ? stops[stopIndex].name : "";
@@ -98,6 +109,8 @@ public class MissionManager : MonoBehaviour
         }
     }
     public bool IsFinished => State == MissionState.Success || State == MissionState.Failed;
+    /// <summary>False while the success lines (like the father's voicemail) are still playing: Continue waits for them.</summary>
+    public bool CanContinue => !(State == MissionState.Success && MissionDialogue.Busy);
 
     void Awake()
     {
@@ -143,7 +156,7 @@ public class MissionManager : MonoBehaviour
         if (State == MissionState.Idle)
         {
             var k = Keyboard.current;
-            if (Nearby != null && k != null && k.eKey.wasPressedThisFrame)
+            if (Nearby != null && k != null && k.eKey.wasPressedThisFrame && !FreeCamera.Active)   // E is 'up' in the free camera
                 BeginMission(Nearby, false);
         }
         else if (State == MissionState.Active)
@@ -281,6 +294,7 @@ public class MissionManager : MonoBehaviour
             if (s.cutscene != null) yield return StartCoroutine(s.cutscene.Play());
             if (s.waitForLines) while (MissionDialogue.Busy) yield return null;
 
+
             if (s.fadeToBlack)
             {
                 yield return ScreenFader.FadeOut(0.8f);
@@ -293,6 +307,16 @@ public class MissionManager : MonoBehaviour
             {
                 if (s.setHour >= 0f && TimeOfDay.Instance != null) TimeOfDay.Instance.GoToHour(s.setHour, 2.5f);
                 if (!string.IsNullOrEmpty(s.screenText)) ScreenFader.ShowText(s.screenText, 2.5f);
+            }
+
+            // the payment arrives (after any fade, so the player sees it)
+            if (s.pay > 0)
+            {
+                GameState.Money += s.pay;
+                legPay += s.pay;
+                LastPay = s.pay;
+                LastPayText = string.IsNullOrEmpty(s.payText) ? "Payment received" : s.payText;
+                LastPayTime = Time.unscaledTime;
             }
         }
 
@@ -332,6 +356,7 @@ public class MissionManager : MonoBehaviour
         cpElapsed = elapsed;
         cpClockOn = clockOn;
         cpCargoLoaded = cargoLoaded;
+        cpLegPay = legPay;
         cpPos = player.transform.position;
         cpYaw = player.transform.eulerAngles.y;
         cpEventsFired = new bool[events.Length];
@@ -346,6 +371,7 @@ public class MissionManager : MonoBehaviour
         stopIndex = cpStopIndex;
         stopsReached = cpStopsReached;
         elapsed = cpElapsed;
+        legPay = cpLegPay;
         for (int i = 0; i < events.Length; i++)
             if (events[i] != null) events[i].SetFired(cpEventsFired != null && i < cpEventsFired.Length && cpEventsFired[i]);
 
@@ -402,6 +428,7 @@ public class MissionManager : MonoBehaviour
 
     public void Continue()
     {
+        if (!CanContinue) return;                       // let the success lines (the voicemail) finish first
         StopSequence();
         if (Current != null) Current.HideStops();
         Current = null;
@@ -439,6 +466,7 @@ public class MissionManager : MonoBehaviour
         stopIndex = 0;
         stopsReached = 0;
         elapsed = 0f;
+        legPay = 0;
 
         Nearby = null;
         TimeLeft = p.timeLimit;
@@ -470,9 +498,47 @@ public class MissionManager : MonoBehaviour
         if (PoliceDirector.Instance != null)
             PoliceDirector.Instance.BeginMission(p.startHeat, p.heatMultiplier, p.maxCops, p.copSpeedMultiplier);
 
+        if (testStartLeg > 1 && testStartLeg <= stops.Count)
+        {
+            JumpToLeg(testStartLeg - 1);
+            return;
+        }
+
         MissionDialogue.Play(p.briefing);
         BeginLeg();
         if (p.introCutscene != null) sequence = StartCoroutine(Intro(p.introCutscene));
+    }
+
+    /// <summary>Testing: skip straight to a leg, as if the earlier ones were played.</summary>
+    void JumpToLeg(int index)
+    {
+        float hour = Current.startHour;
+        bool loaded = cargoLoaded;
+        for (int i = 0; i < index; i++)
+        {
+            var st = stops[i].stop;
+            if (st == null) continue;
+            if (st.cargo == MissionStop.CargoAction.Load) loaded = true;
+            else if (st.cargo == MissionStop.CargoAction.Unload) loaded = false;
+            if (st.setHour >= 0f) hour = st.setHour;
+        }
+        stopIndex = index;
+        stopsReached = index;
+        cargoLoaded = loaded;
+        if (cargo != null) { if (cargoLoaded) cargo.Begin(Current.fragility); else cargo.End(); }
+        if (hour >= 0f && TimeOfDay.Instance != null) TimeOfDay.Instance.SetHour(hour);
+
+        // put the car at the end of the leg before, facing the new stop
+        if (carReset != null)
+        {
+            Vector3 from = stops[index - 1].transform.position;
+            Vector3 to = stops[index].transform.position;
+            Vector3 dir = to - from; dir.y = 0f;
+            float yaw = dir.sqrMagnitude > 0.01f ? Quaternion.LookRotation(dir).eulerAngles.y : 0f;
+            carReset.TeleportTo(from, yaw);
+        }
+        Debug.Log("MissionManager: TEST start at leg " + (index + 1) + " (" + stops[index].name + "). Set 'Test Start Leg' back to 0 for the real game.");
+        BeginLeg();
     }
 
     IEnumerator Intro(Cutscene c)
@@ -499,6 +565,7 @@ public class MissionManager : MonoBehaviour
     void Finish(bool success, string reason)
     {
         StopSequence();
+        FinishedWithClock = clockOn;
         State = success ? MissionState.Success : MissionState.Failed;
         FailReason = reason;
         Current.HideStops();
@@ -508,10 +575,11 @@ public class MissionManager : MonoBehaviour
         if (cargo != null) { if (cargoLoaded) CargoLeft = cargo.Health; cargo.End(); }
 
         // Damaged cargo pays less: 100% health = full reward, 0% = half
-        LastReward = success ? Mathf.RoundToInt(Current.reward * Mathf.Lerp(0.5f, 1f, CargoLeft)) : 0;
+        int missionReward = success ? Mathf.RoundToInt(Current.reward * Mathf.Lerp(0.5f, 1f, CargoLeft)) : 0;
+        LastReward = missionReward + (success ? legPay : 0);     // the result screen shows everything earned
         if (success)
         {
-            GameState.Money += LastReward;
+            GameState.Money += missionReward;                    // leg pay was already added when it was paid
             if (Current.daysCost > 0) DayClock.Spend(Current.daysCost);
             completedThisSession.Add(Current.name);
             SaveSystem.RecordMission(Current.name, TimeLeft);

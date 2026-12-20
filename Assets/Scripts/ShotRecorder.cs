@@ -1,74 +1,77 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
 
-/// <summary>
-/// Record cutscene shots while playing. Put it on the Main Camera.
-///   F  = free camera (fly to the view you want: it is easier than the Scene view)
-///   1  = save this view as a new shot
-///   2  = save this view as the END of the last shot (the camera will glide from 1 to 2)
-///   3  = remove the last shot
-/// Stop Play mode, select a Cutscene, click "Add recorded shots".
-/// Works in the editor only (nothing happens in a build).
-/// </summary>
+// Records camera spots during Play, so you can place many cutscene shots in one go.
+// In Play: fly with the free cam, press J at each view you like (free cam only) ("Shot 1 saved", "Shot 2 saved"...).
+// After Play: select the shot points in the Hierarchy and press Ctrl+Shift+J
+// (RacerTN > Shots > Apply Recorded Shots To Selected). They get the spots in Hierarchy order.
+// Works by itself: nothing to add to the scene. Editor only, it does nothing in a built game.
 public class ShotRecorder : MonoBehaviour
 {
-    RecordedShots library;
-    string toast = "";
-    float toastUntil;
-    GUIStyle style;
+#if UNITY_EDITOR
+    public const string Key = "RacerTN_RecordedShots";
 
-    void Start()
+    static int lastSavedFrame = -1;
+    string message;
+    float messageUntil;
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+    static void Create()
     {
-        library = Resources.Load<RecordedShots>("RecordedShots");
-        if (library == null) Debug.LogWarning("ShotRecorder: no Assets/Resources/RecordedShots.asset yet. Select any Cutscene once in the editor: it creates it.");
+        var go = new GameObject("ShotRecorder (editor only)");
+        go.hideFlags = HideFlags.HideInHierarchy;
+        DontDestroyOnLoad(go);
+        go.AddComponent<ShotRecorder>();
     }
 
     void Update()
     {
-#if UNITY_EDITOR
         var k = Keyboard.current;
-        if (k == null || library == null) return;
-        Transform cam = transform;
+        if (k == null || !k.jKey.wasPressedThisFrame) return;
+        if (lastSavedFrame == Time.frameCount) return;   // another ShotRecorder already saved this press
+        lastSavedFrame = Time.frameCount;
+        if (!FreeCamera.Active) { Show("Press F (free cam) first"); return; }
 
-        if (k.digit1Key.wasPressedThisFrame)
-        {
-            library.poses.Add(new RecordedShots.Pose { position = cam.position, rotation = cam.rotation });
-            Dirty();
-            Say("Shot " + library.poses.Count + " saved");
-        }
-        else if (k.digit2Key.wasPressedThisFrame)
-        {
-            if (library.poses.Count == 0) { Say("Press 1 first (start of a shot)"); return; }
-            var p = library.poses[library.poses.Count - 1];
-            p.hasGlide = true;
-            p.glidePosition = cam.position;
-            p.glideRotation = cam.rotation;
-            Dirty();
-            Say("Shot " + library.poses.Count + ": glide end saved");
-        }
-        else if (k.digit3Key.wasPressedThisFrame && library.poses.Count > 0)
-        {
-            library.poses.RemoveAt(library.poses.Count - 1);
-            Dirty();
-            Say("Last shot removed (" + library.poses.Count + " left)");
-        }
-#endif
+        Camera cam = ScreenCamera();
+        if (cam == null) { Show("No camera found"); return; }
+
+        Transform t = cam.transform;
+        Vector3 p = t.position;
+        Vector3 e = t.rotation.eulerAngles;
+        string line = $"{p.x:R};{p.y:R};{p.z:R};{e.x:R};{e.y:R};{e.z:R}";
+
+        string all = UnityEditor.EditorPrefs.GetString(Key, "");
+        all = string.IsNullOrEmpty(all) ? line : all + "|" + line;
+        UnityEditor.EditorPrefs.SetString(Key, all);
+
+        int count = all.Split('|').Length;
+        Show($"Shot {count} saved");
     }
 
-    void Dirty()
+    // The camera drawing to the screen (not the minimap one).
+    static Camera ScreenCamera()
     {
-#if UNITY_EDITOR
-        UnityEditor.EditorUtility.SetDirty(library);
-#endif
+        Camera best = null;
+        foreach (Camera c in Camera.allCameras)
+        {
+            if (c.targetTexture != null || !c.isActiveAndEnabled) continue;
+            if (best == null || c.depth > best.depth) best = c;
+        }
+        return best;
     }
 
-    void Say(string s) { toast = s; toastUntil = Time.unscaledTime + 2f; }
+    void Show(string text)
+    {
+        message = text;
+        messageUntil = Time.unscaledTime + 1.5f;
+        Debug.Log("[Shot Recorder] " + text);
+    }
 
     void OnGUI()
     {
-        if (Time.unscaledTime > toastUntil) return;
-        if (style == null) style = new GUIStyle(GUI.skin.label) { fontSize = 26, fontStyle = FontStyle.Bold, alignment = TextAnchor.MiddleCenter };
-        style.normal.textColor = new Color(0.5f, 0.9f, 1f);
-        GUI.Label(new Rect(0, Screen.height * 0.15f, Screen.width, 40), toast, style);
+        if (Time.unscaledTime > messageUntil || string.IsNullOrEmpty(message)) return;
+        var style = new GUIStyle(GUI.skin.box) { fontSize = 22, alignment = TextAnchor.MiddleCenter };
+        GUI.Box(new Rect(Screen.width / 2f - 130, 40, 260, 44), message, style);
     }
+#endif
 }
