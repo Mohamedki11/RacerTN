@@ -24,7 +24,7 @@ public class MissionHUD : MonoBehaviour
 
         // Result screen shortcuts
         if (k.enterKey.wasPressedThisFrame) m.Continue();
-        else if (k.rKey.wasPressedThisFrame) m.RestartMission();
+        else if (k.rKey.wasPressedThisFrame && !m.ScriptedBust) m.RestartMission();
     }
 
     void OnGUI()
@@ -36,7 +36,8 @@ public class MissionHUD : MonoBehaviour
 
         // Money (top right)
         GuiKit.Text(new Rect(screen.x - 330, 20, 300, 50), GameState.Money + " DT", 36, Gold, TextAnchor.MiddleRight);
-        if (m != null) DrawPay(screen, m);
+        if (m != null) { DrawStory(screen, m); DrawPay(screen, m); }
+        PhoneMessage.Draw(screen);
 
         DrawMinimap(screen);
 
@@ -109,6 +110,22 @@ public class MissionHUD : MonoBehaviour
                     m.Current.cargoName + " " + Mathf.RoundToInt(h * 100f) + "%", 22, Color.white);
     }
 
+    // Story line under the money: day, days left, and the treatment deposit (shown in story missions)
+    void DrawStory(Vector2 screen, MissionManager m)
+    {
+        bool story = m.NextStoryOrder > 0 || (m.Current != null && m.Current.storyOrder > 0);
+        if (!story) return;
+        float x = screen.x - 330, w = 300;
+        GuiKit.Text(new Rect(x, 62, w, 30), "Day " + DayClock.Day + "  -  " + DayClock.DaysLeft + " days left", 24,
+                    DayClock.DaysLeft <= 10 ? new Color(1f, 0.35f, 0.3f) : new Color(1f, 0.6f, 0.5f), TextAnchor.MiddleRight);
+        float f = Mathf.Clamp01(GameState.Money / (float)DayClock.Goal);
+        var bar = new Rect(x + 60, 96, w - 60, 8);
+        Fill(new Rect(bar.x - 2, bar.y - 2, bar.width + 4, bar.height + 4), new Color(0f, 0f, 0f, 0.6f));
+        Fill(new Rect(bar.x, bar.y, bar.width * f, bar.height), Gold);
+        GuiKit.Text(new Rect(x, 104, w, 26), GameState.Money.ToString("N0") + " / " + DayClock.Goal.ToString("N0") + " DT", 20,
+                    new Color(0.9f, 0.9f, 0.9f), TextAnchor.MiddleRight);
+    }
+
     // Big "+300 DT" banner in the middle of the screen when a leg pays you
     void DrawPay(Vector2 screen, MissionManager m)
     {
@@ -127,14 +144,15 @@ public class MissionHUD : MonoBehaviour
 
     void DrawResult(Vector2 screen, MissionManager m)
     {
-        bool win = m.State == MissionState.Success;
+        bool win = m.State == MissionState.Success && !m.ScriptedBust;
+        bool bust = m.ScriptedBust;
 
         GuiKit.Dim(new Rect(0, 0, screen.x, screen.y), 0.6f);
         var panel = new Rect(screen.x / 2 - 380, 250, 760, 480);
         GuiKit.Dim(panel, 0.8f);
 
         GuiKit.Text(new Rect(panel.x, panel.y + 30, panel.width, 100),
-                    win ? "MISSION COMPLETE" : "MISSION FAILED", 64,
+                    win ? "MISSION COMPLETE" : (bust ? "BUSTED" : "MISSION FAILED"), 64,
                     win ? new Color(0.4f, 1f, 0.5f) : new Color(1f, 0.35f, 0.3f));
 
         if (win)
@@ -146,14 +164,28 @@ public class MissionHUD : MonoBehaviour
             if (m.Current != null && m.Current.storyOrder > 0)
                 GuiKit.Text(new Rect(panel.x, panel.y + 300, panel.width, 40), DayClock.DaysLeft + " days left", 30, new Color(1f, 0.55f, 0.45f));
         }
+        else if (bust)
+        {
+            GuiKit.Text(new Rect(panel.x, panel.y + 150, panel.width, 50), "The cargo is lost", 38, Color.white);
+            if (m.LastReward > 0)
+                GuiKit.Text(new Rect(panel.x, panel.y + 205, panel.width, 50), "Earned on the way: +" + m.LastReward + " DT", 38, Gold);
+            GuiKit.Text(new Rect(panel.x, panel.y + 260, panel.width, 50), DayClock.DaysLeft + " days left", 38, new Color(1f, 0.55f, 0.45f));
+        }
         else
         {
             GuiKit.Text(new Rect(panel.x, panel.y + 170, panel.width, 50),
                         string.IsNullOrEmpty(m.FailReason) ? "Mission failed" : m.FailReason, 38, Color.white);
         }
 
-        if (GuiKit.Button(new Rect(panel.x + 60, panel.y + 340, 300, 80), "Restart (R)")) m.RestartMission();
-        if (GuiKit.Button(new Rect(panel.x + 400, panel.y + 340, 300, 80), "Continue (Enter)")) m.Continue();
+        if (bust)
+        {
+            if (GuiKit.Button(new Rect(panel.x + 230, panel.y + 340, 300, 80), "Continue (Enter)", m.CanContinue)) m.Continue();
+        }
+        else
+        {
+            if (GuiKit.Button(new Rect(panel.x + 60, panel.y + 340, 300, 80), "Restart (R)")) m.RestartMission();
+            if (GuiKit.Button(new Rect(panel.x + 400, panel.y + 340, 300, 80), "Continue (Enter)")) m.Continue();
+        }
     }
 
     static void Fill(Rect r, Color c)

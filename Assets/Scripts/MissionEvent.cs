@@ -21,6 +21,9 @@ public class MissionEvent : MonoBehaviour
     [Tooltip("CargoBelow: cargo health from 0 to 1.")]
     [Range(0f, 1f)] public float cargoLevel = 0.5f;
 
+    [Tooltip("Extra seconds to wait AFTER the trigger happens, before the actions below run. 0 = right away.")]
+    public float delay = 0f;
+
     [Header("What happens (all optional)")]
     [Tooltip("Voice and subtitle lines. They queue after what is already playing.")]
     public MissionLine[] lines;
@@ -34,8 +37,9 @@ public class MissionEvent : MonoBehaviour
     public float addSeconds = 0f;
 
     bool fired;
+    float armedAt = -1f;      // mission time when the trigger was met (for Delay)
 
-    public void ResetEvent() { fired = false; }
+    public void ResetEvent() { fired = false; armedAt = -1f; }
     public bool HasFired { get { return fired; } }
     public void SetFired(bool value) { fired = value; }
 
@@ -43,15 +47,19 @@ public class MissionEvent : MonoBehaviour
     public bool ShouldFire(float elapsed, float timeLeft, float cargo, int stopsReached)
     {
         if (fired) return false;
+        bool met = false;
         switch (trigger)
         {
-            case Trigger.MissionStart: return true;
-            case Trigger.AfterSeconds: return elapsed >= seconds;
-            case Trigger.TimeLeftBelow: return timeLeft <= seconds;
-            case Trigger.ReachStop: return stopsReached >= stopNumber;
-            case Trigger.CargoBelow: return cargo <= cargoLevel;
+            case Trigger.MissionStart: met = true; break;
+            case Trigger.AfterSeconds: met = elapsed >= seconds; break;
+            case Trigger.TimeLeftBelow: met = timeLeft <= seconds; break;
+            case Trigger.ReachStop: met = stopsReached >= stopNumber; break;
+            case Trigger.CargoBelow: met = cargo <= cargoLevel; break;
         }
-        return false;
+        if (!met) { armedAt = -1f; return false; }
+        if (delay <= 0f) return true;
+        if (armedAt < 0f) armedAt = elapsed;
+        return elapsed - armedAt >= delay;
     }
 
     public void Fire(MissionManager mission)

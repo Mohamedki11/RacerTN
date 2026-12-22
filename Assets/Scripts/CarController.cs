@@ -42,6 +42,21 @@ public class CarController : MonoBehaviour
     [SerializeField] float sidewaysStiffness = 2f;     // more = more grip in corners
     [SerializeField] float antiRoll = 6000f;           // stops body roll and flipping
 
+    [Header("Body collider")]
+    [Tooltip("The car's box collider must not hang lower than the wheels' axles, or the belly scrapes on bumps and the car gets stuck. " +
+             "When the game starts, the bottom of the box is lifted to (wheel radius + this many metres).")]
+    [SerializeField] bool liftBodyCollider = true;
+    [SerializeField] float bodyClearance = 0.12f;
+
+    [Header("Weight feel (centre of mass and inertia)")]
+    [Tooltip("Put the centre of mass low, near the axle height (a low centre of mass is what stops a car from flipping). " +
+             "Untick to use the 'Center Of Mass' object instead.")]
+    [SerializeField] bool lowCenterOfMass = true;
+    [Tooltip("Height of the centre of mass in wheel radii above the road. 1 = at axle height. 0.7 = lower (very stable). 1.3 = higher (more roll).")]
+    [SerializeField] float centerOfMassHeight = 1f;
+    [Tooltip("How hard it is to tip the car forward/back and sideways. 1 = like a hollow box, 1.5 to 2.5 = feels like a real, heavy car.")]
+    [SerializeField] float inertiaScale = 2f;
+
     [Header("Stability")]
     [SerializeField] float downforce = 1.5f;           // pushes the car down harder the faster it goes
     [SerializeField] float sideGrip = 1.5f;            // kills sliding sideways. 0 = off
@@ -73,8 +88,64 @@ public class CarController : MonoBehaviour
             rb.collisionDetectionMode = CollisionDetectionMode.ContinuousDynamic;
             ApplyWheelTuning();
         }
-        if (centerOfMass != null) rb.centerOfMass = centerOfMass.localPosition;
+        if (liftBodyCollider) LiftBodyCollider();
+        ReportColliders();
+        if (lowCenterOfMass) SetLowCenterOfMass();
+        else if (centerOfMass != null) rb.centerOfMass = centerOfMass.localPosition;
+        if (inertiaScale > 1.001f)
+        {
+            // Pitch and roll inertia (x, z): a box collider that is small and light gives a car that tips like a toy
+            rb.ResetInertiaTensor();                       // recompute from the (lifted) box first
+            Vector3 t = rb.inertiaTensor;
+            rb.inertiaTensor = new Vector3(t.x * inertiaScale, t.y, t.z * inertiaScale);
+        }
         FindAxles();
+    }
+
+    // The body box of the new cars starts only ~13 cm above the road. On a bumpy road, a crest or a dip then
+    // catches the belly (or the bumpers) and the car sits on the box with its wheels barely touching.
+    // This lifts the bottom of the box above the axle height; the top stays where it is.
+    void LiftBodyCollider()
+    {
+        var box = GetComponent<BoxCollider>();
+        if (box == null || wheels == null || wheels.Length == 0 || wheels[0].collider == null) return;
+        float want = wheels[0].collider.radius + bodyClearance;      // the car's origin is at road level
+        Vector3 c = box.center, size = box.size;
+        float bottom = c.y - size.y * 0.5f, top = c.y + size.y * 0.5f;
+        if (bottom >= want) return;
+        size.y = top - want;
+        c.y = want + size.y * 0.5f;
+        box.size = size;
+        box.center = c;
+        Debug.Log("CarController (" + name + "): body box lifted from " + bottom.ToString("0.00") + " m to " + want.ToString("0.00") + " m above the road.");
+    }
+
+    // Low centre of mass: in the middle between the axles, at axle height (instead of in the middle of the body box)
+    void SetLowCenterOfMass()
+    {
+        if (wheels == null || wheels.Length == 0 || wheels[0].collider == null) return;
+        float zSum = 0f; int n = 0;
+        foreach (var w in wheels)
+        {
+            if (w.collider == null) continue;
+            zSum += transform.InverseTransformPoint(w.collider.transform.position).z;
+            n++;
+        }
+        float z = n > 0 ? zSum / n : 0f;
+        rb.centerOfMass = new Vector3(0f, wheels[0].collider.radius * centerOfMassHeight, z);
+    }
+
+    // Debug help: one Console line that lists every collider on the car (leftovers from an old model would show here)
+    void ReportColliders()
+    {
+        var sb = new System.Text.StringBuilder("CarController (" + name + ") colliders: ");
+        foreach (var c in GetComponentsInChildren<Collider>(true))
+        {
+            if (c is WheelCollider) continue;
+            sb.Append(c.name).Append(" [").Append(c.GetType().Name).Append(c.enabled && c.gameObject.activeInHierarchy ? "" : ", OFF")
+              .Append(c.isTrigger ? ", trigger" : "").Append("]; ");
+        }
+        Debug.Log(sb.ToString());
     }
 
     void ApplyWheelTuning()

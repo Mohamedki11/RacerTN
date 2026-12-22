@@ -172,13 +172,42 @@ public class PoliceAI : MonoBehaviour
     public void Place(Vector3 position, float yaw)
     {
         if (rb == null) rb = GetComponent<Rigidbody>();
-        Vector3 ground = position;
-        var all = Physics.RaycastAll(new Vector3(position.x, 1000f, position.z), Vector3.down, 2000f, ~0, QueryTriggerInteraction.Ignore);
-        float best = float.MaxValue;
-        foreach (var h in all)
+        // Ground height: the terrain here, then the road surface just above it.
+        // (A ray from the sky would land on roofs and tree tops and leave the car in the air.)
+        float terrainY = position.y;
+        bool haveTerrain = false;
+        foreach (var t in Terrain.activeTerrains)
         {
-            if (h.collider.attachedRigidbody == rb) continue;
-            if (h.distance < best) { best = h.distance; ground = h.point; }
+            Vector3 tp = t.transform.position;
+            Vector3 ts = t.terrainData.size;
+            if (position.x >= tp.x && position.x <= tp.x + ts.x && position.z >= tp.z && position.z <= tp.z + ts.z)
+            {
+                terrainY = t.SampleHeight(new Vector3(position.x, 0f, position.z)) + tp.y;
+                haveTerrain = true;
+                break;
+            }
+        }
+        Vector3 ground = new Vector3(position.x, terrainY, position.z);
+        if (haveTerrain)
+        {
+            var all = Physics.RaycastAll(new Vector3(position.x, terrainY + 3f, position.z), Vector3.down, 6f, ~0, QueryTriggerInteraction.Ignore);
+            float bestY = float.MinValue;
+            foreach (var h in all)
+            {
+                if (h.collider.attachedRigidbody != null) continue;      // other cars
+                if (h.normal.y < 0.6f) continue;                         // walls, not floors
+                if (h.point.y > bestY) { bestY = h.point.y; ground = h.point; }
+            }
+        }
+        else
+        {
+            var all = Physics.RaycastAll(new Vector3(position.x, position.y + 6f, position.z), Vector3.down, 40f, ~0, QueryTriggerInteraction.Ignore);
+            float best = float.MaxValue;
+            foreach (var h in all)
+            {
+                if (h.collider.attachedRigidbody != null) continue;
+                if (h.distance < best) { best = h.distance; ground = h.point; }
+            }
         }
 
         Vector3 pos = ground + Vector3.up * 0.8f;

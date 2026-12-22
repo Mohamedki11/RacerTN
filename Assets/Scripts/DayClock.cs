@@ -7,6 +7,8 @@ using UnityEngine;
 public static class DayClock
 {
     public const int StartDays = 60;
+    /// <summary>The deposit for the father's treatment (shown as a progress bar).</summary>
+    public const int Goal = 30000;
     static int sessionDays = StartDays;
 
     public static int DaysLeft

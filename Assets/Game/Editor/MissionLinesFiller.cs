@@ -13,7 +13,7 @@ using UnityEngine;
 /// </summary>
 public class MissionLinesFiller : EditorWindow
 {
-    // ------------------------------------------------------------------ the script (English subtitles)
+    // ------------------------------------------------------------------ the script (English subtitles): Mission 1 and Mission 2
     struct L { public string who, text; public L(string w, string t) { who = w; text = t; } }
 
     static readonly Dictionary<string, L> Script = new Dictionary<string, L>
@@ -67,6 +67,55 @@ public class MissionLinesFiller : EditorWindow
         { "M1_47", new L("Eya", "And drive slowly. People like you end up in my hospital.") },
         { "M1_48", new L("Si Abdelaziz", "Skander, my son. Where are you? You said you'd come today.") },
         { "M1_49", new L("Si Abdelaziz", "The food here is awful. Bring me bread from Uncle Salah's. And come. That's all.") },
+        { "M2_01", new L("Chokri", "Hello Skander, good morning, champion! I've got a good job for you today, not like the usual ones.") },
+        { "M2_02", new L("Skander", "Morning. And the three hundred from last time?") },
+        { "M2_03", new L("Chokri", "Oh, come on! Today I'll make it up to you, and more. Listen: two thousand dinars for three deliveries, seven hundred up front.") },
+        { "M2_04", new L("Skander", "I take the seven hundred in my hand before I move, Chokri.") },
+        { "M2_05", new L("Chokri", "Of course, my friend, relax! The man at the garage has your money. Take it before you lift a single box.") },
+        { "M2_06", new L("Skander", "Strange... You never pay up front.") },
+        { "M2_07", new L("Chokri", "Son, business is good, and my trust in you has grown! Stop overthinking and go to the garage. The man is waiting for you.") },
+        { "M2_08", new L("Skander", "Fine. I'm on my way.") },
+        { "M2_09", new L("Man", "Two boxes in the car. Come on, go, quickly!") },
+        { "M2_10", new L("Skander", "And the seven hundred?") },
+        { "M2_11", new L("Man", "Yes, here... Chokri says you're careful. Take it, and go before somebody sees us.") },
+        { "M2_12", new L("Skander", "I'll count it here first.") },
+        { "M2_13", new L("Man", "It's all there, brother, I swear! Please, move the car!") },
+        { "M2_14", new L("Skander", "...Cop behind me.") },
+        { "M2_15", new L("Chokri", "A cop behind you? Here's your moment, lose him... That's why I pay you!") },
+        { "M2_16", new L("Skander", "Let me drive.") },
+        { "M2_17", new L("Chokri", "Well done, boss! The second one went clean, the goods arrived.") },
+        { "M2_18", new L("Skander", "Fine. And the third one, where?") },
+        { "M2_19", new L("Chokri", "I'm coming to it, don't rush... The buyers asked for Skander by name! The whole port is talking about you today.") },
+        { "M2_20", new L("Skander", "Don't say my name on the phone.") },
+        { "M2_21", new L("Chokri", "Why so scared? The name is what brings the money! Listen, I just sent you the third drop.") },
+        { "M2_22", new L("Skander", "I told you I don't want my name going around. Just send me the place.") },
+        { "M2_23", new L("Chokri", "Yes sir, yes... get ready.") },
+        { "M2_24", new L("Chokri", "Listen, take the old dirt track behind the cemetery. No checkpoints there, but it's full of holes.") },
+        { "M2_25", new L("Skander", "The car's going to fall apart... Where are you sending me?") },
+        { "M2_26", new L("Chokri", "Hold the wheel tight and push on. The hideout is at the end of the track.") },
+        { "M2_27", new L("Skander", "Three police cars behind me...?") },
+        { "M2_28", new L("Chokri", "This is Chokri. I can't pick up now, leave me a message.") },
+        { "M2_29", new L("Skander", "He's not picking up... Fine, Chokri, fine.") },
+        { "M2_30", new L("Skander", "The house is just ahead... I have to get there before them.") },
+        { "M2_31", new L("Walid", "Skander...? There is no power but with God. You?") },
+        { "M2_32", new L("Skander", "Uncle Walid... keep your voice down.") },
+        { "M2_33", new L("Walid", "Afraid of a scandal now? The street is blocked at both ends. What are you carrying in the car?") },
+        { "M2_34", new L("Skander", "I don't know. I only deliver.") },
+        { "M2_35", new L("Walid", "You only deliver... I know your father, Si Abdelaziz, from the clinic, Skander. And I know why you do this.") },
+        { "M2_36", new L("Skander", "If you know, let me go, Uncle Walid.") },
+        { "M2_37", new L("Walid", "Go where? One day you'll end up in prison, and who will stand by your father then?") },
+        { "M2_38", new L("Skander", "I have no other way.") },
+        { "M2_39", new L("Walid", "This road leads to prison, it won't pay for a clinic. And everyone is starting to say your name, son... We were waiting for you.") },
+        { "M2_40", new L("Skander", "...So you've been waiting for me for a while?") },
+        { "M2_41", new L("Walid", "That doesn't matter now. Open the trunk. The boxes stay here.") },
+        { "M2_42", new L("Skander", "And the men with you?") },
+        { "M2_43", new L("Walid", "This time I'll cover for you... This time only, Skander.") },
+        { "M2_44", new L("Walid", "Go now, and don't let me find you on this street again. Say hello to Si Abdelaziz for me.") },
+        { "M2_45", new L("Chokri", "What did you do?! How did you lose the goods?! Do you know how much it was worth?!") },
+        { "M2_46", new L("Skander", "The cops were already there before I arrived.") },
+        { "M2_47", new L("Chokri", "I don't care! Two thousand dinars gone in the air, how do I pay people now?!") },
+        { "M2_48", new L("Skander", "The seven hundred are already in my pocket.") },
+        { "M2_49", new L("Skander", "And you... didn't even ask if something happened to me.") },
     };
 
     // ------------------------------------------------------------------ window
@@ -93,14 +142,15 @@ public class MissionLinesFiller : EditorWindow
         var a = g.GetComponent<MissionStop>(); if (a != null) return a;
         var b = g.GetComponent<Cutscene>(); if (b != null) return b;
         var c = g.GetComponent<MissionPickup>(); if (c != null) return c;
+        var d = g.GetComponent<MissionEvent>(); if (d != null) return d;
         return null;
     }
 
     void OnGUI()
     {
-        EditorGUILayout.HelpBox("1. Drag a leg (MissionStop), a Cutscene or a mission (MissionPickup) below\n" +
+        EditorGUILayout.HelpBox("1. Drag a leg (MissionStop), a Cutscene, an Event (MissionEvent) or a mission (MissionPickup) below\n" +
                                 "2. Pick which list to fill\n" +
-                                "3. Type the lines, e.g. M1_13-M1_20  or  M1_21, M1_23, M1_25\n" +
+                                "3. Type the lines, e.g. M1_13-M1_20  or  M2_09-M2_13  or  M1_21, M1_23, M1_25\n" +
                                 "4. Press Fill", MessageType.Info);
 
         target = (Component)EditorGUILayout.ObjectField("Leg / Cutscene / Mission", target, typeof(Component), true);

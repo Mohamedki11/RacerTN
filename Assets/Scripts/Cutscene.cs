@@ -20,10 +20,6 @@ public class Cutscene : MonoBehaviour
         public Transform from;
         [Tooltip("Optional: the camera glides from 'From' to here during the shot.")]
         public Transform to;
-        [Tooltip("How many of the cutscene's lines are spoken during this shot. The shot lasts until they are finished " +
-                 "(measured from the voice clips). 0 = no talking in this shot.")]
-        public int linesToPlay = 0;
-        [Tooltip("Length of the shot. With Lines To Play, this is only a minimum (0 is fine).")]
         public float seconds = 3f;
         [Tooltip("Keep the camera pointed at the player's car instead of using the points' rotation.")]
         public bool lookAtCar = false;
@@ -36,12 +32,12 @@ public class Cutscene : MonoBehaviour
     public Shot[] shots = new Shot[0];
     [Tooltip("Lines that play during the cutscene.")]
     public MissionLine[] lines;
+    [Tooltip("When the lines start. 0 = with the cutscene. 3 = when shot 3 starts (1 = the first shot...).")]
+    public int linesStartShot = 0;
+    [Tooltip("Extra seconds to wait before the lines start (after the start, or after the shot above begins).")]
+    public float linesDelay = 0f;
     [Tooltip("The cutscene lasts until its lines are finished, even if the shots are shorter (the last shot holds).")]
     public bool waitForLines = true;
-    [Tooltip("Seconds before the first shot: the car brakes to a stop in the normal view while the black bars slide in.")]
-    public float delayBefore = 1.2f;
-    [Tooltip("Seconds the last shot stays on screen after everything is finished, before the game continues.")]
-    public float holdAtEnd = 1.5f;
     [Tooltip("Brake the player's car to a stop while the cutscene plays.")]
     public bool stopCar = true;
     public bool letterbox = true;
@@ -69,50 +65,31 @@ public class Cutscene : MonoBehaviour
         HoldCar = stopCar;
         skip = false;
 
-        // let the car brake to a stop first, in the normal view (the bars already slide in)
-        float waited = 0f;
-        while (waited < delayBefore && !skip)
-        {
-            if (current != this) yield break;
-            waited += Time.deltaTime;
-            yield return null;
-        }
-
         var cam = Camera.main;
         var chase = cam != null ? cam.GetComponent<ChaseCamera>() : null;
         if (chase != null) chase.enabled = false;
         var car = PlayerCar.Find();
 
         onStart?.Invoke();
-
-        // Lines per shot if any shot has "Lines To Play"; otherwise all lines start right away (old way).
-        bool perShot = false;
-        foreach (var s in shots) if (s != null && s.linesToPlay > 0) { perShot = true; break; }
-        if (!perShot && lines != null && lines.Length > 0) MissionDialogue.Play(lines, false);
-        int nextLine = 0;
-
+        bool hasLines = lines != null && lines.Length > 0;
+        bool linesStarted = !hasLines;
+        float linesAt = float.MaxValue;                  // when the lines start (Time.time)
         float startedAt = Time.time;
+        if (hasLines && linesStartShot <= 0)
+        {
+            if (linesDelay <= 0f) { MissionDialogue.Play(lines, false); linesStarted = true; }
+            else linesAt = startedAt + linesDelay;
+        }
+
         for (int i = 0; i < shots.Length && !skip; i++)
         {
+            if (!linesStarted && linesStartShot > 0 && i + 1 >= linesStartShot && linesAt == float.MaxValue)
+                linesAt = Time.time + Mathf.Max(0f, linesDelay);
             var s = shots[i];
             if (s == null || s.from == null) continue;
             s.onShot?.Invoke();
             float t = 0f, len = Mathf.Max(0.05f, s.seconds);
             bool lastShot = i == shots.Length - 1;
-
-            // this shot's own lines
-            bool shotTalks = false;
-            if (perShot && s.linesToPlay > 0 && lines != null && nextLine < lines.Length)
-            {
-                int n = Mathf.Min(s.linesToPlay, lines.Length - nextLine);
-                var part = new MissionLine[n];
-                System.Array.Copy(lines, nextLine, part, 0, n);
-                nextLine += n;
-                MissionDialogue.Play(part, false);
-                shotTalks = true;
-                len = Mathf.Max(len, EstimateSeconds(part));   // a glide lasts as long as the talking
-            }
-
             while (!skip)
             {
                 if (current != this) yield break;        // stopped from outside (mission failed, restarted...)
@@ -121,54 +98,24 @@ public class Cutscene : MonoBehaviour
                 k = k * k * (3f - 2f * k);
                 if (cam != null) PlaceCamera(cam.transform, s, k, car);
                 CheckSkip(startedAt);
-                bool talking = MissionDialogue.Busy;
-                bool linesDone = !shotTalks || !talking;
-                // a shot with lines waits for them; the last shot holds until the lines are done
-                if (t >= len && linesDone && !(lastShot && waitForLines && talking)) break;
+                if (!linesStarted && Time.time >= linesAt) { MissionDialogue.Play(lines, false); linesStarted = true; }
+                // the last shot holds until the lines are done
+                if (t >= len && !(lastShot && waitForLines && (MissionDialogue.Busy || !linesStarted))) break;
                 yield return null;
             }
         }
-
-        // lines left over after the last shot: play them now (the last shot holds)
-        if (!skip && perShot && lines != null && nextLine < lines.Length)
-        {
-            var rest = new MissionLine[lines.Length - nextLine];
-            System.Array.Copy(lines, nextLine, rest, 0, rest.Length);
-            MissionDialogue.Play(rest, false);
-        }
-        // no shots: just wait for the lines
-        while (!skip && waitForLines && MissionDialogue.Busy)
+        if (!linesStarted && linesAt == float.MaxValue) linesAt = Time.time;     // the chosen shot does not exist: start them now
+        // no shots (or the lines have not started yet): wait for them
+        while (!skip && waitForLines && (MissionDialogue.Busy || !linesStarted))
         {
             if (current != this) yield break;
             CheckSkip(startedAt);
-            yield return null;
-        }
-
-        // hold the last view a moment so the ending isn't rushed
-        Shot lastValid = null;
-        for (int i = shots.Length - 1; i >= 0; i--)
-            if (shots[i] != null && shots[i].from != null) { lastValid = shots[i]; break; }
-        float held = 0f;
-        while (!skip && held < holdAtEnd)
-        {
-            if (current != this) yield break;
-            held += Time.deltaTime;
-            if (cam != null && lastValid != null) PlaceCamera(cam.transform, lastValid, 1f, car);
-            CheckSkip(startedAt);
+            if (!linesStarted && Time.time >= linesAt) { MissionDialogue.Play(lines, false); linesStarted = true; }
             yield return null;
         }
 
         if (skip) MissionDialogue.Stop();
         Finish();
-    }
-
-    // Roughly how long some lines take: the voice clips plus a short gap (2 s if a line has no voice).
-    static float EstimateSeconds(MissionLine[] part)
-    {
-        float sum = 0f;
-        foreach (var l in part)
-            sum += (l != null && l.voice != null ? l.voice.length : 2f) + 0.3f;
-        return sum;
     }
 
     void CheckSkip(float startedAt)

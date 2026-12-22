@@ -72,6 +72,22 @@ public class MissionStop : MonoBehaviour
     [Tooltip("Change the time of day after arriving (0 to 24). -1 = leave it. With 'Fade To Black' it changes at once while the screen is black.")]
     public float setHour = -1f;
 
+    [Header("Story (optional)")]
+    [Tooltip("A phone text message (who it is from, what it says). Latin letters only for now.")]
+    public string textFrom = "Unknown number";
+    [TextArea(1, 3)] public string textMessage = "";
+    public enum TextWhen { OnArrive, DuringLeg }
+    [Tooltip("OnArrive = it comes in when you arrive here. DuringLeg = it comes in while you drive to this stop.")]
+    public TextWhen textWhen = TextWhen.OnArrive;
+    [Tooltip("For 'DuringLeg': seconds after the leg starts.")]
+    public float textDelay = 5f;
+    [Tooltip("How long the message stays on screen.")]
+    public float textSeconds = 6f;
+    public enum EndAs { NextLeg, StoryBust }
+    [Tooltip("StoryBust = after this stop (its cutscene and lines) the mission ends as a scripted bust: cargo lost, no mission reward, " +
+             "no retry. The mission still counts as done so the story goes on. Use it on the last leg of Mission 2.")]
+    public EndAs endMission = EndAs.NextLeg;
+
     [Header("Linked place (set by the 'Find places...' button, only used in the editor)")]
     public string placeName = "";
 

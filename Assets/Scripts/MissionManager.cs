@@ -46,6 +46,7 @@ public class MissionManager : MonoBehaviour
     // The current leg
     float legElapsed;
     bool legLinesPlayed;
+    bool legTextShown;
     bool clockOn;
     bool cargoLoaded;
     bool busy;                  // an arrival sequence (cutscene, fade...) is running
@@ -79,6 +80,8 @@ public class MissionManager : MonoBehaviour
     public string LastPayText { get; private set; } = "";
     /// <summary>True if the mission clock was still counting when the mission ended (the result screen shows "Time left" only then).</summary>
     public bool FinishedWithClock { get; private set; }
+    /// <summary>True when the mission ended as a scripted bust (a MissionStop with End Mission = StoryBust).</summary>
+    public bool ScriptedBust { get; private set; }
     public float LastPayTime { get; private set; } = -99f;
     public int StopIndex => stopIndex;
     public int StopCount => stops.Count;
@@ -238,6 +241,14 @@ public class MissionManager : MonoBehaviour
             MissionDialogue.Play(s.linesOnStart, false);
         }
 
+        // A text message that comes in while you drive
+        if (!legTextShown && s != null && !string.IsNullOrEmpty(s.textMessage) &&
+            s.textWhen == MissionStop.TextWhen.DuringLeg && legElapsed >= s.textDelay)
+        {
+            legTextShown = true;
+            PhoneMessage.Show(s.textFrom, s.textMessage, s.textSeconds);
+        }
+
         UpdateDistance();
         bool done;
         if (s == null || s.completeWhen == MissionStop.CompleteWhen.Arrive)
@@ -255,6 +266,7 @@ public class MissionManager : MonoBehaviour
         var info = stops[stopIndex];
         var s = info.stop;
         legElapsed = 0f;
+        legTextShown = false;
         legLinesPlayed = s == null || s.linesOnStart == null || s.linesOnStart.Length == 0;
 
         Current.ShowStop(info);                          // MissionStop hides its own marker when it should
@@ -291,6 +303,8 @@ public class MissionManager : MonoBehaviour
         {
             if (s.onArrive != null && s.onArrive.Length > 0) MissionDialogue.Play(s.onArrive, false);
             DoCargo(s.cargo);
+            if (!string.IsNullOrEmpty(s.textMessage) && s.textWhen == MissionStop.TextWhen.OnArrive)
+                PhoneMessage.Show(s.textFrom, s.textMessage, s.textSeconds);
             if (s.cutscene != null) yield return StartCoroutine(s.cutscene.Play());
             if (s.waitForLines) while (MissionDialogue.Busy) yield return null;
 
@@ -323,6 +337,8 @@ public class MissionManager : MonoBehaviour
         busy = false;
         sequence = null;
         if (State != MissionState.Active) yield break;   // failed or busted meanwhile
+
+        if (s != null && s.endMission == MissionStop.EndAs.StoryBust) { FinishStoryBust(); yield break; }
 
         if (last) { Finish(true, ""); yield break; }
 
@@ -432,7 +448,9 @@ public class MissionManager : MonoBehaviour
         StopSequence();
         if (Current != null) Current.HideStops();
         Current = null;
+        ScriptedBust = false;
         State = MissionState.Idle;
+        PhoneMessage.Clear();
         MissionDialogue.Stop();
         EndPolice();
         if (player != null) player.SpeedLimitKmh = 0f;
@@ -444,7 +462,30 @@ public class MissionManager : MonoBehaviour
 
     public void Bust()
     {
-        if (State == MissionState.Active) Finish(false, "Busted!");
+        if (State != MissionState.Active) return;
+        string cost = ApplyBustCosts();
+        Finish(false, "Busted!" + cost);
+    }
+
+    /// <summary>The cost of a bust in a story mission (StoryMission component): days and money. Returns the text for the result screen.</summary>
+    string ApplyBustCosts()
+    {
+        var sm = Current != null ? Current.GetComponent<StoryMission>() : null;
+        if (sm == null) return "";
+        string text = "";
+        if (sm.bustDaysLost > 0)
+        {
+            DayClock.Spend(sm.bustDaysLost);
+            text += "  " + sm.bustDaysLost + " days lost";
+        }
+        if (sm.bustMoneyPercent > 0)
+        {
+            int lost = Mathf.RoundToInt(GameState.Money * sm.bustMoneyPercent / 100f);
+            GameState.Money -= lost;
+            if (lost > 0) text += (text.Length > 0 ? ",  -" : "  -") + lost + " DT";
+        }
+        if (text.Length > 0) SaveSystem.Save();
+        return text;
     }
 
     // ---------- internals ----------
@@ -467,6 +508,7 @@ public class MissionManager : MonoBehaviour
         stopsReached = 0;
         elapsed = 0f;
         legPay = 0;
+        ScriptedBust = false;
 
         Nearby = null;
         TimeLeft = p.timeLimit;
@@ -560,6 +602,33 @@ public class MissionManager : MonoBehaviour
     void EndPolice()
     {
         if (PoliceDirector.Instance != null) PoliceDirector.Instance.EndMission();
+    }
+
+    /// <summary>A scripted bust (the police close in, Walid arrests you...): the story goes on, but the cargo and the mission reward are lost.</summary>
+    void FinishStoryBust()
+    {
+        StopSequence();
+        ScriptedBust = true;
+        FinishedWithClock = false;
+        State = MissionState.Success;                    // the mission counts as done, so the next one unlocks
+        string cost = ApplyBustCosts();
+        FailReason = "Busted!" + cost;
+        Current.HideStops();
+        EndPolice();
+        if (player != null) player.SpeedLimitKmh = 0f;
+
+        if (cargo != null) cargo.End();
+        cargoLoaded = false;
+        CargoLeft = 0f;                                  // the cargo is gone
+
+        LastReward = legPay;                             // only what was already paid on the way
+        if (Current.daysCost > 0) DayClock.Spend(Current.daysCost);
+        completedThisSession.Add(Current.name);
+        SaveSystem.RecordMission(Current.name, 0f);
+        SaveSystem.Save();
+
+        MissionDialogue.Play(Current.onFail, false);
+        GameState.SetPaused(true, false);
     }
 
     void Finish(bool success, string reason)
