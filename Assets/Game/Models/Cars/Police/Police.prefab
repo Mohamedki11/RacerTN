@@ -923,7 +923,6 @@ GameObject:
   - component: {fileID: 9083854190302819200}
   - component: {fileID: 1697936132439313076}
   - component: {fileID: 8829955970983916894}
-  - component: {fileID: 5647864829339809447}
   - component: {fileID: 6108371426850183518}
   - component: {fileID: 2620809016476618822}
   - component: {fileID: 2485384270428936132}
@@ -1002,6 +1001,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4de2e41290617f34ba56bb9d3e878fd1, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CarController
+  carType: 2
+  appliedType: 2
+  appliedTable: 2
   wheels:
   - collider: {fileID: 6850444054712633012}
     visual: {fileID: 9163874932481468414}
@@ -1019,26 +1021,37 @@ MonoBehaviour:
     visual: {fileID: 8282068662487094744}
     steering: 0
     powered: 1
-  centerOfMass: {fileID: 3538523326984555459}
-  motorTorque: 1500
-  brakeTorque: 3000
-  topSpeedKmh: 220
+  mass: 1400
+  frontWeight: 0.56
+  stabilityFactor: 1.41
+  horsepower: 185
+  launchG: 0.5
+  topSpeedKmh: 170
   reverseSpeedKmh: 40
-  maxSteerAngle: 30
-  steerFalloffKmh: 90
-  steerSpeed: 3.5
-  steerReturnSpeed: 7
+  brakeG: 0.95
+  tyreGrip: 0.95
+  gripBoost: 1.3
+  peakSlipAngle: 7
+  offRoadSkill: 0.25
+  offRoadSkillSet: 1
+  maxSteerAngle: 33
+  steerSpeed: 3
+  steerReturnSpeed: 5
   applyTuning: 1
-  mass: 1300
-  suspensionDistance: 0.25
-  suspensionFrequency: 2
-  suspensionDamping: 0.5
-  forwardStiffness: 1.5
-  sidewaysStiffness: 2
-  antiRoll: 6000
-  downforce: 1.5
-  sideGrip: 1.5
+  suspensionDistance: 0.3
+  suspensionFrequency: 1.5
+  suspensionDamping: 0.45
+  bodyLean: 3.5
+  stabilityControl: 4
+  sideGrip: 0.3
+  downforce: 1
+  tireForceHeight: 0.4
   maxBounceSpeed: 1.5
+  airGravity: 1.5
+  airSpinDamping: 1.5
+  liftBodyCollider: 0
+  bodyClearance: 0.12
+  showTelemetry: 0
   Throttle: 0
   Steer: 0
   Brake: 0
@@ -1085,25 +1098,6 @@ MonoBehaviour:
   skidLoop: {fileID: 8300000, guid: 850f56415728fab4ca7f3444619d2f07, type: 3}
   skidVolume: 0.7
   skidLoopFade: 0.2
---- !u!114 &5647864829339809447
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 3879587975976292953}
-  m_Enabled: 0
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 5bf6115a6a9982440a1269c10c3c0695, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::CrashFeedback
-  minImpactSpeed: 6
-  maxImpactSpeed: 25
-  groundHitFactor: 0.25
-  cooldown: 0.25
-  flashThreshold: 0.35
-  flashOnlyInMissions: 1
-  heatPerCrash: 0.2
 --- !u!114 &6108371426850183518
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1123,6 +1117,12 @@ MonoBehaviour:
   steerFullAngle: 35
   repathSeconds: 1
   straightAtTargetDistance: 25
+  stuckSeconds: 1.2
+  reverseTries: 2
+  offRoadDistance: 7
+  offRoadSeconds: 2
+  aggression: 0.7
+  catchUp: 4
 --- !u!114 &2620809016476618822
 MonoBehaviour:
   m_ObjectHideFlags: 0
