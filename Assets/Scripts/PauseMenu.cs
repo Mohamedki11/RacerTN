@@ -8,6 +8,7 @@ using UnityEngine.InputSystem;
 public class PauseMenu : MonoBehaviour
 {
     bool open;
+    bool choosingCar;                                  // the "Change car" page
 
     void Start() => GameState.SetPaused(false);   // make sure we always start unpaused
 
@@ -18,7 +19,8 @@ public class PauseMenu : MonoBehaviour
 
         if (k.pKey.wasPressedThisFrame || k.escapeKey.wasPressedThisFrame)
         {
-            if (open) Resume();
+            if (open && choosingCar) choosingCar = false;   // back to the first page
+            else if (open) Resume();
             else if (!GameState.Paused) Open();    // ignore if the result screen is showing
         }
     }
@@ -26,6 +28,7 @@ public class PauseMenu : MonoBehaviour
     void Open()
     {
         open = true;
+        choosingCar = false;
         GameState.SetPaused(true, true);
     }
 
@@ -42,6 +45,14 @@ public class PauseMenu : MonoBehaviour
         Vector2 screen = GuiKit.Begin();
 
         GuiKit.Dim(new Rect(0, 0, screen.x, screen.y), 0.65f);
+
+        if (choosingCar)
+        {
+            CarPage(screen);
+            GuiKit.End();
+            return;
+        }
+
         GuiKit.Text(new Rect(screen.x / 2 - 300, 250, 600, 100), "PAUSED", 80, Color.white);
 
         float x = screen.x / 2 - 200;
@@ -57,14 +68,18 @@ public class PauseMenu : MonoBehaviour
             mm.RestartMission();
         }
 
-        if (GuiKit.Button(new Rect(x, 580, 400, 70), "Quit to Menu"))
+        var garage = CarManager.Instance;
+        if (GuiKit.Button(new Rect(x, 580, 400, 70), "Change car", garage != null && garage.Count > 1))
+            choosingCar = true;
+
+        if (GuiKit.Button(new Rect(x, 670, 400, 70), "Quit to Menu"))
         {
             open = false;                              // hide this menu while the screen fades
             SaveSystem.Save();
             SceneLoader.Load(SceneLoader.MenuScene);   // the loader un-pauses the game by itself
         }
 
-        if (GuiKit.Button(new Rect(x, 670, 400, 70), "Quit to Desktop"))
+        if (GuiKit.Button(new Rect(x, 760, 400, 70), "Quit to Desktop"))
         {
             GameState.SetPaused(false);
 #if UNITY_EDITOR
@@ -75,5 +90,28 @@ public class PauseMenu : MonoBehaviour
         }
 
         GuiKit.End();
+    }
+
+    void CarPage(Vector2 screen)
+    {
+        var garage = CarManager.Instance;
+        if (garage == null) { choosingCar = false; return; }
+
+        GuiKit.Text(new Rect(screen.x / 2 - 400, 170, 800, 90), "CHOOSE YOUR CAR", 64, Color.white);
+        string no = garage.WhyNot;
+        if (no != "") GuiKit.Text(new Rect(screen.x / 2 - 400, 260, 800, 50), no, 30, new Color(1f, 0.72f, 0.25f));
+
+        float x = screen.x / 2 - 300, y = 330;
+        for (int i = 0; i < garage.Count; i++, y += 85)
+        {
+            bool mine = i == garage.Current;
+            string text = garage.NameOf(i) + (mine ? "   (driving)" : "   " + Mathf.RoundToInt(garage.TopSpeedOf(i)) + " km/h");
+            if (GuiKit.Button(new Rect(x, y, 600, 70), text, !mine && no == ""))
+            {
+                Resume();
+                garage.Drive(i);
+            }
+        }
+        if (GuiKit.Button(new Rect(x, y + 25, 600, 70), "Back")) choosingCar = false;
     }
 }

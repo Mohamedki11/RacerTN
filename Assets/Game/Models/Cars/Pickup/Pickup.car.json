@@ -1,0 +1,63 @@
+{
+  "id": "Pickup",
+  "displayName": "Pickup",
+  "role": "Drivable",
+  "length": 5.3,
+  "wheelRadius": 0.42,
+  "wheelWidth": 0.28,
+  "wheelX": 0.855,
+  "frontAxleZ": 1.775,
+  "rearAxleZ": -1.505,
+  "archRadius": 0.496,
+  "archInnerX": 0.665,
+  "roofLowestY": 1.763,
+  "headLamp": [
+    0.714,
+    1.15,
+    2.401
+  ],
+  "tailLamp": [
+    0.884,
+    1.103,
+    -2.457
+  ],
+  "colliderCenter": [
+    0.0,
+    1.063,
+    0.0
+  ],
+  "colliderSize": [
+    2.014,
+    1.791,
+    5.26
+  ],
+  "mass": 1900,
+  "paintColor": [
+    0.69,
+    0.596,
+    0.478
+  ],
+  "paintMetallic": 0.15,
+  "paintShine": 0.5,
+  "paintVariation": 1.0,
+  "rimColor": [
+    0.32,
+    0.32,
+    0.34
+  ],
+  "rimMetallic": 0.5,
+  "rimShine": 0.4,
+  "headlightGlow": 2.4,
+  "tailLightGlow": 3.0,
+  "hazardFront": [
+    0.714,
+    1.15,
+    2.401
+  ],
+  "hazardRear": [
+    0.884,
+    1.103,
+    -2.457
+  ],
+  "surfaceDetail": 1.0
+}

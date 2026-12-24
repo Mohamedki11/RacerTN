@@ -13,7 +13,7 @@ using UnityEngine;
 /// </summary>
 public class MissionLinesFiller : EditorWindow
 {
-    // ------------------------------------------------------------------ the script (English subtitles): Mission 1 and Mission 2
+    // ------------------------------------------------------------------ the script (English subtitles): Missions 1, 2 and 3
     struct L { public string who, text; public L(string w, string t) { who = w; text = t; } }
 
     static readonly Dictionary<string, L> Script = new Dictionary<string, L>
@@ -116,6 +116,53 @@ public class MissionLinesFiller : EditorWindow
         { "M2_47", new L("Chokri", "I don't care! Two thousand dinars gone in the air, how do I pay people now?!") },
         { "M2_48", new L("Skander", "The seven hundred are already in my pocket.") },
         { "M2_49", new L("Skander", "And you... didn't even ask if something happened to me.") },
+
+        // ---- Mission 3 ----
+        { "M3_01", new L("Kouki", "Morning, boss! Is my car still running, or did you put it into a wall? How's your dad doing today?") },
+        { "M3_02", new L("Skander", "...Huh? He's alright. Heading to the clinic now.") },
+        { "M3_03", new L("Kouki", "Why are you spaced out this morning? Go check on him and let me know... and go easy on my car!") },
+        { "M3_04", new L("Eya", "Good morning. Si Abdelaziz is awake, just don't stay too long.") },
+        { "M3_05", new L("Skander", "...Morning.") },
+        { "M3_06", new L("Si Abdelaziz", "Skander...? Come in, son, come in.") },
+        { "M3_07", new L("Skander", "How are you today, Dad?") },
+        { "M3_08", new L("Si Abdelaziz", "Alright, thank God... Eya here takes good care of me.") },
+        { "M3_09", new L("Eya", "Just doing my job, Si Abdelaziz. Take your time, I'm still finishing up here.") },
+        { "M3_10", new L("Si Abdelaziz", "Skander... what's that smell of petrol on your clothes?") },
+        { "M3_11", new L("Skander", "...Work, Dad. Helping Kouki at the garage.") },
+        { "M3_12", new L("Si Abdelaziz", "You smell of petrol and lies, my son. Like your uncle.") },
+        { "M3_13", new L("Skander", "I'm not like him, Dad.") },
+        { "M3_14", new L("Si Abdelaziz", "I hope so, son... I hope so. Tell me, did you sleep alright last night?") },
+        { "M3_15", new L("Skander", "Yeah, I slept. You take care of yourself.") },
+        { "M3_16", new L("Si Abdelaziz", "Don't worry about me... and eat on time, you look worn out.") },
+        { "M3_17", new L("Skander", "Okay, Dad. I'll come back this evening.") },
+        { "M3_18", new L("Eya", "Wait a second.") },
+        { "M3_19", new L("Skander", "...Is something wrong?") },
+        { "M3_20", new L("Eya", "You're the driver from that night.") },
+        { "M3_21", new L("Skander", "And you're the nurse who tells people to drive slowly.") },
+        { "M3_22", new L("Eya", "I didn't ask you then, and I'm not going to ask you today. But your father... he asks for you all the time.") },
+        { "M3_23", new L("Skander", "I know. I come to see him every day.") },
+        { "M3_24", new L("Eya", "This treatment won't wait, Skander. It has to start as soon as possible.") },
+        { "M3_25", new L("Skander", "I know. Thank you, Eya.") },
+        { "M3_26", new L("Chokri", "Hey Skander, brother! How are you today? I've got an easy midday run for you. Six hundred dinars, simple.") },
+        { "M3_27", new L("Skander", "Money before the job.") },
+        { "M3_28", new L("Chokri", "Haha, always cash-first, my friend! Alright, three hundred now and three hundred on arrival, good?") },
+        { "M3_29", new L("Skander", "No. All six hundred before I start the car.") },
+        { "M3_30", new L("Chokri", "...Alright, just for you. The guy at the spot has it. I'll send you the address.") },
+        { "M3_31", new L("Kouki", "Hey Skander... where are you right now?") },
+        { "M3_32", new L("Skander", "On the road. What's wrong, you sound tired?") },
+        { "M3_33", new L("Kouki", "Came to open the garage this morning... found everything smashed, nothing left standing.") },
+        { "M3_34", new L("Skander", "...Did they steal anything?") },
+        { "M3_35", new L("Kouki", "Didn't take a thing. They broke everything, only left the coffee machine... Professionals.") },
+        { "M3_36", new L("Skander", "This is all because of me... I'm coming over now.") },
+        { "M3_37", new L("Kouki", "Forget it. What matters is that my car's safe with you. The garage can be fixed.") },
+        { "M3_38", new L("Skander", "...I can't leave you alone like this.") },
+        { "M3_39", new L("Kouki", "Work, Skander. Your father needs the money.") },
+        { "M3_40", new L("Chokri", "Skander, my friend! Tonight there's a big job. Fifteen hundred dinars. Ready?") },
+        { "M3_41", new L("Skander", "Who knows my name, other than you?") },
+        { "M3_42", new L("Chokri", "No, nobody brother, nobody! Anyway, the goods are waiting and the money's ready. When do you roll out?") },
+        { "M3_43", new L("Skander", "...Send the spot.") },
+        { "M3_44", new L("Kouki", "...Keep driving, Skander. Don't stop here.") },
+        { "M3_45", new L("Skander", "I'm sorry, Kouki. I got the money... but this is my fault.") },
     };
 
     // ------------------------------------------------------------------ window
@@ -341,7 +388,7 @@ public class MissionLinesFiller : EditorWindow
         var missing = new List<string>();
         foreach (var id in Script.Keys.OrderBy(k => k))
             if (!clips.ContainsKey(id) && CombinedKey(clips, id) == null) missing.Add(id + " (" + Script[id].who + ")");
-        report = missing.Count == 0 ? "Every Mission 1 line has a voice file."
+        report = missing.Count == 0 ? "Every line has a voice file."
                                     : "Missing voice files in " + voiceFolder + ":\n" + string.Join("\n", missing);
     }
 }

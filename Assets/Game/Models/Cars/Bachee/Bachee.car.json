@@ -1,0 +1,63 @@
+{
+  "id": "Bachee",
+  "displayName": "Bachee",
+  "role": "Drivable",
+  "length": 4.5,
+  "wheelRadius": 0.375,
+  "wheelWidth": 0.19,
+  "wheelX": 0.735,
+  "frontAxleZ": 1.515,
+  "rearAxleZ": -1.14,
+  "archRadius": 0.443,
+  "archInnerX": 0.59,
+  "roofLowestY": 2.011,
+  "headLamp": [
+    0.585,
+    0.874,
+    2.2
+  ],
+  "tailLamp": [
+    0.791,
+    0.932,
+    -2.144
+  ],
+  "colliderCenter": [
+    0.0,
+    1.192,
+    0.0
+  ],
+  "colliderSize": [
+    1.805,
+    2.084,
+    4.46
+  ],
+  "mass": 1100,
+  "paintColor": [
+    0.361,
+    0.573,
+    0.698
+  ],
+  "paintMetallic": 0.05,
+  "paintShine": 0.4,
+  "paintVariation": 1.0,
+  "rimColor": [
+    0.78,
+    0.78,
+    0.76
+  ],
+  "rimMetallic": 0.35,
+  "rimShine": 0.5,
+  "headlightGlow": 2.4,
+  "tailLightGlow": 3.0,
+  "hazardFront": [
+    0.585,
+    0.874,
+    2.2
+  ],
+  "hazardRear": [
+    0.791,
+    0.932,
+    -2.144
+  ],
+  "surfaceDetail": 1.0
+}

@@ -1,0 +1,3 @@
+newmtl M_Pickup_Wheel
+Kd 1 1 1
+map_Kd T_Pickup_Wheel.png

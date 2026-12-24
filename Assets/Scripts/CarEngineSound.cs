@@ -17,7 +17,7 @@ public class CarEngineSound : MonoBehaviour
     [SerializeField] AudioClip highLoop;   // optional: high rpm
 
     [Header("Car")]
-    [SerializeField] float topSpeedKmh = 220f;   // keep equal to CarController's top speed
+    [SerializeField] float topSpeedKmh = 220f;   // only used if there is no CarController (otherwise its top speed is used)
     [SerializeField] int gears = 6;
     [SerializeField] float idleRpm = 0.12f;      // 0..1
     [SerializeField] float upshiftRpm = 0.92f;
@@ -64,12 +64,13 @@ public class CarEngineSound : MonoBehaviour
 
         // Automatic gearbox: each gear covers a slice of the top speed
         int n = Mathf.Max(1, gears);
+        float topSpeed = car != null ? car.TopSpeedKmh : topSpeedKmh;
         gear = Mathf.Clamp(gear, 0, n - 1);
-        float gearTop = topSpeedKmh * (gear + 1f) / n;
+        float gearTop = topSpeed * (gear + 1f) / n;
         float speedRpm = Mathf.Clamp01(kmh / gearTop);
         if (speedRpm > upshiftRpm && gear < n - 1) gear++;
-        else if (gear > 0 && kmh < topSpeedKmh * gear / n * downshiftSpeedFactor) gear--;
-        gearTop = topSpeedKmh * (gear + 1f) / n;
+        else if (gear > 0 && kmh < topSpeed * gear / n * downshiftSpeedFactor) gear--;
+        gearTop = topSpeed * (gear + 1f) / n;
         speedRpm = Mathf.Clamp01(kmh / gearTop);
 
         // Target rpm: from the road speed, but the throttle can rev it up when slow (like a clutch slipping)
@@ -78,8 +79,8 @@ public class CarEngineSound : MonoBehaviour
         rpm = Mathf.Lerp(rpm, target, 1f - Mathf.Exp(-rate * Time.deltaTime));
 
         // Crossfade the layers (equal power so the loudness stays even)
-        float lowW = 1f - Mathf.SmoothStep(0f, 0.5f, rpm);
-        float highW = Mathf.SmoothStep(0.5f, 1f, rpm);
+        float lowW = 1f - Ramp(0.1f, 0.5f, rpm);     // idle: only Low.  Middle: only Mid.  Near the red line: only High
+        float highW = Ramp(0.5f, 0.9f, rpm);
         float midW = Mathf.Clamp01(1f - lowW - highW);
         if (low == null) { midW += lowW; lowW = 0f; }
         if (high == null) { midW += highW; highW = 0f; }
@@ -92,6 +93,9 @@ public class CarEngineSound : MonoBehaviour
         Apply(low, Mathf.Sqrt(lowW) * vol, pitch);
         Apply(high, Mathf.Sqrt(highW) * vol, pitch);
     }
+
+    // 0 below 'from', 1 above 'to', a smooth curve in between
+    static float Ramp(float from, float to, float x) => Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(from, to, x));
 
     static void Apply(CrossLoop l, float vol, float pitch)
     {

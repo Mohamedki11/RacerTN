@@ -20,6 +20,13 @@ public class PoliceAI : MonoBehaviour
     [SerializeField] float repathSeconds = 1f;
     [Tooltip("Closer than this to the target, it drives straight at it instead of following the roads.")]
     [SerializeField] float straightAtTargetDistance = 25f;
+    [Tooltip("Seconds of being stuck (gas pressed, not moving) before it reverses.")]
+    [SerializeField] float stuckSeconds = 1.2f;
+    [Tooltip("This many reverse tries in a row, then it is put back on the road.")]
+    [SerializeField] int reverseTries = 2;
+    [Tooltip("Further than this (metres) from the nearest road for 'Off Road Seconds' = put back on the road.")]
+    [SerializeField] float offRoadDistance = 7f;
+    [SerializeField] float offRoadSeconds = 2f;
 
     /// <summary>1 = normal. The mission can make cops faster (1.15) or slower (0.85).</summary>
     public float SpeedMultiplier { get; set; } = 1f;
@@ -32,7 +39,7 @@ public class PoliceAI : MonoBehaviour
     readonly List<Vector2> path = new List<Vector2>();
     readonly RaycastHit[] hits = new RaycastHit[8];
     bool hasPath, reversing;
-    float repathTimer, stuckTimer, reverseTimer, flipTimer;
+    float repathTimer, stuckTimer, reverseTimer, flipTimer, offRoadTimer, offRoadCheck;
     int stuckCount;
 
     void Awake()
@@ -93,11 +100,11 @@ public class PoliceAI : MonoBehaviour
         {
             if (Mathf.Abs(speed) < 3f && throttle > 0.3f) stuckTimer += Time.deltaTime; else stuckTimer = 0f;
             if (speed > 15f) stuckCount = 0;
-            if (stuckTimer > 2f)
+            if (stuckTimer > stuckSeconds)
             {
                 stuckTimer = 0f;
                 stuckCount++;
-                if (stuckCount >= 3) { Recover(); stuckCount = 0; }
+                if (stuckCount >= reverseTries) { Recover(); stuckCount = 0; }
                 else { reversing = true; reverseTimer = 1.3f; }
             }
         }
@@ -107,6 +114,22 @@ public class PoliceAI : MonoBehaviour
             throttle = -1f;
             steer = -steer;
             if (reverseTimer <= 0f) reversing = false;
+        }
+
+        // Left the road (on a slope, in a garden...) and not close to the target: put it back on the road
+        offRoadCheck -= Time.deltaTime;
+        if (offRoadCheck <= 0f)
+        {
+            offRoadCheck = 0.5f;
+            Vector3 rp;
+            bool far = Vector2.Distance(new Vector2(pos.x, pos.z), new Vector2(Target.position.x, Target.position.z)) > straightAtTargetDistance;
+            if (far && RouteGuide.Instance != null && RouteGuide.Instance.NearestRoadPoint(pos, out rp))
+            {
+                Vector2 d = new Vector2(pos.x - rp.x, pos.z - rp.z);
+                offRoadTimer = d.magnitude > offRoadDistance ? offRoadTimer + 0.5f : 0f;
+                if (offRoadTimer >= offRoadSeconds) { Recover(); offRoadTimer = 0f; }
+            }
+            else offRoadTimer = 0f;
         }
 
         // Flipped over

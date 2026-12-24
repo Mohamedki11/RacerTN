@@ -1,0 +1,63 @@
+{
+  "id": "Kouki",
+  "displayName": "Kouki's car",
+  "role": "Drivable",
+  "length": 4.74,
+  "wheelRadius": 0.355,
+  "wheelWidth": 0.24,
+  "wheelX": 0.785,
+  "frontAxleZ": 1.515,
+  "rearAxleZ": -1.355,
+  "archRadius": 0.39,
+  "archInnerX": 0.615,
+  "roofLowestY": 1.345,
+  "headLamp": [
+    0.728,
+    0.712,
+    2.044
+  ],
+  "tailLamp": [
+    0.567,
+    0.94,
+    -2.166
+  ],
+  "colliderCenter": [
+    0.0,
+    0.897,
+    0.0
+  ],
+  "colliderSize": [
+    1.888,
+    1.194,
+    4.7
+  ],
+  "mass": 1550,
+  "paintColor": [
+    0.122,
+    0.259,
+    0.384
+  ],
+  "paintMetallic": 0.45,
+  "paintShine": 0.6,
+  "paintVariation": 1.0,
+  "rimColor": [
+    0.27,
+    0.28,
+    0.3
+  ],
+  "rimMetallic": 0.8,
+  "rimShine": 0.6,
+  "headlightGlow": 2.4,
+  "tailLightGlow": 3.0,
+  "hazardFront": [
+    0.728,
+    0.712,
+    2.044
+  ],
+  "hazardRear": [
+    0.567,
+    0.94,
+    -2.166
+  ],
+  "surfaceDetail": 1.0
+}

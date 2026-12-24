@@ -1,0 +1,3 @@
+newmtl M_Kouki_Body
+Kd 1 1 1
+map_Kd T_Kouki_Body.png

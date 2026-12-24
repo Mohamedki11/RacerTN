@@ -233,6 +233,11 @@ public class SetUpCar : EditorWindow
         var rb = car.GetComponent<Rigidbody>();
         if (rb != null && p.mass > 0f) { Undo.RecordObject(rb, "mass"); rb.mass = p.mass; }
 
+        // handling: weight, engine, tyres and suspension that belong to this car
+        Undo.RecordObject(controller, "handling");
+        controller.SetCarType(p.id);
+        EditorUtility.SetDirty(controller);
+
         // headlights and tail lights
         var lights = car.GetComponent<CarLights>();
         if (lights != null)
