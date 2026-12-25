@@ -10,6 +10,8 @@ using UnityEngine.Rendering;
 // Each outline is extruded into walls, closed with a flat roof and a small parapet, and
 // gets windows and one door (the door faces the nearest road). Everything is merged into
 // one mesh per chunk (plus a simple collider mesh), saved in Assets/Game/Chunks.
+// "Sidi Bou Said look" (on): the same buildings, dressed by HouseMaker (doors, shutters, balconies, shops, flowers...),
+// in tiles of 250 m so the camera only draws the part of the town it sees. The collider does not change.
 // Order: 1) Terrain Builder  2) Road Builder  3) Road Mesh Builder  4) Building Builder
 public class BuildingBuilder : EditorWindow
 {
@@ -64,6 +66,19 @@ public class BuildingBuilder : EditorWindow
     [SerializeField] float roadClearance = 1.5f;   // keeps room for a pavement; equals RoadShaper.BuildingMargin
     [SerializeField] int seed = 1;
 
+    [SerializeField] bool sidiBouLook = true;
+    [SerializeField] float litWindows = 1.6f;      // how bright the windows are at night
+    const float TileSize = 250f;
+    const string LookAsset = ChunkFolder + "/BuildingsLook.asset";
+    static readonly HouseMaker.Mat[] LookOrder = { HouseMaker.Mat.Wall, HouseMaker.Mat.Roof, HouseMaker.Mat.Openings, HouseMaker.Mat.OpeningsLit, HouseMaker.Mat.Cutouts };
+
+    // one square of the town: 3 wall colours, then the other pictures
+    class LookTile { public Dictionary<int, HouseMaker.Part> parts = new Dictionary<int, HouseMaker.Part>(); }
+    Dictionary<Vector2Int, Dictionary<Vector2Int, LookTile>> look;
+    HouseMaker maker;
+    int lookWall;
+    Vector2Int lookChunk;
+
     Dictionary<Vector2Int, ChunkInfo> chunks;
     Dictionary<long, List<RoadPoint>> roadGrid;
     OsmWorldData data;
@@ -81,7 +96,11 @@ public class BuildingBuilder : EditorWindow
         osmJsonPath = EditorGUILayout.TextField("OSM JSON", osmJsonPath);
 
         EditorGUILayout.Space();
-        EditorGUILayout.LabelField("Materials", EditorStyles.boldLabel);
+        sidiBouLook = EditorGUILayout.ToggleLeft("Sidi Bou Said look (off = the plain white boxes)", sidiBouLook, EditorStyles.boldLabel);
+        if (sidiBouLook) litWindows = EditorGUILayout.Slider("Windows at night", litWindows, 0f, 4f);
+
+        EditorGUILayout.Space();
+        EditorGUILayout.LabelField(sidiBouLook ? "Materials (only for the plain look)" : "Materials", EditorStyles.boldLabel);
         wall1 = (Material)EditorGUILayout.ObjectField("Wall 1", wall1, typeof(Material), false);
         wall2 = (Material)EditorGUILayout.ObjectField("Wall 2 (optional)", wall2, typeof(Material), false);
         wall3 = (Material)EditorGUILayout.ObjectField("Wall 3 (optional)", wall3, typeof(Material), false);
@@ -186,7 +205,14 @@ public class BuildingBuilder : EditorWindow
         if (wall1 != null) walls.Add(wall1);
         if (wall2 != null) walls.Add(wall2);
         if (wall3 != null) walls.Add(wall3);
-        if (walls.Count == 0 || roofMat == null || windowMat == null || doorMat == null)
+        Material[] lookMats = null;
+        if (sidiBouLook)
+        {
+            lookMats = LookMaterials();
+            if (lookMats == null) return;
+            if (walls.Count == 0) walls.Add(null);
+        }
+        else if (walls.Count == 0 || roofMat == null || windowMat == null || doorMat == null)
         {
             Debug.LogError("Assign Wall 1, Roof, Windows and Doors first (the 'Create starter materials' button makes them).");
             return;
@@ -201,6 +227,8 @@ public class BuildingBuilder : EditorWindow
 
         sBuilt = sSmall = sBig = sOutside = sWater = sRoad = sWindows = sDoors = 0;
         BuildRoadGrid();
+        look = new Dictionary<Vector2Int, Dictionary<Vector2Int, LookTile>>();
+        maker = new HouseMaker(LookPart, wallTile);
 
         var meshes = new Dictionary<Vector2Int, MeshData>();
         for (int b = 0; b < data.buildings.Length; b++)
@@ -253,20 +281,26 @@ public class BuildingBuilder : EditorWindow
             string colPath = ChunkFolder + "/" + colMesh.name + ".asset";
             AssetDatabase.DeleteAsset(path);
             AssetDatabase.DeleteAsset(colPath);
-            AssetDatabase.CreateAsset(mesh, path);
+            if (!sidiBouLook) AssetDatabase.CreateAsset(mesh, path);
             AssetDatabase.CreateAsset(colMesh, colPath);
 
             var go = new GameObject(mesh.name);
             go.transform.SetParent(root.transform, false);
             go.transform.position = new Vector3(kv.Key.x * cs, 0f, kv.Key.y * cs);
-            go.AddComponent<MeshFilter>().sharedMesh = mesh;
-            var mr = go.AddComponent<MeshRenderer>();
-            mr.sharedMaterials = mats;
+            if (sidiBouLook) triangles += AddLook(go.transform, kv.Key, lookMats) - Count(md);
+            else
+            {
+                go.AddComponent<MeshFilter>().sharedMesh = mesh;
+                var mr = go.AddComponent<MeshRenderer>();
+                mr.sharedMaterials = mats;
+            }
             go.AddComponent<MeshCollider>().sharedMesh = colMesh;
         }
 
         AssetDatabase.SaveAssets();
         EditorSceneManager.MarkAllScenesDirty();
+        if (sidiBouLook) { sWindows = maker.windows; sDoors = maker.doors; Debug.Log("Sidi Bou Said look: " + maker.shops + " shops, " + maker.flowers + " bougainvilleas."); }
+        look = null;
         Debug.Log("Buildings built: " + sBuilt + " (" + sWindows + " windows, " + sDoors + " doors, " + triangles + " triangles, " + meshes.Count + " chunk meshes).\n"
                   + "Skipped: " + sSmall + " too small, " + sBig + " too large, " + sOutside + " outside the built chunks, " + sWater + " in the sea.\n"
                   + "Buildings overlapping roads: " + sRoad + (skipOnRoads ? " (skipped)" : " (kept: tick 'Skip buildings on roads' to remove them)"));
@@ -315,6 +349,8 @@ public class BuildingBuilder : EditorWindow
         if (!meshes.TryGetValue(key, out md)) { md = new MeshData(subCount); meshes[key] = md; }
         Vector3 origin = new Vector3(key.x * cs, 0f, key.y * cs);
 
+        int firstVert = md.verts.Count, firstWall = md.tris[wallSub].Count, firstRoof = md.tris[subRoof].Count;
+
         // The door goes on the edge closest to a road
         int doorEdge = -1;
         float bestScore = float.MaxValue;
@@ -353,6 +389,8 @@ public class BuildingBuilder : EditorWindow
                      -nrm, origin,
                      new Vector2(0f, roofY / wallTile), new Vector2(len / wallTile, roofY / wallTile),
                      new Vector2(0f, topY / wallTile), new Vector2(len / wallTile, topY / wallTile), true);
+
+            if (sidiBouLook) continue;               // HouseMaker adds the doors and windows
 
             // Door
             float doorS = len * 0.5f;
@@ -403,6 +441,196 @@ public class BuildingBuilder : EditorWindow
             md.tris[subRoof].Add(baseIndex + tri[t + 1]);
         }
         sBuilt++;
+
+        if (!sidiBouLook) return;
+        var dressing = new System.Random(unchecked(seed * 486187739 ^ Mathf.RoundToInt(centroid.x * 10f) * 73856093 ^ Mathf.RoundToInt(centroid.y * 10f) * 19349663));
+        double colour = dressing.NextDouble();
+        lookWall = colour < 0.74 ? 0 : colour < 0.90 ? 1 : 2;
+        lookChunk = key;
+        Vector3 where = new Vector3(centroid.x, 0f, centroid.y);
+        CopyTo(LookPart(HouseMaker.Mat.Wall, where), md, wallSub, firstWall, firstVert, origin);
+        CopyTo(LookPart(HouseMaker.Mat.Roof, where), md, subRoof, firstRoof, firstVert, origin);
+        maker.Dress(new HouseMaker.House
+        {
+            outline = fp, roofY = roofY, bottomY = bottomY, topY = topY, floorHeight = floorHeight, area = area, doorEdge = doorEdge,
+            doorRoadDistance = doorEdge >= 0 ? NearestRoadDistance((fp[doorEdge] + fp[(doorEdge + 1) % n]) * 0.5f) : 999f,
+            type = bd.type, rng = dressing, windowSpacing = windowSpacing,
+            ground = (x, z) => { float g; return Sample(x, z, out g) ? g : minG; }
+        });
+    }
+
+    // ---------------------------------------------------------------- the Sidi Bou Said look
+
+    static long Count(MeshData md) { long t = 0; foreach (var l in md.tris) t += l.Count / 3; return t; }
+
+    // The list for one picture in the 250 m tile of this building. 0-2 = wall colours, 3 = roof, 4 = openings, 5 = lit openings, 6 = cut-outs
+    HouseMaker.Part LookPart(HouseMaker.Mat m, Vector3 at)
+    {
+        Dictionary<Vector2Int, LookTile> tiles;
+        if (!look.TryGetValue(lookChunk, out tiles)) look[lookChunk] = tiles = new Dictionary<Vector2Int, LookTile>();
+        var k = new Vector2Int(Mathf.FloorToInt(at.x / TileSize), Mathf.FloorToInt(at.z / TileSize));
+        LookTile tile;
+        if (!tiles.TryGetValue(k, out tile)) tiles[k] = tile = new LookTile();
+        int slot = m == HouseMaker.Mat.Wall ? lookWall : 2 + Array.IndexOf(LookOrder, m);
+        HouseMaker.Part part;
+        if (!tile.parts.TryGetValue(slot, out part)) tile.parts[slot] = part = new HouseMaker.Part();
+        return part;
+    }
+
+    // Copies the walls or the roof that were just made for the collider
+    static void CopyTo(HouseMaker.Part part, MeshData md, int sub, int firstTri, int firstVert, Vector3 origin)
+    {
+        var map = new Dictionary<int, int>();
+        var t = md.tris[sub];
+        for (int i = firstTri; i < t.Count; i++)
+        {
+            int q;
+            if (!map.TryGetValue(t[i], out q))
+            {
+                map[t[i]] = q = part.verts.Count;
+                part.verts.Add(md.verts[t[i]] + origin);
+                part.normals.Add(md.normals[t[i]]);
+                part.uvs.Add(md.uvs[t[i]]);
+            }
+            part.tris.Add(q);
+        }
+    }
+
+    long AddLook(Transform chunk, Vector2Int key, Material[] mats)
+    {
+        long triangles = 0;
+        Dictionary<Vector2Int, LookTile> tiles;
+        if (!look.TryGetValue(key, out tiles)) return 0;
+        foreach (var t in tiles)
+        {
+            Vector3 corner = new Vector3(t.Key.x * TileSize, 0f, t.Key.y * TileSize);
+            triangles += LookObject(chunk, "Houses_" + t.Key.x + "_" + t.Key.y, corner, t.Value, new[] { 0, 1, 2, 3 }, mats, true);
+            triangles += LookObject(chunk, "Details_" + t.Key.x + "_" + t.Key.y, corner, t.Value, new[] { 4, 5, 6 }, mats, false);
+        }
+        var night = chunk.gameObject.AddComponent<NightWindows>();
+        night.material = mats[5];
+        night.brightness = litWindows;
+        return triangles;
+    }
+
+    static long LookObject(Transform chunk, string name, Vector3 corner, LookTile tile, int[] slots, Material[] mats, bool shadows)
+    {
+        var verts = new List<Vector3>(); var normals = new List<Vector3>(); var uvs = new List<Vector2>();
+        var tris = new List<List<int>>(); var used = new List<Material>();
+        long count = 0;
+        foreach (int s in slots)
+        {
+            HouseMaker.Part p;
+            if (!tile.parts.TryGetValue(s, out p) || p.tris.Count == 0) continue;
+            int first = verts.Count;
+            foreach (var v in p.verts) verts.Add(v - corner);
+            normals.AddRange(p.normals);
+            uvs.AddRange(p.uvs);
+            var list = new List<int>(p.tris.Count);
+            foreach (int i in p.tris) list.Add(first + i);
+            tris.Add(list);
+            used.Add(mats[s]);
+            count += list.Count / 3;
+        }
+        if (tris.Count == 0) return 0;
+
+        var mesh = new Mesh();
+        mesh.name = name;
+        mesh.indexFormat = verts.Count > 65000 ? IndexFormat.UInt32 : IndexFormat.UInt16;
+        mesh.SetVertices(verts);
+        mesh.SetNormals(normals);
+        mesh.SetUVs(0, uvs);
+        mesh.subMeshCount = tris.Count;
+        for (int i = 0; i < tris.Count; i++) mesh.SetTriangles(tris[i], i);
+        mesh.RecalculateBounds();
+        if (shadows) mesh.RecalculateTangents();                       // only the plaster has a normal map
+        mesh.UploadMeshData(false);
+        if (AssetDatabase.LoadMainAssetAtPath(LookAsset) == null) AssetDatabase.CreateAsset(mesh, LookAsset);
+        else AssetDatabase.AddObjectToAsset(mesh, LookAsset);
+
+        var go = new GameObject(name);
+        go.transform.SetParent(chunk, false);
+        go.transform.position = corner;
+        go.AddComponent<MeshFilter>().sharedMesh = mesh;
+        var r = go.AddComponent<MeshRenderer>();
+        r.sharedMaterials = used.ToArray();
+        r.shadowCastingMode = shadows ? ShadowCastingMode.On : ShadowCastingMode.Off;
+        return count;
+    }
+
+    // Makes (once) the materials from the pictures in the SidiBouLook folder
+    Material[] LookMaterials()
+    {
+        string folder = null;
+        foreach (var guid in AssetDatabase.FindAssets("HouseMaker t:MonoScript"))
+        {
+            string f = Path.GetDirectoryName(Path.GetDirectoryName(AssetDatabase.GUIDToAssetPath(guid))).Replace('\\', '/');
+            if (AssetDatabase.IsValidFolder(f + "/Textures")) folder = f;
+        }
+        if (folder == null) { Debug.LogError("The SidiBouLook folder (with Editor and Textures) is missing: copy the whole folder into Assets."); return null; }
+        if (!AssetDatabase.IsValidFolder(folder + "/Materials")) AssetDatabase.CreateFolder(folder, "Materials");
+        AssetDatabase.DeleteAsset(LookAsset);
+
+        string t = folder + "/Textures/";
+        Texture2D plaster = Picture(t + "Plaster.jpg", 1024, false, true), bumps = Picture(t + "Plaster_normal.png", 1024, true, true), roof = Picture(t + "Roof.jpg", 1024, false, true);
+        Texture2D open = Picture(t + "Openings.png", 2048, false, false), glow = Picture(t + "OpeningsGlow.png", 1024, false, false), cut = Picture(t + "Cutouts.png", 1024, false, false);
+
+        var m = new Material[7];
+        Color[] wall = { new Color(0.98f, 0.975f, 0.95f), new Color(0.96f, 0.91f, 0.80f), new Color(0.90f, 0.82f, 0.70f) };
+        string[] names = { "Wall_White", "Wall_Cream", "Wall_Sand" };
+        for (int i = 0; i < 3; i++)
+        {
+            m[i] = LookMaterial(folder, names[i], plaster, wall[i], 0.05f);
+            m[i].SetTexture("_BumpMap", bumps);
+            m[i].SetFloat("_BumpScale", 0.45f);
+            m[i].EnableKeyword("_NORMALMAP");
+        }
+        m[3] = LookMaterial(folder, "Roof", roof, Color.white, 0.03f);
+        m[4] = LookMaterial(folder, "Openings", open, Color.white, 0.3f);
+        m[5] = LookMaterial(folder, "OpeningsLit", open, Color.white, 0.3f);
+        m[5].SetTexture("_EmissionMap", glow);
+        m[5].SetColor("_EmissionColor", Color.white * 0.01f);
+        m[5].globalIlluminationFlags = MaterialGlobalIlluminationFlags.BakedEmissive;
+        m[5].EnableKeyword("_EMISSION");
+        m[6] = LookMaterial(folder, "Cutouts", cut, Color.white, 0.05f);
+        m[6].SetFloat("_AlphaClip", 1f);
+        m[6].SetFloat("_Cutoff", 0.45f);
+        m[6].SetFloat("_Cull", 0f);
+        m[6].EnableKeyword("_ALPHATEST_ON");
+        m[6].doubleSidedGI = true;
+        m[6].renderQueue = 2450;
+        foreach (var x in m) EditorUtility.SetDirty(x);
+        AssetDatabase.SaveAssets();
+        return m;
+    }
+
+    static Material LookMaterial(string folder, string name, Texture2D map, Color colour, float smoothness)
+    {
+        string path = folder + "/Materials/SBS_" + name + ".mat";
+        var m = AssetDatabase.LoadAssetAtPath<Material>(path);
+        if (m == null) { m = new Material(Shader.Find("Universal Render Pipeline/Lit")); AssetDatabase.CreateAsset(m, path); }
+        m.SetTexture("_BaseMap", map);
+        m.SetColor("_BaseColor", colour);
+        m.SetFloat("_Smoothness", smoothness);
+        m.SetFloat("_Metallic", 0f);
+        return m;
+    }
+
+    static Texture2D Picture(string path, int size, bool normal, bool repeat)
+    {
+        var ti = AssetImporter.GetAtPath(path) as TextureImporter;
+        if (ti != null)
+        {
+            ti.textureType = normal ? TextureImporterType.NormalMap : TextureImporterType.Default;
+            ti.maxTextureSize = size;
+            ti.wrapMode = repeat ? TextureWrapMode.Repeat : TextureWrapMode.Clamp;
+            ti.anisoLevel = 4;
+            ti.mipmapEnabled = true;
+            if (path.Contains("Cutouts")) { ti.alphaIsTransparency = true; ti.mipMapsPreserveCoverage = true; ti.alphaTestReferenceValue = 0.45f; }
+            ti.SaveAndReimport();
+        }
+        else Debug.LogError("Picture not found: " + path);
+        return AssetDatabase.LoadAssetAtPath<Texture2D>(path);
     }
 
     float DefaultHeight(string type, System.Random rng)

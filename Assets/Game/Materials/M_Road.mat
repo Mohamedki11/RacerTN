@@ -48,6 +48,6 @@ Material:
     - _ZebraSpacing: 1.1
     m_Colors:
     - _LineColor: {r: 0.86, g: 0.86, b: 0.82, a: 1}
-    - _Tint: {r: 0.29999998, g: 0.29999998, b: 0.30999997, a: 1}
+    - _Tint: {r: 0.2999996, g: 0.2999996, b: 0.3099996, a: 1}
   m_BuildTextureStacks: []
   m_AllowLocking: 1

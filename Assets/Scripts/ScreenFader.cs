@@ -35,6 +35,9 @@ public class ScreenFader : MonoBehaviour
     /// <summary>Fade back from black.</summary>
     public static IEnumerator FadeIn(float seconds) { return Get().FadeTo(0f, seconds); }
 
+    /// <summary>No black at all, right now.</summary>
+    public static void Clear() { if (instance != null) instance.black = 0f; }
+
     /// <summary>Shows a text in the middle of the screen for a few seconds (fades in and out).</summary>
     public static void ShowText(string message, float seconds)
     {

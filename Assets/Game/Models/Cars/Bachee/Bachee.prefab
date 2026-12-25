@@ -2863,7 +2863,7 @@ MonoBehaviour:
   airSpinDamping: 1.5
   liftBodyCollider: 0
   bodyClearance: 0.12
-  showTelemetry: 1
+  showTelemetry: 0
   Throttle: 0
   Steer: 0
   Brake: 0

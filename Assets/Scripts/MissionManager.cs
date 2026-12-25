@@ -50,8 +50,15 @@ public class MissionManager : MonoBehaviour
     bool clockOn;
     bool cargoLoaded;
     bool busy;                  // an arrival sequence (cutscene, fade...) is running
+    MissionStop musicWaits;     // its music starts after a voice line
+    bool musicLineHeard;
     int legPay;                 // money paid by legs during this mission (e.g. Chokri's 300)
     Coroutine sequence;
+
+    // Every mission opens from black: the car, the hour and the first leg are set while nobody sees it
+    bool choosing;              // E was pressed: the screen is getting dark, the mission has not started yet
+    bool opening;               // the mission has started, the screen is still black: no clock, no lines
+    Coroutine opener;
 
     // Checkpoint (saved when you reach a stop that has "Is Checkpoint" ticked)
     int cpStopIndex = -1, cpStopsReached;
@@ -85,6 +92,8 @@ public class MissionManager : MonoBehaviour
     public float LastPayTime { get; private set; } = -99f;
     public int StopIndex => stopIndex;
     public int StopCount => stops.Count;
+    /// <summary>Money paid during a mission that is not finished yet. It is only yours when the mission is done (the save file does not count it).</summary>
+    public int UnfinishedPay => Current != null && State != MissionState.Success ? legPay : 0;
     public string CurrentStopName => stopIndex < stops.Count ? stops[stopIndex].name : "";
     public float Elapsed => elapsed;
     /// <summary>True when the mission clock is counting down on this leg (the HUD hides it otherwise).</summary>
@@ -138,18 +147,32 @@ public class MissionManager : MonoBehaviour
     {
         foreach (var p in pickups) p.HideStops();
         RefreshAvailability();
-        if (allowAutoStart) StartCoroutine(AutoStart());
+        MusicDirector.Radio();                          // coming from the menu: forget the music and sound levels of the last game
+        SoundMix.ResetLevels();
+        StartCoroutine(AutoStart());
     }
 
     IEnumerator AutoStart()
     {
+        bool black = false;
+        if (allowAutoStart) foreach (var p in pickups) if (p.autoStart) black = true;
+        if (black)
+        {
+            choosing = true;
+            StartCoroutine(ScreenFader.FadeOut(0f));    // black from the first moment
+        }
         yield return new WaitForSeconds(0.5f);          // let the car, terrain and save settle first
-        foreach (var p in pickups)
-            if (p.autoStart && IsUnlocked(p) && !IsCompleted(p.name) && State == MissionState.Idle)
-            {
-                BeginMission(p, true);
-                yield break;
-            }
+        choosing = false;
+        if (State != MissionState.Idle) yield break;
+
+        // Only now the save file is loaded for sure ("Continue" in the menu): look again at what is finished
+        RefreshAvailability();
+        MissionPickup first = null;
+        if (allowAutoStart)
+            foreach (var p in pickups)
+                if (first == null && p.autoStart && IsUnlocked(p) && !IsCompleted(p.name)) first = p;
+        if (first != null) { BeginMission(first, true); Open(); }
+        else if (black) StartCoroutine(ScreenFader.FadeIn(0.8f));
     }
 
     void Update()
@@ -159,8 +182,8 @@ public class MissionManager : MonoBehaviour
         if (State == MissionState.Idle)
         {
             var k = Keyboard.current;
-            if (Nearby != null && k != null && k.eKey.wasPressedThisFrame && !FreeCamera.Active)   // E is 'up' in the free camera
-                BeginMission(Nearby, false);
+            if (!choosing && Nearby != null && k != null && k.eKey.wasPressedThisFrame && !FreeCamera.Active)   // E is 'up' in the free camera
+                StartCoroutine(ChooseMission(Nearby));
         }
         else if (State == MissionState.Active)
         {
@@ -204,11 +227,44 @@ public class MissionManager : MonoBehaviour
         Debug.Log("MissionManager: next story mission = " + NextStoryOrder);
     }
 
+    // ---------------------------------------------------------------- opening a mission (from black)
+
+    IEnumerator ChooseMission(MissionPickup p)
+    {
+        choosing = true;
+        yield return StartCoroutine(ScreenFader.FadeOut(0.5f));
+        choosing = false;
+        if (State != MissionState.Idle || p == null) { StartCoroutine(ScreenFader.FadeIn(0.5f)); yield break; }
+        var rb = player.GetComponent<Rigidbody>();      // don't roll on while the screen is black
+        if (rb != null) { rb.linearVelocity = Vector3.zero; rb.angularVelocity = Vector3.zero; }
+        BeginMission(p, false);
+        Open();
+    }
+
+    /// <summary>The mission is ready: stay black for a moment (the camera and the light settle), then fade in.</summary>
+    void Open()
+    {
+        if (opener != null) StopCoroutine(opener);
+        opener = StartCoroutine(OpenRoutine());
+    }
+
+    IEnumerator OpenRoutine()
+    {
+        opening = true;
+        StartCoroutine(ScreenFader.FadeOut(0f));
+        yield return new WaitForSecondsRealtime(0.5f);
+        opening = false;
+        opener = null;
+        // an intro cutscene with its own fade opens the screen itself
+        bool introFades = busy && Current != null && Current.introCutscene != null && Current.introCutscene.fadeInOut;
+        if (!introFades) StartCoroutine(ScreenFader.FadeIn(0.9f));
+    }
+
     // ---------------------------------------------------------------- running a mission
 
     void Tick()
     {
-        if (busy) return;                               // a cutscene or a fade is playing: nothing counts
+        if (busy || opening) return;                    // a cutscene or a fade is playing: nothing counts
 
         float dt = Time.deltaTime;
         if (clockOn) TimeLeft -= dt;
@@ -249,6 +305,8 @@ public class MissionManager : MonoBehaviour
             PhoneMessage.Show(s.textFrom, s.textMessage, s.textSeconds);
         }
 
+        if (musicWaits != null) WaitForMusicLine();
+
         UpdateDistance();
         bool done;
         if (s == null || s.completeWhen == MissionStop.CompleteWhen.Arrive)
@@ -278,16 +336,36 @@ public class MissionManager : MonoBehaviour
 
         player.SpeedLimitKmh = s != null ? s.speedLimitKmh : 0f;
         if (s != null && s.changeSoundLevels) SoundMix.SetLevels(s.carSound, s.worldSound);
+        musicWaits = null;
         if (s != null)
         {
-            switch (s.music)
-            {
-                case MissionStop.MusicChoice.CarMusic: MusicDirector.Radio(); break;
-                case MissionStop.MusicChoice.Silence: MusicDirector.Silence(); break;
-                case MissionStop.MusicChoice.MissionTrack: MusicDirector.Play(s.musicClip, s.musicLoop, s.musicVolume); break;
-            }
+            if (s.musicAfterVoice == null) StartMusic(s);
+            else { musicWaits = s; musicLineHeard = false; MusicDirector.Silence(); }
         }
         UpdateDistance();
+    }
+
+    static void StartMusic(MissionStop s)
+    {
+        switch (s.music)
+        {
+            case MissionStop.MusicChoice.CarMusic: MusicDirector.Radio(); break;
+            case MissionStop.MusicChoice.Silence: MusicDirector.Silence(); break;
+            case MissionStop.MusicChoice.MissionTrack: MusicDirector.Play(s.musicClip, s.musicLoop, s.musicVolume); break;
+        }
+    }
+
+    // "Music After Voice": the line starts, the line ends, then the music starts
+    void WaitForMusicLine()
+    {
+        bool playing = false;
+        if (MissionDialogue.Instance != null)
+            foreach (var src in MissionDialogue.Instance.GetComponents<AudioSource>())
+                if (src.isPlaying && src.clip == musicWaits.musicAfterVoice) playing = true;
+        if (playing) { musicLineHeard = true; return; }
+        if (!musicLineHeard) return;
+        StartMusic(musicWaits);
+        musicWaits = null;
     }
 
     IEnumerator CompleteLeg()
@@ -298,9 +376,11 @@ public class MissionManager : MonoBehaviour
         bool last = stopIndex >= stops.Count - 1;
         stopsReached++;
         Current.HideStops();
+        musicWaits = null;
 
         if (s != null)
         {
+            if (s.stopMusicOnArrive) MusicDirector.Silence();
             if (s.onArrive != null && s.onArrive.Length > 0) MissionDialogue.Play(s.onArrive, false);
             DoCargo(s.cargo);
             if (!string.IsNullOrEmpty(s.textMessage) && s.textWhen == MissionStop.TextWhen.OnArrive)
@@ -387,7 +467,7 @@ public class MissionManager : MonoBehaviour
         stopIndex = cpStopIndex;
         stopsReached = cpStopsReached;
         elapsed = cpElapsed;
-        legPay = cpLegPay;
+        TakeBackPay(cpLegPay);
         for (int i = 0; i < events.Length; i++)
             if (events[i] != null) events[i].SetFired(cpEventsFired != null && i < cpEventsFired.Length && cpEventsFired[i]);
 
@@ -421,6 +501,13 @@ public class MissionManager : MonoBehaviour
     public void SetNearby(MissionPickup p) { if (State == MissionState.Idle && IsUnlocked(p) && !p.autoStart) Nearby = p; }
     public void ClearNearby(MissionPickup p) { if (Nearby == p) Nearby = null; }
 
+    // The mission is given up or starts again from the beginning: the money paid on the way goes back, so it can't be taken twice
+    void TakeBackPay(int keep)
+    {
+        if (legPay > keep) GameState.Money -= legPay - keep;
+        legPay = Mathf.Min(legPay, keep);
+    }
+
     // ---------- called by the UI ----------
     public void RestartMission()
     {
@@ -431,8 +518,9 @@ public class MissionManager : MonoBehaviour
         EndPolice();
         MissionDialogue.Stop();
         GameState.SetPaused(false);
-        if (HasCheckpoint) { ResumeFromCheckpoint(); return; }
-        BeginMission(p, true);
+        if (HasCheckpoint) ResumeFromCheckpoint();
+        else BeginMission(p, true);
+        Open();
     }
 
     /// <summary>Retry from the pickup even if a checkpoint exists (for a second "From the start" button).</summary>
@@ -446,6 +534,7 @@ public class MissionManager : MonoBehaviour
     {
         if (!CanContinue) return;                       // let the success lines (the voicemail) finish first
         StopSequence();
+        TakeBackPay(0);
         if (Current != null) Current.HideStops();
         Current = null;
         ScriptedBust = false;
@@ -507,7 +596,7 @@ public class MissionManager : MonoBehaviour
         stopIndex = 0;
         stopsReached = 0;
         elapsed = 0f;
-        legPay = 0;
+        TakeBackPay(0);
         ScriptedBust = false;
 
         Nearby = null;
@@ -533,10 +622,7 @@ public class MissionManager : MonoBehaviour
         }
 
         if (p.startHour >= 0f && TimeOfDay.Instance != null)
-        {
-            if (moveCar) TimeOfDay.Instance.SetHour(p.startHour);
-            else TimeOfDay.Instance.GoToHour(p.startHour, 2.5f);
-        }
+            TimeOfDay.Instance.SetHour(p.startHour);     // the screen is black: nobody sees the sun jump
         if (PoliceDirector.Instance != null)
             PoliceDirector.Instance.BeginMission(p.startHeat, p.heatMultiplier, p.maxCops, p.copSpeedMultiplier);
 
@@ -622,6 +708,7 @@ public class MissionManager : MonoBehaviour
         CargoLeft = 0f;                                  // the cargo is gone
 
         LastReward = legPay;                             // only what was already paid on the way
+        legPay = 0;                                      // it is yours now
         if (Current.daysCost > 0) DayClock.Spend(Current.daysCost);
         completedThisSession.Add(Current.name);
         SaveSystem.RecordMission(Current.name, 0f);
@@ -649,6 +736,7 @@ public class MissionManager : MonoBehaviour
         if (success)
         {
             GameState.Money += missionReward;                    // leg pay was already added when it was paid
+            legPay = 0;                                          // and it is yours now
             if (Current.daysCost > 0) DayClock.Spend(Current.daysCost);
             completedThisSession.Add(Current.name);
             SaveSystem.RecordMission(Current.name, TimeLeft);

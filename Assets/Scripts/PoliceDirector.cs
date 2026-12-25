@@ -47,6 +47,8 @@ public class PoliceDirector : MonoBehaviour
     Transform player;
     Rigidbody playerBody;
     readonly List<PoliceAI> cops = new List<PoliceAI>();
+    readonly List<PoliceAI> leaving = new List<PoliceAI>();     // the chase is over: the siren fades, then they are removed
+    float removeAt;
     float chaseTime, loseTimer;
     bool allowed;
 
@@ -67,6 +69,7 @@ public class PoliceDirector : MonoBehaviour
     /// <summary>A mission starts: starting heat, how fast heat grows, most cops at once (-1 = normal), cop speed.</summary>
     public void BeginMission(float startHeat, float heatMult, int maxCopsOverride, float copSpeedMult)
     {
+        EndChase();                                             // a restart in the middle of a chase: the old cars go away
         Heat = Mathf.Clamp01(startHeat);
         heatMultiplier = Mathf.Max(0f, heatMult);
         copLimit = maxCopsOverride;
@@ -103,14 +106,20 @@ public class PoliceDirector : MonoBehaviour
 
     public void AddHeat(float amount)
     {
-        if (!Chasing && allowed) Heat = Mathf.Clamp01(Heat + amount);
+        // a mission with no police (Heat Multiplier 0) stays without police, also when you crash
+        if (!Chasing && allowed) Heat = Mathf.Clamp01(Heat + amount * Mathf.Min(1f, heatMultiplier));
     }
 
     void Update()
     {
-        if (player == null || GameState.Paused) return;
+        if (player == null) return;
+        if (leaving.Count > 0 && Time.unscaledTime >= removeAt) RemoveLeaving();
 
+        // A story scene or the result screen: the police let go (this also runs while the game is frozen)
         var m = MissionManager.Instance;
+        if (Cutscene.Active || (m != null && m.IsFinished)) { StandDown(); return; }
+        if (GameState.Paused) return;
+
         allowed = !onlyDuringMissions || (m != null && m.State == MissionState.Active);
         if (!allowed)
         {
@@ -121,6 +130,7 @@ public class PoliceDirector : MonoBehaviour
 
         if (!Chasing)
         {
+            if (Heat >= 1f) { StartChase(); return; }            // Start Heat 1: they are on you at once, before the heat cools down
             float kmh = playerBody.linearVelocity.magnitude * 3.6f;
             if (kmh > speedLimitKmh) Heat += heatPerSecondAt30Over * heatMultiplier * ((kmh - speedLimitKmh) / 30f) * Time.deltaTime;
             else Heat -= heatCoolPerSecond * Time.deltaTime;
@@ -170,8 +180,33 @@ public class PoliceDirector : MonoBehaviour
         Heat = 0f;
     }
 
+    /// <summary>The chase stops now: no bar, no bust. The cars brake, their sirens fade out, and they leave when the camera cuts.</summary>
+    void StandDown()
+    {
+        allowed = false;
+        Heat = 0f;
+        if (!Chasing && cops.Count == 0) return;
+        foreach (var cop in cops)
+        {
+            if (cop == null) continue;
+            cop.Chasing = false;
+            leaving.Add(cop);
+        }
+        cops.Clear();
+        removeAt = Time.unscaledTime + 1.3f;
+        Chasing = false;
+        Busted = 0f;
+    }
+
+    void RemoveLeaving()
+    {
+        foreach (var cop in leaving) if (cop != null) Destroy(cop.gameObject);
+        leaving.Clear();
+    }
+
     void EndChase()
     {
+        RemoveLeaving();
         foreach (var cop in cops) if (cop != null) Destroy(cop.gameObject);
         cops.Clear();
         Chasing = false;
@@ -212,7 +247,7 @@ public class PoliceDirector : MonoBehaviour
 
     void OnGUI()
     {
-        if (!Chasing && !(allowed && Heat > 0.03f)) return;
+        if (Cutscene.Active || (!Chasing && !(allowed && Heat > 0.03f))) return;
         GUI.depth = 1;
         Vector2 screen = GuiKit.Begin();
         float cx = screen.x / 2f;

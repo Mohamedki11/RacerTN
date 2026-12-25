@@ -10,6 +10,7 @@ public static class PhoneMessage
     static string from = "", text = "";
     static float startTime = -99f, seconds = 6f;
     static AudioClip ding;
+    static GUIStyle style;
 
     public static bool Visible => Time.unscaledTime - startTime < seconds;
 
@@ -33,14 +34,24 @@ public static class PhoneMessage
 
         float slide = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(t / 0.35f));           // slides in from the right
         float fade = Mathf.Clamp01((seconds - t) / 0.5f);                            // fades out at the end
-        float w = 470f, h = 128f;
+        float w = 470f;
+
+        // long messages go on to a new line, and the box grows with them
+        if (style == null) style = new GUIStyle(GUI.skin.label) { fontStyle = FontStyle.Bold, fontSize = 30, wordWrap = true, alignment = TextAnchor.UpperLeft };
+        var content = new GUIContent(text);
+        float textHeight = style.CalcHeight(content, w - 36f);
+        float h = Mathf.Max(128f, textHeight + 56f);
         float x = Mathf.Lerp(screen.x + 10f, screen.x - w - 30f, slide);
         var r = new Rect(x, 150f, w, h);
 
         GuiKit.Dim(new Rect(r.x - 3, r.y - 3, r.width + 6, r.height + 6), 0.35f * fade);
         GuiKit.Dim(r, 0.82f * fade);
         GuiKit.Text(new Rect(r.x + 18, r.y + 8, r.width - 36, 30), "MESSAGE  -  " + from, 20, new Color(0.55f, 0.8f, 1f, fade), TextAnchor.MiddleLeft);
-        GuiKit.Text(new Rect(r.x + 18, r.y + 40, r.width - 36, h - 50), text, 30, new Color(1f, 1f, 1f, fade), TextAnchor.UpperLeft);
+        var where = new Rect(r.x + 18, r.y + 42, w - 36f, textHeight + 4f);
+        style.normal.textColor = new Color(0f, 0f, 0f, 0.8f * fade);                 // shadow
+        GUI.Label(new Rect(where.x + 2, where.y + 2, where.width, where.height), content, style);
+        style.normal.textColor = new Color(1f, 1f, 1f, fade);
+        GUI.Label(where, content, style);
     }
 
     // A short two-tone "ding", made in code (no audio file needed)

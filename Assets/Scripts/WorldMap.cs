@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -64,6 +64,13 @@ public class WorldMap : MonoBehaviour
     string toast = "";
 
     public bool IsOpen { get { return open; } }
+
+    // Unity's simple text writes Arabic backwards, so those names are shown in Latin letters
+    void Awake()
+    {
+        foreach (var l in labels) if (l != null) l.name = LatinNames.Convert(l.name);
+        foreach (var l in extraLabels) if (l != null) l.name = LatinNames.Convert(l.name);
+    }
 
     void Start()
     {
@@ -468,5 +475,63 @@ public class WorldMap : MonoBehaviour
             case "police": return new Color(0.25f, 0.35f, 0.75f);
         }
         return new Color(0.45f, 0.48f, 0.52f);
+    }
+}
+
+/// <summary>Turns an Arabic place name into Latin letters: known words are translated, the others are spelled out.</summary>
+public static class LatinNames
+{
+    static readonly Dictionary<string, string> Words = new Dictionary<string, string>
+    {
+        { "مرسى", "Marina" }, { "ميناء", "Port" }, { "سيدي", "Sidi" }, { "بوسعيد", "Bou Said" }, { "بو", "Bou" }, { "سعيد", "Said" },
+        { "أبو", "Abou" }, { "ابو", "Abou" }, { "قرطاج", "Carthage" }, { "أميلكار", "Amilcar" }, { "اميلكار", "Amilcar" }, { "تونس", "Tunis" }, { "المرسى", "La Marsa" },
+        { "جامع", "Mosque" }, { "الجامع", "Mosque" }, { "مسجد", "Mosque" }, { "المسجد", "Mosque" }, { "زاوية", "Zaouia" }, { "مقبرة", "Cemetery" }, { "المقبرة", "Cemetery" },
+        { "مقهى", "Cafe" }, { "قهوة", "Cafe" }, { "مطعم", "Restaurant" }, { "نزل", "Hotel" }, { "فندق", "Hotel" }, { "متحف", "Museum" }, { "قصر", "Palace" },
+        { "مدرسة", "School" }, { "المدرسة", "School" }, { "معهد", "High School" }, { "جامعة", "University" }, { "كلية", "Faculty" }, { "روضة", "Kindergarten" }, { "مكتبة", "Library" },
+        { "مستشفى", "Hospital" }, { "مصحة", "Clinic" }, { "صيدلية", "Pharmacy" }, { "بلدية", "Town Hall" }, { "بريد", "Post Office" }, { "البريد", "Post Office" },
+        { "محطة", "Station" }, { "حديقة", "Garden" }, { "منتزه", "Park" }, { "شاطئ", "Beach" }, { "ساحة", "Square" }, { "سوق", "Market" }, { "مغازة", "Shop" }, { "بنك", "Bank" },
+        { "ملعب", "Stadium" }, { "نادي", "Club" }, { "دار", "Dar" }, { "مركز", "Center" }, { "شارع", "Street" }, { "نهج", "Street" }, { "الشرطة", "Police" }, { "شرطة", "Police" },
+        { "الحرس", "Guard" }, { "الوطني", "National" }, { "الوطنية", "National" }, { "سفارة", "Embassy" }, { "الثقافة", "Culture" },
+    };
+
+    static readonly Dictionary<char, string> Letters = new Dictionary<char, string>
+    {
+        { 'ا', "a" }, { 'أ', "a" }, { 'إ', "i" }, { 'آ', "a" }, { 'ب', "b" }, { 'ت', "t" }, { 'ث', "th" }, { 'ج', "j" }, { 'ح', "h" }, { 'خ', "kh" }, { 'د', "d" }, { 'ذ', "dh" },
+        { 'ر', "r" }, { 'ز', "z" }, { 'س', "s" }, { 'ش', "ch" }, { 'ص', "s" }, { 'ض', "dh" }, { 'ط', "t" }, { 'ظ', "dh" }, { 'ع', "a" }, { 'غ', "gh" }, { 'ف', "f" }, { 'ق', "k" },
+        { 'ڨ', "g" }, { 'ك', "k" }, { 'ل', "l" }, { 'م', "m" }, { 'ن', "n" }, { 'ه', "h" }, { 'ة', "a" }, { 'و', "ou" }, { 'ؤ', "ou" }, { 'ي', "i" }, { 'ى', "a" }, { 'ئ', "i" }, { 'پ', "p" }, { 'ڤ', "v" },
+    };
+
+    static bool IsArabic(char c) { return c >= 0x0600 && c <= 0x06FF; }
+
+    public static string Convert(string name)
+    {
+        if (string.IsNullOrEmpty(name)) return name;
+        bool any = false;
+        foreach (char c in name) if (IsArabic(c)) { any = true; break; }
+        if (!any) return name;
+
+        var result = new List<string>();
+        foreach (string raw in name.Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries))
+        {
+            string w = "";
+            foreach (char c in raw) if (c < 0x064B || c > 0x0652) w += c;                 // without the small vowel signs
+            string known;
+            if (Words.TryGetValue(w, out known)) { result.Add(known); continue; }
+
+            bool the = w.Length > 3 && w.StartsWith("ال", StringComparison.Ordinal);
+            if (the) w = w.Substring(2);
+            if (Words.TryGetValue(w, out known)) { result.Add(known); continue; }
+            string latin = "";
+            foreach (char c in w)
+            {
+                string l;
+                if (Letters.TryGetValue(c, out l)) latin += l;
+                else if (!IsArabic(c)) latin += c;
+            }
+            if (latin.Length == 0) continue;
+            latin = char.ToUpperInvariant(latin[0]) + latin.Substring(1);
+            result.Add(the ? "El " + latin : latin);
+        }
+        return string.Join(" ", result.ToArray());
     }
 }

@@ -107,7 +107,9 @@ public class RouteGuide : MonoBehaviour
 
         var data = JsonUtility.FromJson<OsmWorldData>(osmJson.text);
         if (data == null || data.roads == null) { Debug.LogWarning("RouteGuide: the JSON has no roads."); enabled = false; return; }
+        MapGround.Remember();
         BuildGraph(data);
+        CheckMissions();
 
         Shader plain = Shader.Find("Sprites/Default");
         if (plain == null) plain = Shader.Find("Universal Render Pipeline/Unlit");
@@ -430,17 +432,24 @@ public class RouteGuide : MonoBehaviour
             if (f <= 0f || road.points == null || road.points.Length < 2) continue;
             bool special = road.bridge || road.tunnel;
 
-            int prev = Node(road.points[0]);
-            MarkNode(prev, walk, special);
+            // The road data goes further than our map: a road point with no ground under it (or deep under the sea) does not exist
+            int prev = -1;
+            if (MapGround.HasRoadGround(road.points[0], special))
+            {
+                prev = Node(road.points[0]);
+                MarkNode(prev, walk, special);
+            }
             for (int i = 1; i < road.points.Length; i++)
             {
                 Vector2 a = road.points[i - 1], b = road.points[i];
                 int steps = Mathf.Max(1, Mathf.CeilToInt(Vector2.Distance(a, b) / MaxSegment));
                 for (int s = 1; s <= steps; s++)
                 {
-                    int cur = Node(Vector2.Lerp(a, b, s / (float)steps));
+                    Vector2 p = Vector2.Lerp(a, b, s / (float)steps);
+                    if (!MapGround.HasRoadGround(p, special)) { prev = -1; continue; }      // the road is cut here
+                    int cur = Node(p);
                     MarkNode(cur, walk, special);
-                    if (cur != prev) Link(prev, cur, f, walk);
+                    if (prev >= 0 && cur != prev) Link(prev, cur, f, walk);
                     prev = cur;
                 }
             }
@@ -487,6 +496,25 @@ public class RouteGuide : MonoBehaviour
     }
 
     const float BridgeDistance = 10f;
+
+    // Tells you in the Console when a mission place is far from every road you can really drive to
+    void CheckMissions()
+    {
+        foreach (var p in FindObjectsByType<MissionPickup>(FindObjectsInactive.Exclude, FindObjectsSortMode.None))
+        {
+            if (!p.autoStart) CheckPlace(p.transform, p.name);
+            foreach (var s in p.GetComponentsInChildren<MissionStop>(true))
+                if (s.completeWhen == MissionStop.CompleteWhen.Arrive && s.showMarker) CheckPlace(s.transform, p.name + " > " + s.name);
+        }
+    }
+
+    void CheckPlace(Transform t, string what)
+    {
+        Vector2 at = new Vector2(t.position.x, t.position.z);
+        int i = Nearest(at, true);
+        float d = i < 0 ? 9999f : Vector2.Distance(nodePos[i], at);
+        if (d > 40f) Debug.LogWarning("RouteGuide: " + what + " is " + Mathf.RoundToInt(d) + " m from the nearest road you can reach. Move it closer to a road.", t);
+    }
 
     void MarkNode(int node, bool walk, bool special)
     {
@@ -670,5 +698,64 @@ public class RouteGuide : MonoBehaviour
             }
             return top;
         }
+    }
+}
+
+/// <summary>Knows where the map really has ground. Everything outside it is only empty sea.</summary>
+public static class MapGround
+{
+    struct Piece { public Terrain terrain; public Vector3 min, size; }
+    static readonly List<Piece> pieces = new List<Piece>();
+    static Vector2 centre;
+
+    public static float SeaY { get; private set; }
+    public static bool Ready { get { return pieces.Count > 0; } }
+    public static Vector2 Centre { get { return centre; } }
+
+    /// <summary>Called once at the start of the map, while every terrain is still switched on.</summary>
+    public static void Remember()
+    {
+        pieces.Clear();
+        centre = Vector2.zero;
+        foreach (var t in Terrain.activeTerrains)
+        {
+            var p = new Piece { terrain = t, min = t.transform.position, size = t.terrainData.size };
+            pieces.Add(p);
+            centre += new Vector2(p.min.x + p.size.x * 0.5f, p.min.z + p.size.z * 0.5f);
+        }
+        if (pieces.Count > 0) centre /= pieces.Count;
+        var ocean = Object.FindFirstObjectByType<OceanSurface>();
+        SeaY = ocean != null ? ocean.transform.position.y : 0f;
+    }
+
+    static bool Find(float x, float z, out Piece piece)
+    {
+        foreach (var p in pieces)
+            if (x >= p.min.x && x <= p.min.x + p.size.x && z >= p.min.z && z <= p.min.z + p.size.z) { piece = p; return true; }
+        piece = default(Piece);
+        return false;
+    }
+
+    /// <summary>True when there is map here, and also 'margin' metres further in every direction.</summary>
+    public static bool Inside(float x, float z, float margin)
+    {
+        if (!Ready) return true;
+        Piece p;
+        return Find(x - margin, z, out p) && Find(x + margin, z, out p) && Find(x, z - margin, out p) && Find(x, z + margin, out p);
+    }
+
+    public static bool HasRoadGround(Vector2 point, bool bridge)
+    {
+        if (!Ready) return true;
+        if (!Inside(point.x, point.y, 12f)) return false;
+        Piece p;
+        if (bridge || !Find(point.x, point.y, out p) || p.terrain == null) return true;
+        return p.terrain.SampleHeight(new Vector3(point.x, 0f, point.y)) + p.min.y > SeaY - 1f;
+    }
+
+    /// <summary>A place where a car can be: on the map and not under the sea.</summary>
+    public static bool IsSafe(Vector3 position)
+    {
+        return !Ready || (Inside(position.x, position.z, 3f) && position.y > SeaY - 1f);
     }
 }

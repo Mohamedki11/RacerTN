@@ -571,7 +571,7 @@ Transform:
   - {fileID: 725606886757400507}
   - {fileID: 432303967200416879}
   - {fileID: 35020238133301439}
-  - {fileID: 6506220212202455107}
+  - {fileID: 6755405706279921577}
   - {fileID: 8353544799917463922}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 2.213, y: 89.521, z: -0.296}
@@ -664,7 +664,7 @@ MonoBehaviour:
   airSpinDamping: 1.5
   liftBodyCollider: 0
   bodyClearance: 0.12
-  showTelemetry: 1
+  showTelemetry: 0
   Throttle: 0
   Steer: 0
   Brake: 0
@@ -872,7 +872,7 @@ MonoBehaviour:
   tailLightColor: {r: 1, g: 0.08, b: 0.06, a: 1}
   tailLightGlow: 3
   bodyRenderers:
-  - {fileID: 6506220212202455108}
+  - {fileID: 5495135903078288175}
   wheelRenderers:
   - {fileID: 6466588721482466218}
   - {fileID: 4407236619696924287}
@@ -12886,14 +12886,14 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 38500dc306b25c0499af2d980da1f4d2, type: 3}
---- !u!4 &6506220212202455107 stripped
-Transform:
-  m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: 38500dc306b25c0499af2d980da1f4d2, type: 3}
-  m_PrefabInstance: {fileID: 6506220212202455106}
-  m_PrefabAsset: {fileID: 0}
---- !u!23 &6506220212202455108 stripped
+--- !u!23 &5495135903078288175 stripped
 MeshRenderer:
   m_CorrespondingSourceObject: {fileID: -7635826562936255635, guid: 38500dc306b25c0499af2d980da1f4d2, type: 3}
+  m_PrefabInstance: {fileID: 6506220212202455106}
+  m_PrefabAsset: {fileID: 0}
+--- !u!4 &6755405706279921577 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: 38500dc306b25c0499af2d980da1f4d2, type: 3}
   m_PrefabInstance: {fileID: 6506220212202455106}
   m_PrefabAsset: {fileID: 0}
 --- !u!1001 &6515465850444945703

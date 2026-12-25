@@ -59,6 +59,22 @@ public class MissionHUD : MonoBehaviour
 
         GuiKit.Dim(new Rect(r.x - 4, r.y - 4, r.width + 8, r.height + 8), 0.9f);   // border
         GUI.DrawTexture(r, minimap.Texture, ScaleMode.StretchToFill, false);
+        DrawClock(r);
+    }
+
+    // The time of day, on a small label glued to the minimap
+    void DrawClock(Rect map)
+    {
+        var tod = TimeOfDay.Instance;
+        if (tod == null) return;
+        int minutes = Mathf.FloorToInt(Mathf.Repeat(tod.hour, 24f) * 60f);
+        const float w = 92f, h = 36f;
+        float y = minimapCorner == Corner.TopLeft ? map.yMax + 4f : map.y - 4f - h;
+        var r = new Rect(map.x - 4f, y, w, h);
+        GuiKit.Dim(r, 0.75f);
+        // white by day, light blue at night
+        Color c = Color.Lerp(new Color(0.6f, 0.78f, 1f), Color.white, tod.Daylight);
+        GuiKit.Text(r, (minutes / 60).ToString("00") + ":" + (minutes % 60).ToString("00"), 26, c);
     }
 
     void DrawPrompt(Vector2 screen, MissionPickup p)

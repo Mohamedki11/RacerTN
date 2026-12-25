@@ -15,33 +15,46 @@ public class MainMenu : MonoBehaviour
     [Tooltip("Optional. A screenshot of your game looks great here.")]
     [SerializeField] Texture2D background;
 
-    [TextArea(8, 16)]
-    [SerializeField] string credits =
-        "Game by Mohamed\n\n" +
-        "Map data (c) OpenStreetMap contributors\n" +
-        "Elevation data: see CREDITS.md\n\n" +
-        "Assets (CC0): Kenney, Quaternius, ambientCG, rgsdev\n" +
-        "Starter Assets: Unity Technologies\n\n" +
-        "Music: add your track credits here";
+    [TextArea(12, 30)]
+    [SerializeField] string creditLines =
+        "A game by Mohamed Ali Ben Ghrib\n\n" +
+        "Map data: (c) OpenStreetMap contributors (ODbL)\n" +
+        "Characters: Microsoft Rocketbox (MIT), Mixamo\n" +
+        "3D assets and textures: Kenney, Quaternius, ambientCG, rgsdev (CC0)\n\n" +
+        "MUSIC\n" +
+        "Kistol, omfgdude, beardalaxy, tebruno99, Joth  (OpenGameArt, CC0)\n" +
+        "music_for_videos, lnplusmusic, sub_clair, tunetank  (Pixabay)\n\n" +
+        "SOUNDS\n" +
+        "Sea: straget    Birds: vdr3    Crickets: sengjinn  (Freesound, CC0)\n" +
+        "Gravel: mpuffenbarger    Engine: milankovanda  (Freesound)\n" +
+        "Wind: dragon-studio    Diesel: freesound_community  (Pixabay)";
 
     enum Page { Main, ConfirmNew, Settings, Controls, Credits }
 
     static readonly Color Gold = new Color(1f, 0.85f, 0.3f);
     static readonly Color Grey = new Color(0.85f, 0.85f, 0.85f);
 
-    static readonly string[][] ControlRows =
+    // The letters come from the player's own keyboard: Z Q S D on AZERTY, W A S D on QWERTY
+    static string[][] ControlRows()
     {
-        new[] { "W / Up",        "Accelerate" },
-        new[] { "S / Down",      "Brake and reverse" },
-        new[] { "A D / Left Right", "Steer" },
-        new[] { "Space",         "Handbrake" },
-        new[] { "E",             "Start a mission" },
-        new[] { "R",             "Reset the car" },
-        new[] { "T",             "Show / hide the GPS line" },
-        new[] { "P or Esc",      "Pause" },
-        new[] { "N",             "Next music track" },
-        new[] { "M",             "Mute music" },
-    };
+        var k = Keyboard.current;
+        string up = k != null ? k.wKey.displayName : "W", down = k != null ? k.sKey.displayName : "S";
+        string left = k != null ? k.aKey.displayName : "A", right = k != null ? k.dKey.displayName : "D";
+        return new[]
+        {
+            new[] { up + " " + down + "   or arrows", "Drive / brake and reverse" },
+            new[] { left + " " + right + "   or arrows", "Steer" },
+            new[] { "Space",          "Handbrake" },
+            new[] { "E",              "Start a mission (at a green or yellow light)" },
+            new[] { "Tab",            "Map" },
+            new[] { "X (hold)",       "Look behind" },
+            new[] { "R",              "Put the car back (press twice: back to the road)" },
+            new[] { "T",              "Show / hide the GPS line" },
+            new[] { "K    N",         "Music on / off,  next track" },
+            new[] { "Space or Enter", "Skip a scene" },
+            new[] { "P or Esc",       "Pause, restart the mission, change car" },
+        };
+    }
 
     Page page;
     SaveData save;      // the existing save, or null
@@ -222,11 +235,12 @@ public class MainMenu : MonoBehaviour
     {
         float cx = s.x / 2f;
         DrawHeader(s, "CONTROLS");
-        for (int i = 0; i < ControlRows.Length; i++)
+        var rows = ControlRows();
+        for (int i = 0; i < rows.Length; i++)
         {
             float y = 290f + i * 52f;
-            GuiKit.Text(new Rect(cx - 520f, y, 480f, 50f), ControlRows[i][0], 32, Gold, TextAnchor.MiddleRight);
-            GuiKit.Text(new Rect(cx - 10f, y, 600f, 50f), ControlRows[i][1], 32, Color.white, TextAnchor.MiddleLeft);
+            GuiKit.Text(new Rect(cx - 520f, y, 480f, 50f), rows[i][0], 32, Gold, TextAnchor.MiddleRight);
+            GuiKit.Text(new Rect(cx - 10f, y, 850f, 50f), rows[i][1], 32, Color.white, TextAnchor.MiddleLeft);
         }
         DrawBack(s);
     }
@@ -234,7 +248,7 @@ public class MainMenu : MonoBehaviour
     void DrawCredits(Vector2 s)
     {
         DrawHeader(s, "CREDITS");
-        GuiKit.Text(new Rect(s.x / 2f - 600f, 260f, 1200f, 600f), credits, 30, Color.white, TextAnchor.UpperCenter);
+        GuiKit.Text(new Rect(s.x / 2f - 700f, 235f, 1400f, 660f), creditLines, 26, Color.white, TextAnchor.UpperCenter);
         DrawBack(s);
     }
 

@@ -82,8 +82,10 @@ public static class SaveSystem
         }
 
         Data.money = GameState.Money;
+        if (MissionManager.Instance != null) Data.money -= MissionManager.Instance.UnfinishedPay;     // quit in the middle of a mission: not earned yet
+        if (Data.money < 0) Data.money = 0;
         CarController car = PlayerCar.Find();
-        if (car != null)
+        if (car != null && MapGround.IsSafe(car.transform.position))        // off the map: keep the last good place
         {
             Data.hasPosition = true;
             Data.position = car.transform.position;

@@ -1,4 +1,5 @@
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -7,6 +8,7 @@ using UnityEngine.InputSystem;
 /// Put on the Car (same object as the Rigidbody).
 /// R = put the car back upright where it is, keeping its heading.
 /// R again within a few seconds (you are stuck) = move the car to the nearest ROAD, facing along the route.
+/// Falling off the map or into the sea: black screen, then back on the nearest road. Nothing is lost.
 /// Missions also use TeleportTo() to move the car to a pickup point.
 /// </summary>
 [RequireComponent(typeof(Rigidbody))]
@@ -29,10 +31,53 @@ public class CarReset : MonoBehaviour
     float lastReset = -100f;
     readonly List<Vector2> route = new List<Vector2>();
 
+    const float LostBelowSea = 3f;          // metres under the sea level: the car is lost
+    Vector3 lastSafe;
+    bool hasSafe, rescuing;
+    float nextSafeCheck;
+
     void Awake() => rb = GetComponent<Rigidbody>();
+
+    // Another car was chosen, or the scene is closing, in the middle of a rescue: never leave the screen black
+    void OnDisable()
+    {
+        if (rescuing) { rescuing = false; ScreenFader.Clear(); }
+    }
+
+    void WatchTheEdge()
+    {
+        if (rescuing || GameState.Paused || Cutscene.Active || !MapGround.Ready) return;
+        Vector3 p = transform.position;
+        if (p.y < MapGround.SeaY - LostBelowSea) { StartCoroutine(Rescue()); return; }
+        if (Time.time < nextSafeCheck) return;
+        nextSafeCheck = Time.time + 0.5f;
+        if (MapGround.IsSafe(p)) { lastSafe = p; hasSafe = true; }
+    }
+
+    IEnumerator Rescue()
+    {
+        rescuing = true;
+        yield return StartCoroutine(ScreenFader.FadeOut(0.35f));
+        // (a mission may have moved the car while the screen got dark)
+        if (transform.position.y < MapGround.SeaY - LostBelowSea)
+        {
+            Vector3 near = hasSafe ? lastSafe : transform.position;
+            Vector2 toMiddle = MapGround.Centre - new Vector2(near.x, near.z);
+            float yaw = Mathf.Atan2(toMiddle.x, toMiddle.y) * Mathf.Rad2Deg;              // never facing the edge again
+            Vector3 road;
+            if (RouteGuide.Instance != null && RouteGuide.Instance.NearestRoadPoint(near, out road))
+                TeleportTo(road, HeadingAlongRoute(road, yaw), true);
+            else TeleportTo(near, yaw, true);
+        }
+        yield return new WaitForSecondsRealtime(0.4f);
+        rescuing = false;
+        StartCoroutine(ScreenFader.FadeIn(0.6f));
+    }
 
     void Update()
     {
+        WatchTheEdge();
+        if (rescuing) return;
         var k = Keyboard.current;
         if (k == null || GameState.Paused) return;
         if (!k.rKey.wasPressedThisFrame) return;
@@ -40,7 +85,7 @@ public class CarReset : MonoBehaviour
         bool again = Time.unscaledTime - lastReset < stuckWindow;
         lastReset = Time.unscaledTime;
 
-        if (alwaysResetToRoad || again) ResetToRoad();
+        if (alwaysResetToRoad || again || !MapGround.IsSafe(transform.position)) ResetToRoad();
         else TeleportTo(transform.position, transform.eulerAngles.y);
     }
 

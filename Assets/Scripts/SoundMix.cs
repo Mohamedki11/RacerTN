@@ -18,10 +18,14 @@ public class SoundMix : MonoBehaviour
     float carTarget = 1f, worldTarget = 1f;
     static float car = 1f, world = 1f, duck = 1f;
 
+    /// <summary>The "Music volume" slider of the menu. Its normal place (80%) changes nothing.</summary>
+    public static float MusicSetting { get { return SettingsManager.Music / 0.8f; } }
+
+    // (the Engine and Ambience sliders of the menu are included too)
     /// <summary>0..1 multipliers, read by the sound scripts every frame.</summary>
-    public static float Car { get { Ensure(); return car * duck; } }
-    public static float World { get { Ensure(); return world * duck; } }
-    public static float Music { get { Ensure(); return MusicDirector.RadioVolume * duck; } }
+    public static float Car { get { Ensure(); return car * duck * SettingsManager.Engine; } }
+    public static float World { get { Ensure(); return world * duck * SettingsManager.Ambience; } }
+    public static float Music { get { Ensure(); return MusicDirector.RadioVolume * duck * MusicSetting; } }
     /// <summary>The voice duck alone (for the mission music track).</summary>
     public static float Duck { get { Ensure(); return duck; } }
 

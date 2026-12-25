@@ -89,8 +89,8 @@ public class PoliceSiren : MonoBehaviour
         bool on = ai.Chasing;
 
         // Sound: fade in and out
-        gain = Mathf.MoveTowards(gain, on ? 1f : 0f, Time.deltaTime / Mathf.Max(0.05f, fadeSeconds));
-        src.volume = gain * volume;
+        gain = Mathf.MoveTowards(gain, on ? 1f : 0f, Time.unscaledDeltaTime / Mathf.Max(0.05f, fadeSeconds));
+        src.volume = gain * volume * SoundMix.World;             // quieter while somebody talks
         if (sirenLoop != null)
         {
             if (on && !src.isPlaying) src.Play();

@@ -43,6 +43,11 @@ public class MissionStop : MonoBehaviour
     public AudioClip musicClip;
     public bool musicLoop = true;
     [Range(0f, 1f)] public float musicVolume = 0.6f;
+    [Tooltip("Empty = the music starts with the leg. Put a VOICE clip of this leg here (like M1_43) and the music waits: " +
+             "silence first, then it starts when that line is finished.")]
+    public AudioClip musicAfterVoice;
+    [Tooltip("The music fades out when you arrive here, before the cutscene and the arrival lines.")]
+    public bool stopMusicOnArrive = false;
 
     [Header("On arrival")]
     [Tooltip("Name shown to the player. Leave empty to use the object's name.")]
