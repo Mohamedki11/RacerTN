@@ -38,7 +38,7 @@ public class MissionBeam : MonoBehaviour
     void LateUpdate()
     {
         Place();
-        line.enabled = MissionHUD.Shown > 0f;                 // not in the clean opening of the story
+        // Width 0 = invisible (the clean opening of the story). Never touch line.enabled here: MissionPickup uses it to hide the other missions.
         line.widthMultiplier = width * MissionHUD.Shown * (1f + Mathf.Sin(Time.time * 2.5f) * pulse);
     }
 
