@@ -26,6 +26,8 @@ public class SaveData
     public float yaw;
     public List<MissionRecord> missions = new List<MissionRecord>();
     public int daysLeft = DayClock.StartDays;   // the story clock (days before the treatment)
+    public List<string> ownedCars = new List<string>();     // the cars you bought (names of the car objects)
+    public List<CarLook> looks = new List<CarLook>();        // the colours you chose in the garage
     public string savedAt = "";
 
     public int MissionsCompleted

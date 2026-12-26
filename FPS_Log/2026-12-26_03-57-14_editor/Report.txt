@@ -1,33 +1,33 @@
-RacerTN fps report   2026-12-26 04:07   (Unity editor)
+RacerTN fps report   2026-12-26 04:22   (Unity editor)
 PC: AMD Radeon(TM) Graphics, AMD Ryzen 5 PRO 5650U with Radeon Graphics , 14 GB
 Screen 1920 x 1080, quality PC, battery: Charging
 View Distances: Medium, trees 3D 45, visible 450, grass 70 x 0.80, shadows 80 / 3, ground 300 / 8, world 5000, sharpness 0.85
 
-ALL TOGETHER  (303 seconds of driving)
-  average 10.9 fps, slowest 5% 1.2, best second 46
-  under 30 fps: 53% of the time.  under 24: 34%
-  per frame: processor 18.0 ms, render thread 6.2 ms, graphics card 42.0 ms
+ALL TOGETHER  (306 seconds of driving)
+  average 11.0 fps, slowest 5% 1.2, best second 46
+  under 30 fps: 53% of the time.  under 24: 33%
+  per frame: processor 18.0 ms, render thread 6.2 ms, graphics card 41.8 ms
   -> the GRAPHICS CARD is the slow one (sharpness, trees, grass, shadows help)
 
 GRAPHICS LEVELS YOU TRIED  (only fair on the same road)
     6.4 fps  SuperHigh (sharpness 1.25 trees 220 / 2000 grass 250 x 1.00 shadows 280 / 4 / 3)   (83 s)
-   14.9 fps  Medium (sharpness 0.85 trees 45 / 450 grass 70 x 0.80 shadows 80 / 3 / 2)   (220 s)
+   15.0 fps  Medium (sharpness 0.85 trees 45 / 450 grass 70 x 0.80 shadows 80 / 3 / 2)   (223 s)
 
 WHAT MAKES IT SLOWER  (average fps)
-  on the road: 15.0                 off the road: 9.1
+  on the road: 15.2                 off the road: 9.1
   dry / rain: not enough driving in both to compare
   no police / police chase: not enough driving in both to compare
   day / night: not enough driving in both to compare
-  3D trees in view, few (0): 23.7             many (205): 6.1
-  tree pictures, few (101): 15.5              many (1579): 6.1
-  grass tufts, few (83): 23.3                 many (81339): 6.1
-  draw calls, few (200): 6.2                  many (6536): 12.2
+  3D trees in view, few (0): 23.6             many (203): 6.1
+  tree pictures, few (103): 15.5              many (1570): 6.2
+  grass tufts, few (82): 23.4                 many (80580): 6.1
+  draw calls, few (201): 6.2                  many (6482): 12.3
 
 SLOWEST PLACES  (squares of 50 m)
     4.5 fps  near Basilique Majorum    x 4239  z 4696   3D trees 234, pictures 2183, grass 92573, 8.8 h   (25 s)
     5.2 fps  near monsoon              x 4329  z 4473   3D trees 112, pictures 794, grass 46726, 9.4 h   (40 s)
     8.3 fps  near Bureau de Poste Amilcar x 4237  z 4717   3D trees 329, pictures 1554, grass 134335, 8.4 h   (20 s)
-   11.6 fps  near Le Pirate            x 5746  z 4647   3D trees 2, pictures 225, grass 437, 13.1 h   (71 s)
+   12.0 fps  near Le Pirate            x 5746  z 4647   3D trees 2, pictures 232, grass 430, 13.1 h   (74 s)
    12.0 fps  near Bureau de Poste Amilcar x 4235  z 4772   3D trees 268, pictures 1873, grass 108029, 8.1 h   (4 s)
    14.1 fps  near Club Nautique de Sidi bou Said x 5668  z 4587   3D trees 0, pictures 115, grass 70, 11.9 h   (22 s)
    15.3 fps  near samsoun              x 4245  z 4813   3D trees 282, pictures 1708, grass 114284, 8.0 h   (2 s)

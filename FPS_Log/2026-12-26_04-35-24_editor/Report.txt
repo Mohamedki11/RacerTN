@@ -1,0 +1,41 @@
+RacerTN fps report   2026-12-26 04:41   (Unity editor)
+PC: AMD Radeon(TM) Graphics, AMD Ryzen 5 PRO 5650U with Radeon Graphics , 14 GB
+Screen 1920 x 1080, quality PC, battery: Charging
+View Distances: Medium, trees 3D 45, visible 450, grass 70 x 0.80, shadows 80 / 3, ground 300 / 8, world 5000, sharpness 0.85
+
+ALL TOGETHER  (294 seconds of driving)
+  average 31.0 fps, slowest 5% 22.2, best second 61
+  under 30 fps: 33% of the time.  under 24: 4%
+  per frame: processor 11.9 ms, render thread 3.8 ms, graphics card 28.2 ms
+  -> the GRAPHICS CARD is the slow one (sharpness, trees, grass, shadows help)
+
+GRAPHICS LEVELS YOU TRIED  (only fair on the same road)
+   31.0 fps  Medium (sharpness 0.85 trees 45 / 450 grass 70 x 0.80 shadows 80 / 3 / 2)   (294 s)
+
+WHAT MAKES IT SLOWER  (average fps)
+  on the road: 31.2                 off the road: 30.6
+  dry / rain: not enough driving in both to compare
+  no police / police chase: not enough driving in both to compare
+  day / night: not enough driving in both to compare
+  3D trees in view, few (0): 31.2             many (10): 30.1
+  tree pictures, few (70): 33.0               many (603): 29.5
+  grass tufts, few (28): 32.0                 many (1932): 30.6
+  draw calls, few (313): 33.5                 many (1501): 28.8
+
+SLOWEST PLACES  (squares of 50 m)
+   21.8 fps  near Hôtel Sidi Bou Said  x 5271  z 5693   3D trees 16, pictures 685, grass 764, 13.0 h   (4 s)
+   23.7 fps  near Hôtel Amilcar        x 5115  z 4254   3D trees 3, pictures 123, grass 1484, 8.7 h   (2 s)
+   23.9 fps  near Phare de Cap Carthage x 5692  z 5279   3D trees 13, pictures 177, grass 915, 12.0 h   (3 s)
+   24.1 fps  near Phare de Cap Carthage x 5627  z 5444   3D trees 8, pictures 527, grass 1739, 12.2 h   (9 s)
+   24.8 fps  near Phare de Cap Carthage x 5685  z 5248   3D trees 17, pictures 359, grass 1001, 11.9 h   (4 s)
+   24.8 fps  near Le Pirate            x 5717  z 4644   3D trees 5, pictures 434, grass 207, 10.7 h   (2 s)
+   26.2 fps  near Phare de Cap Carthage x 5664  z 5418   3D trees 10, pictures 185, grass 1182, 12.1 h   (2 s)
+   27.6 fps  near Le Glacier           x 5865  z 4631   3D trees 3, pictures 555, grass 1906, 11.0 h   (15 s)
+   28.1 fps  near Le Glacier           x 5864  z 4659   3D trees 11, pictures 312, grass 2847, 11.2 h   (5 s)
+   28.3 fps  near Le Pirate            x 5649  z 4613   3D trees 2, pictures 575, grass 201, 10.6 h   (2 s)
+   28.3 fps  near Hôtel Amilcar        x 4970  z 4213   3D trees 1, pictures 277, grass 654, 8.5 h   (2 s)
+   29.1 fps  near Hôtel Amilcar        x 5082  z 4258   3D trees 4, pictures 346, grass 1059, 8.7 h   (2 s)
+
+STUTTERS  (one frame longer than 150 ms): 2
+  362 ms  near Plage Sidi Bou Saïd  x 5122  z 4250  at second 60
+  240 ms  near Phare de Cap Carthage  x 5680  z 5321  at second 224

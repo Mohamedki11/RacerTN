@@ -183,6 +183,9 @@ public class ViewSettings : ScriptableObject
 #pragma warning disable 618
             if (urp.upscalingFilter != filter) urp.upscalingFilter = filter;
 #pragma warning restore 618
+            // Unity's own value (0.92) sharpens so much that thin wheat gets white edges
+            if (!urp.fsrOverrideSharpness) urp.fsrOverrideSharpness = true;
+            if (!Same(urp.fsrSharpness, 0.45f)) urp.fsrSharpness = 0.45f;
         }
 
         var cam = Camera.main;

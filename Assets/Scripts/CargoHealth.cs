@@ -34,13 +34,36 @@ public class CargoHealth : MonoBehaviour
     {
         if (!Active || Time.time - lastHit < hitCooldown) return;
 
-        float speed = c.relativeVelocity.magnitude;
+        Vector3 normal;
+        float speed = HitSpeed(c, out normal);
         if (speed < minImpactSpeed) return;
 
         float damage = (speed - minImpactSpeed) * damagePerMetre * fragility;
-        if (c.contactCount > 0 && c.GetContact(0).normal.y > 0.85f) damage *= groundHitFactor;
+        if (normal.y > 0.7f) damage *= groundHitFactor;
 
         lastHit = Time.time;
         Health = Mathf.Max(0f, Health - damage);
+    }
+
+    /// <summary>
+    /// How hard a crash really was, in m/s. Also used by CrashFeedback.
+    /// The belly of the car rubbing the road at 80 km/h is not a crash. Driving into a wall at 80 is. Two tests, the smaller one wins:
+    ///  1. how fast we moved INTO the thing we hit (not along it)
+    ///  2. how much speed the hit really took from the car (force / mass)
+    /// </summary>
+    public static float HitSpeed(Collision c, out Vector3 normal)
+    {
+        normal = Vector3.up;
+        if (c.contactCount == 0) return 0f;
+
+        normal = Vector3.zero;
+        for (int i = 0; i < c.contactCount; i++) normal += c.GetContact(i).normal;
+        normal = normal.sqrMagnitude > 0.0001f ? normal.normalized : c.GetContact(0).normal;
+        float into = Mathf.Abs(Vector3.Dot(c.relativeVelocity, normal));
+
+        Rigidbody car = c.GetContact(0).thisCollider.attachedRigidbody;
+        if (car == null) return into;
+        float lost = c.impulse.magnitude / car.mass;
+        return Mathf.Min(into, lost);
     }
 }

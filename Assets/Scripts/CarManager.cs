@@ -10,6 +10,7 @@ using UnityEngine;
 /// - The camera, minimap, map streaming, missions, sounds... are connected to that car by themselves.
 /// - Pause menu > Change car: the new car appears where the old one was.
 /// - The choice is remembered for "Continue" (never when you press Play directly in the map).
+/// - The car you start with is yours. The others have a price: you buy them once, and the save file remembers it.
 /// A car is any object with CarInput (police cars don't have it).
 /// </summary>
 [DefaultExecutionOrder(-1000)]          // before every other script, so they all find the right car
@@ -21,12 +22,18 @@ public class CarManager : MonoBehaviour
         [Tooltip("The name shown in the menu.")]
         public string menuName;
         public GameObject car;
+        [Tooltip("Price in DT. 0 = a normal price for this kind of car.")]
+        public int price;
     }
 
     [Tooltip("Filled by itself. You can change the menu names and the order.")]
     [SerializeField] List<Entry> cars = new List<Entry>();
 
+    [Tooltip("For testing: every car is yours. Works only in the Editor, never in the .exe.")]
+    [SerializeField] bool allCarsFree;
+
     const string SaveKey = "racertn_car";
+    int first = -1;                                   // the car you start the game with
 
     public static CarManager Instance { get; private set; }
 
@@ -52,7 +59,63 @@ public class CarManager : MonoBehaviour
         }
     }
 
+    // ================================================================ buying
+
+    /// <summary>True when this car is yours: the first car, the one you drive, or one you bought.</summary>
+    public bool Owns(int i)
+    {
+        if (i == first || i == Current || (allCarsFree && Application.isEditor)) return true;
+        return SaveSystem.Data != null && SaveSystem.Data.ownedCars.Contains(cars[i].car.name);
+    }
+
+    public int PriceOf(int i)
+    {
+        if (cars[i].price > 0) return cars[i].price;
+        string n = cars[i].car.name.ToLowerInvariant();
+        if (n.Contains("coupe")) return 8000;
+        if (n.Contains("offroad") || n.Contains("4x4")) return 4500;
+        if (n.Contains("pickup") || n.Contains("bachee")) return 1500;
+        return 2500;
+    }
+
+    /// <summary>Takes the money and saves that the car is yours. False (and nothing changes) if you can't buy it now.</summary>
+    public bool Buy(int i)
+    {
+        if (SaveSystem.Data == null || Owns(i) || WhyNot != "" || GameState.Money < PriceOf(i)) return false;
+        GameState.Money -= PriceOf(i);
+        Keep(i);
+        SaveSystem.Save();
+        return true;
+    }
+
+    public GameObject CarOf(int i) => cars[i].car;
+
+    /// <summary>The saved colours of a car (a new, empty look if it has none).</summary>
+    public CarLook LookOf(int i)
+    {
+        string car = cars[i].car.name;
+        CarLook look = SaveSystem.Data != null ? SaveSystem.Data.looks.Find(l => l.car == car) : null;
+        return look ?? new CarLook { car = car };
+    }
+
+    public void SaveLook(CarLook look)
+    {
+        if (SaveSystem.Data == null) return;
+        SaveSystem.Data.looks.RemoveAll(l => l.car == look.car);
+        SaveSystem.Data.looks.Add(look);
+    }
+
+    void Keep(int i)
+    {
+        string car = cars[i].car.name;
+        if (SaveSystem.Data != null && !SaveSystem.Data.ownedCars.Contains(car)) SaveSystem.Data.ownedCars.Add(car);
+    }
+
+    [ContextMenu("Test: give me 10 000 DT")]
+    void TestMoney() { if (Application.isPlaying) GameState.Money += 10000; }
+
     int wanted = -1;
+    bool painted;
     readonly Dictionary<GameObject, List<ParticleSystem>> wasPlaying = new Dictionary<GameObject, List<ParticleSystem>>();
 
     // ================================================================ start
@@ -78,7 +141,7 @@ public class CarManager : MonoBehaviour
             cars[0].car.SetActive(true);
             Debug.LogWarning("CarManager: no car was ticked, using " + cars[0].menuName + ".");
         }
-        Current = ticked;
+        Current = first = ticked;
         AddMissingScripts(cars[ticked].car);
 
         int start = ticked;
@@ -123,15 +186,22 @@ public class CarManager : MonoBehaviour
     /// <summary>Drive another car. It happens on the next frame.</summary>
     public void Drive(int index)
     {
-        if (index >= 0 && index < cars.Count) wanted = index;
+        if (index >= 0 && index < cars.Count && Owns(index)) wanted = index;
     }
 
     void Update()
     {
+        if (!painted)                                 // first frame: the save file is loaded now, put the saved colours on the cars
+        {
+            painted = true;
+            for (int c = 0; c < cars.Count; c++) CarLooks.Apply(cars[c].car.GetComponent<CarPaint>(), LookOf(c));
+        }
+
         if (wanted < 0) return;
         int i = wanted;
         wanted = -1;
         if (i == Current || WhyNot != "") return;
+        Keep(Current);                                // an old save has no list of cars: the car you leave stays yours
         Swap(i);
         Remember();
     }

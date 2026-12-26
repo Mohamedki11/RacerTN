@@ -1,10 +1,12 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.Video;
 
 /// <summary>
 /// The title screen. Put on an empty GameObject called "Menu" in the MainMenu scene.
 /// Pages: Main, New Game confirmation, Settings, Graphics, Controls, Credits.
 /// Uses GuiKit, so it looks like your pause menu.
+/// Background: the video Assets/Game/Resources/MenuVideo.mp4 if it exists (made with RacerTN > Film For The Menu), or the picture, or black.
 /// </summary>
 public class MainMenu : MonoBehaviour
 {
@@ -58,6 +60,8 @@ public class MainMenu : MonoBehaviour
 
     Page page;
     SaveData save;      // the existing save, or null
+    VideoPlayer video;  // null = no video in the project
+    Texture2D shade;    // dark on the left, clear on the right
 
     void Start()
     {
@@ -67,6 +71,41 @@ public class MainMenu : MonoBehaviour
         Cursor.lockState = CursorLockMode.None;
         SaveSystem.Mode = StartMode.None;
         save = SaveSystem.Load();
+        StartVideo();
+    }
+
+    void StartVideo()
+    {
+        var clip = Resources.Load<VideoClip>("MenuVideo");
+        if (clip == null) return;
+        video = gameObject.AddComponent<VideoPlayer>();
+        video.clip = clip;
+        video.isLooping = true;
+        video.audioOutputMode = VideoAudioOutputMode.None;
+        video.renderMode = VideoRenderMode.RenderTexture;
+        video.targetTexture = new RenderTexture((int)clip.width, (int)clip.height, 0);
+        video.Play();
+
+        shade = new Texture2D(64, 1, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp };
+        for (int i = 0; i < 64; i++) shade.SetPixel(i, 0, new Color(0f, 0f, 0f, Mathf.SmoothStep(0.85f, 0f, i / 40f)));
+        shade.Apply();
+    }
+
+    void OnDestroy()
+    {
+        if (video != null) video.targetTexture.Release();
+    }
+
+    // The menu is on the left when there is a video, so you see the car. Without a video it stays in the middle.
+    float Middle(Vector2 s) => video != null ? 500f : s.x / 2f;
+
+    void DrawVideo(Rect full)
+    {
+        if (video.frame > 0) GUI.DrawTexture(full, video.targetTexture, ScaleMode.ScaleAndCrop, false);
+        float toCut = Mathf.Min((float)video.time, (float)(video.length - video.time));       // seconds to the place where the loop starts again
+        GuiKit.Dim(full, video.frame > 0 ? 1f - Mathf.Clamp01(toCut / 0.6f) : 1f);            // a short fade hides the jump
+        if (page == Page.Main || page == Page.ConfirmNew) GUI.DrawTexture(full, shade);
+        else GuiKit.Dim(full, 0.72f);                                                         // darker behind the settings, so you can read them
     }
 
     void Update()
@@ -104,7 +143,8 @@ public class MainMenu : MonoBehaviour
         Vector2 s = GuiKit.Begin();
         var full = new Rect(0f, 0f, s.x, s.y);
 
-        if (background != null)
+        if (video != null) DrawVideo(full);
+        else if (background != null)
         {
             GUI.DrawTexture(full, background, ScaleMode.ScaleAndCrop);
             GuiKit.Dim(full, 0.5f);
@@ -127,7 +167,7 @@ public class MainMenu : MonoBehaviour
 
     void DrawTitle(Vector2 s)
     {
-        float cx = s.x / 2f;
+        float cx = Middle(s);
         GuiKit.Text(new Rect(cx - 600f, 110f, 1200f, 140f), title, 120, Gold);
         GuiKit.Text(new Rect(cx - 600f, 245f, 1200f, 50f), subtitle, 32, Color.white);
     }
@@ -145,7 +185,7 @@ public class MainMenu : MonoBehaviour
     void DrawMain(Vector2 s)
     {
         DrawTitle(s);
-        float x = s.x / 2f - 200f, y = 360f;
+        float x = Middle(s) - 200f, y = 360f;
         bool free = !SceneLoader.Busy;
 
         if (GuiKit.Button(new Rect(x, y, 400f, 70f), "Continue", free && save != null))
@@ -171,15 +211,15 @@ public class MainMenu : MonoBehaviour
         {
             string info = "Saved game:  " + save.money.ToString("N0") + " DT   |   " +
                           PlayTime(save.playTime) + " played   |   " +
-                          save.MissionsCompleted + " missions done";
-            GuiKit.Text(new Rect(s.x / 2f - 600f, 900f, 1200f, 40f), info, 26, Grey);
+                          save.MissionsCompleted + (save.MissionsCompleted == 1 ? " mission done" : " missions done");
+            GuiKit.Text(new Rect(Middle(s) - 600f, 900f, 1200f, 40f), info, 26, Grey);
         }
     }
 
     void DrawConfirm(Vector2 s)
     {
         DrawTitle(s);
-        float cx = s.x / 2f;
+        float cx = Middle(s);
         GuiKit.Text(new Rect(cx - 600f, 400f, 1200f, 60f), "A saved game already exists.", 40, Color.white);
         GuiKit.Text(new Rect(cx - 600f, 460f, 1200f, 60f), "Starting a new game will replace it.", 34, Grey);
 

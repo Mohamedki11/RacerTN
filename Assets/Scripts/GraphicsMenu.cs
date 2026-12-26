@@ -112,8 +112,9 @@ public static class GraphicsMenu
             }
         }
 
-        if (GuiKit.Button(new Rect(x, 930f, 420f, 70f), "Show fps: " + (v.showFps ? "ON" : "OFF"))) ViewSettings.ShowFps(!v.showFps);
-        return GuiKit.Button(new Rect(x + 440f, 930f, 420f, 70f), "Back (Esc)");
+        if (GuiKit.Button(new Rect(x, 930f, 270f, 70f), "Show fps: " + (v.showFps ? "ON" : "OFF"))) ViewSettings.ShowFps(!v.showFps);
+        if (GuiKit.Button(new Rect(x + 285f, 930f, 300f, 70f), "Speed blur: " + (SpeedFeel.BlurOn ? "ON" : "OFF"))) SpeedFeel.BlurOn = !SpeedFeel.BlurOn;
+        return GuiKit.Button(new Rect(x + 600f, 930f, 260f, 70f), "Back (Esc)");
     }
 
     static string Shown(Row r, float v)

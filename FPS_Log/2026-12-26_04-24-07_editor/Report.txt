@@ -1,0 +1,42 @@
+RacerTN fps report   2026-12-26 04:28   (Unity editor)
+PC: AMD Radeon(TM) Graphics, AMD Ryzen 5 PRO 5650U with Radeon Graphics , 14 GB
+Screen 1920 x 1080, quality PC, battery: Charging
+View Distances: Medium, trees 3D 45, visible 450, grass 70 x 0.80, shadows 80 / 3, ground 300 / 8, world 5000, sharpness 0.85
+
+ALL TOGETHER  (123 seconds of driving)
+  average 21.4 fps, slowest 5% 2.6, best second 50
+  under 30 fps: 13% of the time.  under 24: 1%
+  per frame: processor 12.9 ms, render thread 4.2 ms, graphics card 26.1 ms
+  -> the GRAPHICS CARD is the slow one (sharpness, trees, grass, shadows help)
+
+GRAPHICS LEVELS YOU TRIED  (only fair on the same road)
+   21.4 fps  Medium (sharpness 0.85 trees 45 / 450 grass 70 x 0.80 shadows 80 / 3 / 2)   (123 s)
+
+WHAT MAKES IT SLOWER  (average fps)
+  on the road: 33.1                 off the road: 18.9
+  dry / rain: not enough driving in both to compare
+  no police / police chase: not enough driving in both to compare
+  day / night: not enough driving in both to compare
+  3D trees in view, few (0): 12.3             many (3): 34.0
+  tree pictures, few (55): 34.7               many (550): 12.2
+  grass tufts, few (0): 12.2                  many (1051): 33.2
+  draw calls, few (214): 12.6                 many (721): 30.8
+
+SLOWEST PLACES  (squares of 50 m)
+    7.8 fps  near Café Plage Sidi Bousaid x 5690  z 4394   3D trees 0, pictures 483, grass 0, 10.0 h   (22 s)
+   30.9 fps  near Plage Sidi Bou Saïd  x 5123  z 4270   3D trees 3, pictures 298, grass 1505, 8.5 h   (2 s)
+   30.9 fps  near Café Plage Sidi Bousaid x 5615  z 4541   3D trees 1, pictures 583, grass 279, 9.0 h   (4 s)
+   31.7 fps  near Café Plage Sidi Bousaid x 5688  z 4422   3D trees 0, pictures 0, grass 0, 9.7 h   (4 s)
+   32.0 fps  near Club Nautique de Sidi bou Said x 5674  z 4532   3D trees 0, pictures 144, grass 0, 9.6 h   (6 s)
+   32.3 fps  near Hôtel Amilcar        x 5085  z 4261   3D trees 4, pictures 368, grass 1045, 8.4 h   (2 s)
+   32.9 fps  near Hôtel Amilcar        x 4978  z 4215   3D trees 1, pictures 235, grass 640, 8.3 h   (3 s)
+   33.1 fps  near Hôtel Amilcar        x 4939  z 4228   3D trees 2, pictures 2, grass 225, 8.3 h   (2 s)
+   33.2 fps  near Club Nautique de Sidi bou Said x 5671  z 4576   3D trees 0, pictures 136, grass 88, 9.5 h   (4 s)
+   33.4 fps  near Hôtel Amilcar        x 4886  z 4283   3D trees 1, pictures 35, grass 342, 8.2 h   (2 s)
+   33.6 fps  near Plage Sidi Bou Saïd  x 5479  z 4409   3D trees 1, pictures 366, grass 287, 8.8 h   (2 s)
+   33.9 fps  near Plage Sidi Bou Saïd  x 5175  z 4275   3D trees 6, pictures 309, grass 1790, 8.5 h   (3 s)
+
+STUTTERS  (one frame longer than 150 ms): 3
+  128657 ms  near Café Plage Sidi Bousaid  x 5690  z 4400  at second 257
+  1622 ms  near Café Plage Sidi Bousaid  x 5690  z 4400  at second 127
+  388 ms  near Café Plage Sidi Bousaid  x 5683  z 4441  at second 108

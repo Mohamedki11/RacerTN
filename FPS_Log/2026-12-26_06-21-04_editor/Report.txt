@@ -1,0 +1,32 @@
+RacerTN fps report   2026-12-26 06:21   (Unity editor)
+PC: AMD Radeon(TM) Graphics, AMD Ryzen 5 PRO 5650U with Radeon Graphics , 14 GB
+Screen 1920 x 1080, quality PC, battery: Charging
+View Distances: High, trees 3D 90, visible 750, grass 120 x 1.00, shadows 130 / 4, ground 500 / 6, world 7000, sharpness 1.00
+
+ALL TOGETHER  (39 seconds of driving)
+  average 23.7 fps, slowest 5% 4.8, best second 31
+  under 30 fps: 97% of the time.  under 24: 7%
+  per frame: processor 16.2 ms, render thread 4.7 ms, graphics card 25.9 ms
+  -> the GRAPHICS CARD is the slow one (sharpness, trees, grass, shadows help)
+
+GRAPHICS LEVELS YOU TRIED  (only fair on the same road)
+   23.7 fps  High (sharpness 1.00 trees 90 / 750 grass 120 x 1.00 shadows 130 / 4 / 2)   (39 s)
+
+WHAT MAKES IT SLOWER  (average fps)
+  on the road: 26.4                 off the road: 21.8
+  dry / rain: not enough driving in both to compare
+  no police / police chase: not enough driving in both to compare
+  day / night: not enough driving in both to compare
+  3D trees in view, few (1): 26.9             many (17): 26.2
+  tree pictures, few (1648): 19.2             many (1722): 28.0
+  grass tufts, few (1210): 27.8               many (3213): 26.2
+  draw calls, few (4470): 20.7                many (5579): 25.6
+
+SLOWEST PLACES  (squares of 50 m)
+   22.1 fps  near Paroisse Saint Cyprien de Carthage x 4678  z 5417   3D trees 13, pictures 1659, grass 2922, 8.2 h   (26 s)
+   27.5 fps  near Institution Laghmani x 4585  z 5415   3D trees 4, pictures 1729, grass 1121, 7.8 h   (7 s)
+   28.1 fps  near Institution Laghmani x 4627  z 5416   3D trees 0, pictures 1713, grass 1313, 7.9 h   (6 s)
+
+STUTTERS  (one frame longer than 150 ms): 2
+  3363 ms  near Paroisse Saint Cyprien de Carthage  x 4680  z 5417  at second 35
+  446 ms  near Paroisse Saint Cyprien de Carthage  x 4650  z 5416  at second 26

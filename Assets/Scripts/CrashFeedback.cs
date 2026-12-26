@@ -24,11 +24,12 @@ public class CrashFeedback : MonoBehaviour
     void OnCollisionEnter(Collision c)
     {
         if (Time.time - last < cooldown) return;
-        float speed = c.relativeVelocity.magnitude;
+        Vector3 normal;
+        float speed = CargoHealth.HitSpeed(c, out normal);      // rubbing the road is not a crash
         if (speed < minImpactSpeed) return;
 
         float k = Mathf.InverseLerp(minImpactSpeed, maxImpactSpeed, speed);
-        if (c.contactCount > 0 && c.GetContact(0).normal.y > 0.85f) k *= groundHitFactor;
+        if (normal.y > 0.7f) k *= groundHitFactor;
         if (k < 0.02f) return;
         last = Time.time;
 

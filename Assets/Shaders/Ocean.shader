@@ -1,6 +1,10 @@
 Shader "RacerTN/Ocean"
 {
     // Same properties as before (your material keeps its values) plus a few new ones at the bottom.
+    // Version 6:
+    //  - no more long straight stripes in the sun near the shore: every wave now comes in short groups, and its lines
+    //    are bent by their own noise, so two waves can never draw a grid together
+    //  - the sun on the water is softer up close and can't turn a whole bay white
     // Version 5 (real sea):
     //  - long waves are gentle and short waves are steep, like a real sea (before, the long ones were tilted
     //    mirrors that made wide light and dark stripes)
@@ -242,6 +246,8 @@ Shader "RacerTN/Ocean"
                 float m2 = ValueNoise(pos / 83.0 - float2(7.1, 2.9) - t * 0.006) * 1.3 + 0.35;
                 // bend the wave lines a little, so they are never ruler-straight
                 pos += (float2(ValueNoise(pos / 31.0), ValueNoise(pos / 31.0 + 57.0)) - 0.5) * 9.0;
+                // four slow noises (-1..1), mixed differently for every wave
+                float4 mixA = float4(ValueNoise(pos / 19.0 + 3.1), ValueNoise(pos / 23.0 - 8.4), ValueNoise(pos / 13.0 + 21.7), ValueNoise(pos / 15.0 - 33.2)) * 2.0 - 1.0;
                 float L = _WaveLength * 0.55;
                 float wind = radians(_SwellAngle);
                 float steep = lerp(0.35, 1.25, _SeaRoughness);
@@ -252,11 +258,16 @@ Shader "RacerTN/Ocean"
                     float k = 6.2831853 / L;
                     float w = sqrt(9.81 * k);
                     float side = frac(fi * 0.618034 + 0.13) * 2.0 - 1.0;            // -1..1, spread evenly
-                    float angle = wind + side * lerp(0.5, 1.5, fi / 8.0);           // short waves run in more directions
+                    float angle = wind + side * lerp(0.95, 1.6, fi / 8.0);           // short waves run in more directions
                     float2 dir = float2(cos(angle), sin(angle));
-                    float phase = k * dot(dir, pos) - w * t + fi * 1.7;
+                    // this wave's own mix: where it is strong, and how its lines bend
+                    float4 pick = float4(cos(fi * 2.4), sin(fi * 2.4), cos(fi * 1.3 + 1.0), sin(fi * 1.3 + 1.0));
+                    float own = dot(mixA, pick), other = dot(mixA, pick.wzyx * float4(1, -1, 1, -1));
+                    float group = saturate(0.55 + 1.3 * own);
+                    float phase = k * dot(dir, pos) - w * t + fi * 1.7 + other * 3.4;
                     float seen = saturate(L / (footprint * 5.0) - 0.6);
                     float amp = steep * lerp(0.018, 0.085, saturate(fi / 5.0)) * lerp(1.0, (i % 2 == 0) ? m1 : m2, _WaveVariety);
+                    amp *= 0.25 + 1.15 * group;
                     float c = cos(phase);
                     slope += dir * (amp * seen * (c + 0.35 * cos(2.0 * phase)));    // slightly sharper tops than bottoms
                     lost += amp * amp * 0.5 * (1.0 - seen * seen);
@@ -369,8 +380,13 @@ Shader "RacerTN/Ocean"
                 float3 H = normalize(sun.direction + V);
                 float ndh = saturate(dot(N, H));
                 // the more hidden ripples, the wider and softer the path of light
-                float specPow = clamp(1.0 / max(lost * 2.2, 0.0006), 18.0, 900.0);
+                float specPow = clamp(1.0 / max(lost * 2.2 + 0.0060, 0.0006), 18.0, 200.0);
                 float spec = pow(ndh, specPow) * sqrt(specPow) * 0.024 * _SunGlitter * (0.25 + 0.75 * saturate(sun.direction.y * 4.0 + 0.2));
+                // broken into small moving sparkles up close, and never a white sheet
+                float2 sp = pos * 1.3 + slope * 6.0;
+                float sparkle = ValueNoise(sp + float2(t * 0.5, -t * 0.35)) * ValueNoise(sp * 2.7 - float2(t * 0.6, t * 0.4));
+                spec *= lerp(0.25 + 2.6 * sparkle, 0.9, saturate(footprint * 2.5));
+                spec = spec / (1.0 + spec * 1.1);
                 half3 glitter = sun.color * spec * (topDown ? 0.0 : 1.0);
 
                 // The edge of the water slides up and down the sand, not everywhere at the same time

@@ -30,6 +30,7 @@ public class BuildGame : EditorWindow
     static readonly string[] Shaders =
     {
         "RacerTN/SkyBlend", "RacerTN/RouteLine", "Skybox/Procedural", "Sprites/Default", "Universal Render Pipeline/Unlit",
+        "RacerTN/SpeedBlur", "RacerTN/GarageRoom",
     };
 
     enum Level { Good, Warning, Problem }
@@ -107,6 +108,7 @@ public class BuildGame : EditorWindow
         Progress("Missions", 0.7f); CheckMissions();
         Progress("Important objects", 0.8f); CheckSystems();
         Progress("Cars", 0.85f); CheckCars();
+        Progress("Garage", 0.9f); CheckGarage();
         CheckComputer();
         CheckRest();
         int problems = items.Count(i => i.level == Level.Problem), warnings = items.Count(i => i.level == Level.Warning);
@@ -186,7 +188,7 @@ public class BuildGame : EditorWindow
         if (missing.Length > 0) Add(Level.Warning, "Shaders not found in the project: " + string.Join(", ", missing));
 
         var included = Included();
-        bool all = Shaders.All(n => Shader.Find(n) == null || included.Contains(Shader.Find(n))) && ParticleMaterialsExist();
+        bool all = Shaders.All(n => Shader.Find(n) == null || InBuild(Shader.Find(n), included)) && ParticleMaterialsExist();
         if (ShaderUtilHasErrors()) Add(Level.Problem, "One of your shaders has an error. Look at the red lines of the Console.");
         if (all) Add(Level.Good, "Shaders used by the scripts are included.");
         else Add(Level.Problem, "Some shaders used by the scripts are not in the build (pink or invisible things).", FixShaders);
@@ -201,6 +203,9 @@ public class BuildGame : EditorWindow
         }
         return false;
     }
+
+    // In the list, or in a Resources folder (Unity always takes those)
+    static bool InBuild(Shader s, HashSet<Object> included) { return included.Contains(s) || AssetDatabase.GetAssetPath(s).Contains("/Resources/"); }
 
     static HashSet<Object> Included()
     {
@@ -223,7 +228,7 @@ public class BuildGame : EditorWindow
         foreach (var n in Shaders)
         {
             var sh = Shader.Find(n);
-            if (sh == null || have.Contains(sh)) continue;
+            if (sh == null || InBuild(sh, have)) continue;
             list.arraySize++;
             list.GetArrayElementAtIndex(list.arraySize - 1).objectReferenceValue = sh;
         }
@@ -594,8 +599,41 @@ public class BuildGame : EditorWindow
         });
     }
 
+    // The garage: its room, the car of a new game, and the map picture
+    void CheckGarage()
+    {
+        int before = items.Count(i => i.level != Level.Good);
+        var missing = new List<string>();
+        foreach (string n in new[] { "Room_Walls", "Room_Props", "Room_Floor", "Room_Lamps" }) if (Resources.Load<GameObject>("Garage/" + n) == null) missing.Add(n);
+        foreach (string n in new[] { "Walls", "Props", "Floor", "Shadow" }) if (Resources.Load<Texture2D>("Garage/" + n) == null) missing.Add(n + ".png");
+        if (Resources.Load<TextAsset>("Garage/Reflection") == null) missing.Add("Reflection.bytes");
+        if (missing.Count > 0) Add(Level.Problem, "Files of the garage are missing in Assets/Game/Resources/Garage: " + string.Join(", ", missing.ToArray()));
+
+        if (SceneManager.GetSceneByName(Map).isLoaded)
+        {
+            Need<CarManager>("CarManager");
+            var first = Object.FindObjectsByType<CarInput>(FindObjectsInactive.Exclude, FindObjectsSortMode.None).FirstOrDefault();
+            if (first != null)
+            {
+                var body = first.GetComponentsInChildren<Transform>(true).FirstOrDefault(x => x.name == "Car Model");
+                var mesh = body != null ? body.GetComponentInChildren<MeshFilter>(true) : null;
+                string model = mesh != null ? Path.GetFileName(AssetDatabase.GetAssetPath(mesh.sharedMesh)) : "";
+                if (model != "" && !model.StartsWith("Kouki"))
+                    Add(Level.Problem, "A new game would start with \"" + first.name + "\", for free. Tick Kouki's car in the Hierarchy and untick this one.");
+            }
+
+            foreach (var p in Object.FindObjectsByType<MissionPickup>(FindObjectsInactive.Exclude, FindObjectsSortMode.None))
+                if (p.autoStart != (p.storyOrder == 1))
+                    Add(p.storyOrder == 1 ? Level.Problem : Level.Warning, p.name + ": Auto Start is " + (p.autoStart ? "on" : "off") + ". Normally only Mission 1 starts by itself.");
+        }
+        if (items.Count(i => i.level != Level.Good) == before) Add(Level.Good, "Garage: all the files are there, and a new game starts with Kouki's car and Mission 1.");
+    }
+
     void CheckRest()
     {
+        var view = Resources.Load<ViewSettings>("ViewSettings");
+        if (view != null && (view.showFps || view.saveFpsLog))
+            Add(Level.Good, testBuild ? "Test build: the fps number and the fps log stay on." : "The fps number and the fps log are switched off by themselves in this build.");
         Add(Level.Good, "In the .exe these are switched off by themselves: free camera, F1-F7, telemetry, the old clock, time keys, Test Start Leg, Unlock All.");
         if (LicenceFiles().Count == 0) Add(Level.Warning, "No LICENSE file was found. The Rocketbox characters need theirs (LICENSE.txt in the StoryCharacters folder).");
         else Add(Level.Good, "Licences: " + LicenceFiles().Count + " file(s) will be copied next to the game.");
@@ -624,6 +662,14 @@ public class BuildGame : EditorWindow
 
     // ---------------------------------------------------------------- 3. build
 
+    static void FpsTools(ViewSettings v, bool number, bool log)
+    {
+        v.showFps = number;
+        v.saveFpsLog = log;
+        EditorUtility.SetDirty(v);
+        AssetDatabase.SaveAssets();
+    }
+
     static string Root { get { return Path.GetFullPath("Builds"); } }
 
     void Build()
@@ -639,14 +685,25 @@ public class BuildGame : EditorWindow
         PlayerSettings.fullScreenMode = FullScreenMode.FullScreenWindow;
         PlayerSettings.defaultIsNativeResolution = true;
 
-        var report = BuildPipeline.BuildPlayer(new BuildPlayerOptions
+        // The game for your friends has no fps number and no fps log. Your own settings come back after the build.
+        var view = testBuild ? null : Resources.Load<ViewSettings>("ViewSettings");
+        bool number = view != null && view.showFps, log = view != null && view.saveFpsLog;
+        if (view != null) FpsTools(view, false, false);
+
+        BuildReport report;
+        try { report = BuildPipeline.BuildPlayer(new BuildPlayerOptions
         {
             scenes = new[] { menu, map },
             locationPathName = Path.Combine(folder, "RacerTN.exe"),
             target = BuildTarget.StandaloneWindows64,
             targetGroup = BuildTargetGroup.Standalone,
             options = testBuild ? BuildOptions.Development | BuildOptions.CompressWithLz4 : BuildOptions.CompressWithLz4HC
-        });
+        }); }
+        finally
+        {
+            view = view != null || testBuild ? view : Resources.Load<ViewSettings>("ViewSettings");       // a build can throw loaded files out of memory
+            if (view != null) FpsTools(view, number, log);
+        }
 
         if (report.summary.result != BuildResult.Succeeded)
         {

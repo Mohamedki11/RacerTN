@@ -14,6 +14,14 @@ public class CameraShake : MonoBehaviour
     [SerializeField] float frequency = 25f;
     [SerializeField] float decayPerSecond = 1.6f;
 
+    /// <summary>A small steady vibration, 0 to 1. SpeedFeel sets it from the speed of the car.</summary>
+    public static float Rumble;
+
+    [Header("Vibration at high speed (Rumble = 1)")]
+    [SerializeField] float rumbleOffset = 0.022f;  // metres
+    [SerializeField] float rumbleAngle = 0.16f;    // degrees
+    [SerializeField] float rumbleFrequency = 14f;
+
     float trauma;
     Vector3 savedPos;
     Quaternion savedRot;
@@ -43,7 +51,7 @@ public class CameraShake : MonoBehaviour
     {
         if (GameState.Paused) { trauma = 0f; return; }
         trauma = Mathf.MoveTowards(trauma, 0f, decayPerSecond * Time.deltaTime);
-        if (trauma <= 0.001f) return;
+        if (trauma <= 0.001f && Rumble <= 0.01f) return;
 
         savedPos = transform.position;
         savedRot = transform.rotation;
@@ -53,6 +61,11 @@ public class CameraShake : MonoBehaviour
         float t = Time.time * frequency;
         Vector3 offset = new Vector3(N(t, 0f), N(t, 10f), N(t, 20f)) * (maxOffset * s);
         Quaternion tilt = Quaternion.Euler(N(t, 30f) * maxAngle * s, N(t, 40f) * maxAngle * s, N(t, 50f) * maxAngle * s);
+
+        // the steady vibration is added to the crash shake
+        float r = Rumble, u = Time.time * rumbleFrequency;
+        offset += new Vector3(N(u, 60f) * 0.6f, N(u, 70f), 0f) * (rumbleOffset * r);
+        tilt *= Quaternion.Euler(N(u, 80f) * rumbleAngle * r, N(u, 90f) * rumbleAngle * 0.6f * r, N(u, 100f) * rumbleAngle * r);
 
         transform.position += transform.rotation * offset;
         transform.rotation = transform.rotation * tilt;

@@ -1,0 +1,48 @@
+RacerTN fps report   2026-12-26 07:27   (Unity editor)
+PC: AMD Radeon(TM) Graphics, AMD Ryzen 5 PRO 5650U with Radeon Graphics , 14 GB
+Screen 1920 x 1080, quality PC, battery: Charging
+View Distances: SuperHigh, trees 3D 220, visible 2000, grass 250 x 1.00, shadows 280 / 4, ground 1500 / 2, world 12000, sharpness 1.25
+
+ALL TOGETHER  (473 seconds of driving)
+  average 10.0 fps, slowest 5% 5.7, best second 53
+  under 30 fps: 90% of the time.  under 24: 77%
+  per frame: processor 63.5 ms, render thread 38.6 ms, graphics card 84.3 ms
+  -> the GRAPHICS CARD is the slow one (sharpness, trees, grass, shadows help)
+
+GRAPHICS LEVELS YOU TRIED  (only fair on the same road)
+   26.6 fps  High (sharpness 1.00 trees 90 / 750 grass 120 x 1.00 shadows 130 / 4 / 2)   (149 s)
+    7.8 fps  SuperHigh (sharpness 1.25 trees 220 / 2000 grass 250 x 1.00 shadows 280 / 4 / 3)   (324 s)
+
+WHAT MAKES IT SLOWER  (average fps)
+  on the road: 9.3                  off the road: 13.6
+  dry / rain: not enough driving in both to compare
+  no police / police chase: not enough driving in both to compare
+  day / night: not enough driving in both to compare
+  3D trees in view, few (19): 22.4            many (194): 7.8
+  tree pictures, few (345): 9.2               many (1973): 11.3
+  grass tufts, few (2718): 21.9               many (12196): 7.6
+  draw calls, few (3054): 19.6                many (9613): 7.3
+
+SLOWEST PLACES  (squares of 50 m)
+    6.0 fps  near Hôtel Sidi Bou Said  x 4963  z 5758   3D trees 254, pictures 739, grass 11710, 16.9 h   (7 s)
+    6.9 fps  near Le Cliff             x 4924  z 5782   3D trees 191, pictures 588, grass 8937, 16.9 h   (14 s)
+    7.0 fps  near Le Cliff             x 4872  z 5811   3D trees 130, pictures 517, grass 9404, 16.9 h   (11 s)
+    7.0 fps  near Institut Superieur d'Hotelerie et de Tourisme de Sidi Dhrif x 5203  z 5509   3D trees 120, pictures 1070, grass 7707, 16.9 h   (6 s)
+    7.3 fps  near Hôtel Sidi Bou Said  x 5106  z 5653   3D trees 237, pictures 1278, grass 13079, 16.9 h   (2 s)
+    7.5 fps  near Hôtel Sidi Bou Said  x 5076  z 5677   3D trees 221, pictures 1033, grass 11110, 16.9 h   (15 s)
+    7.5 fps  near Hôtel Sidi Bou Said  x 5025  z 5720   3D trees 268, pictures 714, grass 12762, 16.9 h   (12 s)
+    7.5 fps  near Hôtel Sidi Bou Said  x 4989  z 5745   3D trees 237, pictures 756, grass 10899, 16.9 h   (6 s)
+    7.9 fps  near Le Cliff             x 4824  z 5836   3D trees 73, pictures 432, grass 8582, 16.9 h   (13 s)
+    8.0 fps  near Hôtel Sidi Bou Said  x 5131  z 5634   3D trees 183, pictures 1118, grass 10458, 16.9 h   (14 s)
+    8.2 fps  near Institut Superieur d'Hotelerie et de Tourisme de Sidi Dhrif x 5188  z 5530   3D trees 117, pictures 1520, grass 9638, 16.9 h   (53 s)
+    8.5 fps  near Hôtel Sidi Bou Said  x 5152  z 5710   3D trees 137, pictures 2662, grass 10360, 16.9 h   (26 s)
+
+STUTTERS  (one frame longer than 150 ms): 202
+  1713 ms  near École Polytechnique de Tunisie  x 4700  z 5911  at second 564
+  448 ms  near La Menara  x 5256  z 5392  at second 387
+  418 ms  near Institut Superieur d'Hotelerie et de Tourisme de Sidi Dhrif  x 5135  z 5414  at second 243
+  396 ms  near Institut Superieur d'Hotelerie et de Tourisme de Sidi Dhrif  x 5135  z 5414  at second 203
+  380 ms  near Institut Superieur d'Hotelerie et de Tourisme de Sidi Dhrif  x 5135  z 5414  at second 227
+  292 ms  near Institut Superieur d'Hotelerie et de Tourisme de Sidi Dhrif  x 5241  z 5421  at second 400
+  291 ms  near Institut Superieur d'Hotelerie et de Tourisme de Sidi Dhrif  x 5135  z 5414  at second 230
+  285 ms  near Institut Superieur d'Hotelerie et de Tourisme de Sidi Dhrif  x 5151  z 5454  at second 258

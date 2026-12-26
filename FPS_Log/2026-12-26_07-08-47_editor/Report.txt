@@ -1,0 +1,35 @@
+RacerTN fps report   2026-12-26 07:11   (Unity editor)
+PC: AMD Radeon(TM) Graphics, AMD Ryzen 5 PRO 5650U with Radeon Graphics , 14 GB
+Screen 1920 x 1080, quality PC, battery: Charging
+View Distances: High, trees 3D 90, visible 750, grass 120 x 1.00, shadows 130 / 4, ground 500 / 6, world 7000, sharpness 1.00
+
+ALL TOGETHER  (86 seconds of driving)
+  average 27.5 fps, slowest 5% 21.5, best second 59
+  under 30 fps: 72% of the time.  under 24: 12%
+  per frame: processor 13.8 ms, render thread 3.9 ms, graphics card 21.5 ms
+  -> the GRAPHICS CARD is the slow one (sharpness, trees, grass, shadows help)
+
+GRAPHICS LEVELS YOU TRIED  (only fair on the same road)
+   27.5 fps  High (sharpness 1.00 trees 90 / 750 grass 120 x 1.00 shadows 130 / 4 / 2)   (86 s)
+
+WHAT MAKES IT SLOWER  (average fps)
+  on the road: 27.4                 off the road: 27.6
+  dry / rain: not enough driving in both to compare
+  no police / police chase: not enough driving in both to compare
+  day / night: not enough driving in both to compare
+  3D trees in view, few (5): 24.5             many (17): 28.8
+  tree pictures, few (283): 31.7              many (1725): 24.3
+  grass tufts, few (500): 29.5                many (3106): 28.8
+  draw calls, few (846): 31.3                 many (5728): 24.6
+
+SLOWEST PLACES  (squares of 50 m)
+   25.2 fps  near École Polytechnique de Tunisie x 4545  z 5856   3D trees 17, pictures 644, grass 3523, 16.8 h   (3 s)
+   26.5 fps  near École Polytechnique de Tunisie x 4633  z 5910   3D trees 11, pictures 378, grass 477, 16.8 h   (16 s)
+   27.4 fps  near École Polytechnique de Tunisie x 4579  z 5878   3D trees 17, pictures 563, grass 2755, 16.8 h   (15 s)
+   27.6 fps  near Institution Laghmani x 4583  z 5415   3D trees 8, pictures 1386, grass 1770, 13.1 h   (42 s)
+   29.0 fps  near École Polytechnique de Tunisie x 4610  z 5895   3D trees 12, pictures 482, grass 1150, 16.8 h   (4 s)
+   30.2 fps  near École Polytechnique de Tunisie x 4651  z 5922   3D trees 7, pictures 311, grass 190, 16.8 h   (6 s)
+
+STUTTERS  (one frame longer than 150 ms): 2
+  388 ms  near École Polytechnique de Tunisie  x 4624  z 5905  at second 60
+  188 ms  near École Polytechnique de Tunisie  x 4632  z 5910  at second 118

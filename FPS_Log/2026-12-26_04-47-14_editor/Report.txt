@@ -1,0 +1,40 @@
+RacerTN fps report   2026-12-26 04:49   (Unity editor)
+PC: AMD Radeon(TM) Graphics, AMD Ryzen 5 PRO 5650U with Radeon Graphics , 14 GB
+Screen 1920 x 1080, quality PC, battery: Charging
+View Distances: Medium, trees 3D 45, visible 450, grass 70 x 0.80, shadows 80 / 3, ground 300 / 8, world 5000, sharpness 0.85
+
+ALL TOGETHER  (122 seconds of driving)
+  average 27.5 fps, slowest 5% 20.6, best second 43
+  under 30 fps: 63% of the time.  under 24: 13%
+  per frame: processor 19.0 ms, render thread 6.5 ms, graphics card 30.8 ms
+  -> the GRAPHICS CARD is the slow one (sharpness, trees, grass, shadows help)
+
+GRAPHICS LEVELS YOU TRIED  (only fair on the same road)
+   27.5 fps  Medium (sharpness 0.85 trees 45 / 450 grass 70 x 0.80 shadows 80 / 3 / 2)   (122 s)
+
+WHAT MAKES IT SLOWER  (average fps)
+  on the road: 27.3                 off the road: 28.1
+  dry / rain: not enough driving in both to compare
+  no police / police chase: not enough driving in both to compare
+  day / night: not enough driving in both to compare
+  3D trees in view, few (1): 30.1             many (10): 25.7
+  tree pictures, few (142): 28.2              many (666): 26.3
+  grass tufts, few (14): 30.1                 many (4471): 25.9
+  draw calls, few (539): 29.7                 many (1701): 25.6
+
+SLOWEST PLACES  (squares of 50 m)
+   21.4 fps  near BURGER STOP - Tunis  x 4625  z 5229   3D trees 5, pictures 163, grass 904, 7.8 h   (2 s)
+   21.7 fps  near BURGER STOP - Tunis  x 4612  z 5286   3D trees 9, pictures 182, grass 1060, 7.8 h   (2 s)
+   23.5 fps  near Arous Lbnan          x 4717  z 5137   3D trees 3, pictures 363, grass 0, 7.9 h   (2 s)
+   23.5 fps  near Total                x 4073  z 4025   3D trees 13, pictures 462, grass 4696, 9.4 h   (4 s)
+   23.8 fps  near Basilique Majorum    x 4334  z 4581   3D trees 9, pictures 635, grass 4254, 9.9 h   (9 s)
+   24.6 fps  near Coste                x 4835  z 5035   3D trees 1, pictures 171, grass 17, 8.0 h   (2 s)
+   24.6 fps  near BURGER STOP - Tunis  x 4641  z 5173   3D trees 4, pictures 145, grass 913, 7.9 h   (2 s)
+   25.5 fps  near Institution Laghmani x 4607  z 5333   3D trees 6, pictures 249, grass 1104, 7.7 h   (2 s)
+   25.9 fps  near Le Tam Tam           x 5020  z 4891   3D trees 5, pictures 196, grass 0, 8.2 h   (2 s)
+   26.7 fps  near monsoon              x 4382  z 4476   3D trees 6, pictures 511, grass 3030, 9.8 h   (2 s)
+   26.8 fps  near Université de Carthage x 4178  z 4872   3D trees 6, pictures 222, grass 2145, 10.2 h   (2 s)
+   27.0 fps  near Total                x 4048  z 4013   3D trees 9, pictures 415, grass 3595, 9.3 h   (4 s)
+
+STUTTERS  (one frame longer than 150 ms): 1
+  217 ms  near Bureau de Poste Amilcar  x 4255  z 4733  at second 132
