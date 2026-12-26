@@ -55,6 +55,8 @@ public class Rain : MonoBehaviour
 
     MissionPickup knownMission;
     List<MissionPickup.StopInfo> knownStops;
+    int knownLeg = -1;
+    float legSince, nextUntil;
 
     // What the world looked like before the rain
     bool worldChanged;
@@ -80,8 +82,13 @@ public class Rain : MonoBehaviour
         if (rainNow) return true;
         var m = MissionManager.Instance;
         if (m == null || m.Current == null || rainDuring == null) return false;
-        if (m.Current != knownMission) { knownMission = m.Current; knownStops = knownMission.GetStops(); }
+        if (m.Current != knownMission) { knownMission = m.Current; knownStops = knownMission.GetStops(); knownLeg = -1; }
         int i = m.StopIndex;
+        if (i != knownLeg) { knownLeg = i; legSince = Time.time; nextUntil = 0f; }
+        // "That night" on the black screen: look at the leg that comes next, so it already rains (or is already dry) when the picture opens
+        bool hasNext = i >= 0 && i + 1 < knownStops.Count && knownStops[i].stop != null && knownStops[i].stop.fadeToBlack;
+        if (hasNext && ScreenFader.Blocking && Time.time - legSince > 1.5f) nextUntil = Time.time + 1.5f;
+        if (hasNext && Time.time < nextUntil) i++;
         if (i < 0 || i >= knownStops.Count || knownStops[i].stop == null) return false;
         foreach (var s in rainDuring) if (s == knownStops[i].stop) return true;
         return false;
@@ -206,6 +213,7 @@ public class Rain : MonoBehaviour
         {
             if (RenderSettings.sun != null) RenderSettings.sun.intensity *= (1f - 0.2f * Amount) * Mathf.Lerp(1f, dark, day);
             RenderSettings.ambientIntensity *= Mathf.Lerp(1f, dark, 0.5f);
+            TimeOfDay.Instance.Overcast = Amount;                 // Real sky: the clouds close
             var sky = RenderSettings.skybox;
             if (sky != null && sky.shader.name == "RacerTN/SkyBlend") sky.SetFloat("_Exposure", sky.GetFloat("_Exposure") * dark);
         }
@@ -234,6 +242,7 @@ public class Rain : MonoBehaviour
     {
         if (!worldChanged) return;
         worldChanged = false;
+        if (TimeOfDay.Instance != null) TimeOfDay.Instance.Overcast = 0f;
         RenderSettings.fogDensity = fogDensity;
         RenderSettings.fogEndDistance = fogEnd;
         if (roads != null)

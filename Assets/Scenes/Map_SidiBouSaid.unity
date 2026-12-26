@@ -67042,14 +67042,14 @@ Terrain:
   m_Enabled: 1
   serializedVersion: 6
   m_TerrainData: {fileID: 15600000, guid: cf78d4cd67f567a458d0a28471512c29, type: 2}
-  m_TreeDistance: 250
+  m_TreeDistance: 754
   m_TreeBillboardDistance: 50
   m_TreeCrossFadeLength: 5
   m_TreeMaximumFullLODCount: 60
-  m_DetailObjectDistance: 70.4
-  m_DetailObjectDensity: 0.809
-  m_HeightmapPixelError: 8
-  m_SplatMapDistance: 250
+  m_DetailObjectDistance: 166
+  m_DetailObjectDensity: 0.896
+  m_HeightmapPixelError: 17.1
+  m_SplatMapDistance: 563
   m_HeightmapMinimumLODSimplification: 0
   m_HeightmapMaximumLOD: 0
   m_ShadowCastingMode: 2
@@ -138321,14 +138321,14 @@ Terrain:
   m_Enabled: 1
   serializedVersion: 6
   m_TerrainData: {fileID: 15600000, guid: 23a36456ea374dd47b2d85be01cb5683, type: 2}
-  m_TreeDistance: 250
+  m_TreeDistance: 754
   m_TreeBillboardDistance: 50
   m_TreeCrossFadeLength: 5
   m_TreeMaximumFullLODCount: 60
-  m_DetailObjectDistance: 70.4
-  m_DetailObjectDensity: 0.809
-  m_HeightmapPixelError: 8
-  m_SplatMapDistance: 250
+  m_DetailObjectDistance: 166
+  m_DetailObjectDensity: 0.896
+  m_HeightmapPixelError: 17.1
+  m_SplatMapDistance: 563
   m_HeightmapMinimumLODSimplification: 0
   m_HeightmapMaximumLOD: 0
   m_ShadowCastingMode: 2
@@ -199291,14 +199291,14 @@ Terrain:
   m_Enabled: 1
   serializedVersion: 6
   m_TerrainData: {fileID: 15600000, guid: 2fe74a999130004449b96c0dcda0be8e, type: 2}
-  m_TreeDistance: 250
+  m_TreeDistance: 754
   m_TreeBillboardDistance: 50
   m_TreeCrossFadeLength: 5
   m_TreeMaximumFullLODCount: 60
-  m_DetailObjectDistance: 70.4
-  m_DetailObjectDensity: 0.809
-  m_HeightmapPixelError: 8
-  m_SplatMapDistance: 250
+  m_DetailObjectDistance: 166
+  m_DetailObjectDensity: 0.896
+  m_HeightmapPixelError: 17.1
+  m_SplatMapDistance: 563
   m_HeightmapMinimumLODSimplification: 0
   m_HeightmapMaximumLOD: 0
   m_ShadowCastingMode: 2
@@ -204989,7 +204989,7 @@ Camera:
     width: 1
     height: 1
   near clip plane: 0.3
-  far clip plane: 5000
+  far clip plane: 7479
   field of view: 70
   orthographic: 0
   orthographic size: 5
@@ -208166,6 +208166,7 @@ MonoBehaviour:
   minimapCorner: 1
   minimapSize: 300
   margin: 30
+  cleanOpeningSeconds: 25
 --- !u!4 &1069482468
 Transform:
   m_ObjectHideFlags: 0
@@ -213983,7 +213984,7 @@ MonoBehaviour:
     m_RotationOrder: 4
   sunRampPower: 1.8
   cloudSunDimming: 0.4
-  skyMode: 2
+  skyMode: 3
   nightExposure: 0.1
   skyDriftDegreesPerHour: 1.5
   dayHdri: {fileID: 2800000, guid: a77dd29d1f93a7247b72394083e69606, type: 3}
@@ -214007,6 +214008,20 @@ MonoBehaviour:
   windDirection: 45
   cloudBrightness: 1.2
   nightCloudColor: {r: 0.04, g: 0.05, b: 0.09, a: 1}
+  skyDawn: {fileID: 2800000, guid: 45e4ebf5178d1664dae94fda613586d5, type: 3}
+  skySunrise: {fileID: 2800000, guid: 77c46366945af8d479dd5640ae6d4d21, type: 3}
+  skyMorning: {fileID: 2800000, guid: d2c1ddd77e1b6bc49bd832867bcc26cd, type: 3}
+  skyMidday: {fileID: 2800000, guid: 369ff76d8a77d2349a4485febec3942a, type: 3}
+  skyAfternoon: {fileID: 2800000, guid: 897e21e39172a6b47a5b9fcdcdfa93ca, type: 3}
+  skySunset: {fileID: 2800000, guid: 2c4d236b64c69194db21396aa3ddda0f, type: 3}
+  skyRain: {fileID: 2800000, guid: 3a939ddc8fbaaf14885ef54b279466c1, type: 3}
+  realSunIntensity: 1.9
+  noonSunHeight: 38
+  noonOtherSide: 0
+  realSunSize: 1.1
+  cloudDrift: 1
+  realSkyBrightness: 1
+  colorGrading: 0.7
   controlFog: 1
   dayFog: {r: 0.62, g: 0.72, b: 0.82, a: 1}
   duskFog: {r: 0.85, g: 0.55, b: 0.4, a: 1}
@@ -222300,14 +222315,14 @@ Terrain:
   m_Enabled: 1
   serializedVersion: 6
   m_TerrainData: {fileID: 15600000, guid: 568692f2551b2074ba66053552f639eb, type: 2}
-  m_TreeDistance: 250
+  m_TreeDistance: 754
   m_TreeBillboardDistance: 50
   m_TreeCrossFadeLength: 5
   m_TreeMaximumFullLODCount: 60
-  m_DetailObjectDistance: 70.4
-  m_DetailObjectDensity: 0.809
-  m_HeightmapPixelError: 8
-  m_SplatMapDistance: 250
+  m_DetailObjectDistance: 166
+  m_DetailObjectDensity: 0.896
+  m_HeightmapPixelError: 17.1
+  m_SplatMapDistance: 563
   m_HeightmapMinimumLODSimplification: 0
   m_HeightmapMaximumLOD: 0
   m_ShadowCastingMode: 2
@@ -236100,7 +236115,7 @@ MonoBehaviour:
   reward: 0
   dropoff: {fileID: 0}
   dropoffRadius: 0
-  autoStart: 1
+  autoStart: 0
   startPoint: {fileID: 1073549145}
   introCutscene: {fileID: 0}
   daysCost: 1

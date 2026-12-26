@@ -46,9 +46,10 @@ public class Speedometer : MonoBehaviour
 
     void OnGUI()
     {
-        if (car == null || Cutscene.Active || WorldMap.Active || GameState.Paused) return;
+        if (car == null || Cutscene.Active || WorldMap.Active || GameState.Paused || MissionHUD.Shown <= 0f) return;
         GUI.depth = 1;
         Vector2 screen = GuiKit.Begin();
+        GUI.matrix = GUI.matrix * Matrix4x4.Translate(new Vector3(0f, MissionHUD.Slide(420f), 0f));     // slides in after the opening
 
         if (big == null)
         {

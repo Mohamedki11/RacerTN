@@ -33,17 +33,25 @@ Material:
     - _AlphaClip: 1
     - _BendStart: 0.2
     - _ColorBoost: 1.15
+    - _Crisp: 0.4
     - _Cull: 0
     - _Cutoff: 0.5
+    - _EdgeFade: 0.3
     - _Flutter: 1
     - _FlutterSpeed: 8
+    - _Glow: 1
+    - _LeafFill: 0.2
+    - _OwnShadow: 4
     - _Smoothness: 0.05
     - _Sway: 0.12
     - _SwayHeight: 2.5
+    - _Thin: 0.5
     - _Translucency: 0.35
+    - _Variation: 0.5
     - _VertexAO: 1
+    - _Vivid: 0
     m_Colors:
     - _BaseColor: {r: 1, g: 1, b: 1, a: 1}
-    - _FarColor: {r: 0.613, g: 0.305, b: 0.335, a: 1}
+    - _FarColor: {r: 0.497, g: 0.304, b: 0.314, a: 1}
   m_BuildTextureStacks: []
   m_AllowLocking: 1

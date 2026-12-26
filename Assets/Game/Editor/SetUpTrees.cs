@@ -13,6 +13,11 @@ using UnityEngine.Rendering;
 public static class SetUpTrees
 {
     const string Root = "Assets/Game/OurTrees";
+    const string PlacedFolder = "Assets/Game/TreePrefabs";      // the Tree Builder keeps one "Tree_<Id>.prefab" per tree here
+
+    // A tree is the full 3D model while it is taller than this part of the screen, then it becomes a picture.
+    // Bigger = pictures start closer = faster. (0.12 was the old value, about 80 m for a pine. 0.24 is about 40 m.)
+    const float FullTreeUntil = 0.24f;
 
     [System.Serializable]
     class TreeProfile
@@ -23,6 +28,9 @@ public static class SetUpTrees
         public float flutter = 0.8f, flutterSpeed = 7f, translucency = 0.35f;
         public float leafSmoothness = 0.15f, barkSmoothness = 0.05f;
         public float[] farColor = { 0.3f, 0.45f, 0.25f };
+        public float crisp = 0f, vivid = 0f, glow = 0f, thin = 0f;     // finer twigs far away, livelier colour, softer dark side (0 = off, like the palm)
+        public bool far = false;                               // has <Id>_Far.png + <Id>_FarLight.png (photos from 16 sides)
+        public float farHalfWidth = 3f, farBottom = 0f, farTop = 8f;
         public string kind;     // grass only: WheatGold, WheatGreen, WildGrass
     }
 
@@ -40,6 +48,7 @@ public static class SetUpTrees
             var p = JsonUtility.FromJson<TreeProfile>(File.ReadAllText(jsonPath));
             string dir = Path.GetDirectoryName(jsonPath).Replace('\\', '/');
             log += SetUpOne(p, dir, wind) + "\n";
+            GrassShader(dir + "/" + p.id + "_Leaves.mat", LightGrass);
             var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(dir + "/" + p.id + ".prefab");
             if (prefab == null) continue;
             var r = prefab.GetComponent<MeshRenderer>();
@@ -60,12 +69,50 @@ public static class SetUpTrees
         return result;
     }
 
+    // ------------------------------------------------------------------ light grass (same look, much cheaper to draw)
+
+    const string GrassRoot = "Assets/Game/OurGrass", LightGrass = "RacerTN/Grass", OldGrass = "RacerTN/TreeWind";
+
+    [MenuItem("RacerTN/Trees/Grass: Light (new)")]
+    static void GrassLight() { AllGrass(LightGrass, "The wheat and the grass now use the light shader."); }
+
+    [MenuItem("RacerTN/Trees/Grass: Old (to compare)")]
+    static void GrassOld() { AllGrass(OldGrass, "The wheat and the grass are back on the old shader."); }
+
+    // Only changes the shader of the grass materials. Nothing on the map moves. Also works while playing.
+    static void AllGrass(string shader, string message)
+    {
+        if (!AssetDatabase.IsValidFolder(GrassRoot)) { EditorUtility.DisplayDialog("Grass", "Folder not found: " + GrassRoot, "OK"); return; }
+        if (Shader.Find(shader) == null) { EditorUtility.DisplayDialog("Grass", "Shader " + shader + " not found. Put Grass.shader in your shaders folder first.", "OK"); return; }
+        int n = 0;
+        foreach (string guid in AssetDatabase.FindAssets("t:Material", new[] { GrassRoot }))
+            if (GrassShader(AssetDatabase.GUIDToAssetPath(guid), shader)) n++;
+        AssetDatabase.SaveAssets();
+        Debug.Log("Grass: " + n + " materials use " + shader + ".");
+        if (!Application.isPlaying) EditorUtility.DisplayDialog("Grass", message + "\n(" + n + " materials)", "OK");
+    }
+
+    // The two shaders use the same names, so the picture, colours and wind of the material stay.
+    static bool GrassShader(string path, string shader)
+    {
+        var m = AssetDatabase.LoadAssetAtPath<Material>(path);
+        var s = Shader.Find(shader);
+        if (m == null || s == null || !path.EndsWith("_Leaves.mat")) return false;
+        m.shader = s;
+        m.renderQueue = -1;                                  // let the shader decide when it is drawn
+        m.enableInstancing = true;
+        if (shader == OldGrass) m.EnableKeyword("_ALPHATEST_ON");
+        EditorUtility.SetDirty(m);
+        return true;
+    }
+
     [MenuItem("RacerTN/Trees/Set Up Our Trees")]
     static void SetUpAll()
     {
         if (!AssetDatabase.IsValidFolder(Root)) { EditorUtility.DisplayDialog("Set Up Trees", "Put the tree folders in " + Root + " first.", "OK"); return; }
         string log = SetUpFolder(Root);
-        EditorUtility.DisplayDialog("Set Up Trees", log + "\nNow press Build trees in the Tree Builder: it puts them in their lists by itself.", "OK");
+        log += UpgradePlacedTrees(Root);
+        EditorUtility.DisplayDialog("Set Up Trees", log + "\nYour placed trees are updated. After every Build trees, run this again (it brings back the far pictures).", "OK");
     }
 
     // Used by the Tree Builder too. Returns a short report.
@@ -88,6 +135,121 @@ public static class SetUpTrees
         return log;
     }
 
+    // Gives the trees that already stand on the map their new far version (a picture instead of a trunk with a blob).
+    // Nothing moves: only the inside of the tree prefabs changes.
+    static string UpgradePlacedTrees(string root)
+    {
+        Shader farShader = Shader.Find("RacerTN/TreeFar");
+        if (farShader == null) return "\nFar pictures: shader RacerTN/TreeFar not found, so far trees stay as they were.\n";
+        int done = 0;
+        string missing = "";
+        foreach (string guid in AssetDatabase.FindAssets("", new[] { root }))
+        {
+            string jsonPath = AssetDatabase.GUIDToAssetPath(guid);
+            if (!jsonPath.EndsWith(".tree.json")) continue;
+            var p = JsonUtility.FromJson<TreeProfile>(File.ReadAllText(jsonPath));
+            if (!p.far) continue;
+            string dir = Path.GetDirectoryName(jsonPath).Replace('\\', '/');
+            string placed = PlacedFolder + "/Tree_" + p.id + ".prefab";
+            if (AssetDatabase.LoadAssetAtPath<GameObject>(placed) == null) { missing += " " + p.id; continue; }
+            if (UpgradeOne(p, dir, placed, farShader)) done++;
+        }
+        AssetDatabase.SaveAssets();
+        foreach (var t in Object.FindObjectsByType<Terrain>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+            if (t.terrainData != null) t.terrainData.RefreshPrototypes();      // trees painted on the terrain take the new version too
+        string log = "\nFar pictures: " + done + " kinds of trees on the map.\n";
+        if (missing != "") log += "Not on the map yet (they come with Build trees):" + missing + "\n";
+        Debug.Log(log);
+        return log;
+    }
+
+    static bool UpgradeOne(TreeProfile p, string dir, string placedPath, Shader farShader)
+    {
+        string picPath = dir + "/" + p.id + "_Far.png", lightPath = dir + "/" + p.id + "_FarLight.png";
+        if (!File.Exists(picPath) || !File.Exists(lightPath)) { Debug.LogWarning("Set Up Trees: " + p.id + " has no far pictures."); return false; }
+
+        var pi = AssetImporter.GetAtPath(picPath) as TextureImporter;
+        if (pi != null && (!pi.mipMapsPreserveCoverage || pi.wrapMode != TextureWrapMode.Clamp))
+        {
+            pi.alphaIsTransparency = true;
+            pi.wrapMode = TextureWrapMode.Clamp;
+            pi.mipmapEnabled = true;
+            pi.mipMapsPreserveCoverage = true;
+            pi.alphaTestReferenceValue = 0.5f;
+            pi.maxTextureSize = 2048;
+            pi.SaveAndReimport();
+        }
+        var ni = AssetImporter.GetAtPath(lightPath) as TextureImporter;
+        if (ni != null && (ni.sRGBTexture || ni.wrapMode != TextureWrapMode.Clamp))
+        {
+            ni.sRGBTexture = false;            // directions, not colours (alpha = leaf or wood)
+            ni.alphaIsTransparency = false;
+            ni.wrapMode = TextureWrapMode.Clamp;
+            ni.mipmapEnabled = true;
+            ni.maxTextureSize = 1024;
+            ni.SaveAndReimport();
+        }
+
+        var mat = GetMat(dir + "/" + p.id + "_Far.mat", farShader);
+        mat.SetTexture("_BaseMap", AssetDatabase.LoadAssetAtPath<Texture2D>(picPath));
+        mat.SetTexture("_LightMap", AssetDatabase.LoadAssetAtPath<Texture2D>(lightPath));
+        mat.SetFloat("_Glow", p.glow);
+        mat.SetFloat("_Translucency", p.translucency);
+        mat.enableInstancing = true;
+        EditorUtility.SetDirty(mat);
+
+        // one flat picture: 2 triangles
+        string meshPath = dir + "/" + p.id + "_FarMesh.asset";
+        var mesh = AssetDatabase.LoadAssetAtPath<Mesh>(meshPath);
+        bool isNew = mesh == null;
+        if (isNew) mesh = new Mesh();
+        mesh.Clear();
+        mesh.name = p.id + "_Far";
+        float w = p.farHalfWidth, y0 = p.farBottom, y1 = p.farTop;
+        const float pad = 10f / 512f;          // the empty border around each photo
+        mesh.vertices = new[] { new Vector3(-w, y0, 0f), new Vector3(w, y0, 0f), new Vector3(w, y1, 0f), new Vector3(-w, y1, 0f) };
+        mesh.uv = new[] { new Vector2(pad, pad), new Vector2(1f - pad, pad), new Vector2(1f - pad, 1f - pad), new Vector2(pad, 1f - pad) };
+        mesh.normals = new[] { Vector3.up, Vector3.up, Vector3.up, Vector3.up };
+        mesh.triangles = new[] { 0, 2, 1, 0, 3, 2 };
+        mesh.bounds = new Bounds(new Vector3(0f, (y0 + y1) * 0.5f, 0f), new Vector3(w * 2f, y1 - y0, w * 2f));   // it turns, so it needs room all around
+        if (isNew) AssetDatabase.CreateAsset(mesh, meshPath); else EditorUtility.SetDirty(mesh);
+
+        var go = PrefabUtility.LoadPrefabContents(placedPath);
+        try
+        {
+            var group = go.GetComponent<LODGroup>();
+            if (group == null) { Debug.LogWarning("Set Up Trees: " + placedPath + " has no LODGroup, skipped."); return false; }
+            LOD[] lods = group.GetLODs();
+            if (lods.Length < 2) { Debug.LogWarning("Set Up Trees: " + placedPath + " has no far version, skipped."); return false; }
+
+            Transform far = go.transform.Find("Far");
+            if (far == null) { far = new GameObject("Far").transform; far.SetParent(go.transform, false); }
+            for (int i = far.childCount - 1; i >= 0; i--) Object.DestroyImmediate(far.GetChild(i).gameObject);
+
+            var pic = new GameObject("Picture");
+            pic.transform.SetParent(far, false);
+            pic.AddComponent<MeshFilter>().sharedMesh = mesh;
+            var r = pic.AddComponent<MeshRenderer>();
+            r.sharedMaterial = mat;
+            r.shadowCastingMode = ShadowCastingMode.Off;
+            r.receiveShadows = false;
+            r.lightProbeUsage = LightProbeUsage.Off;
+            r.reflectionProbeUsage = ReflectionProbeUsage.Off;
+
+            // the invisible shapes that make the soft shadow are kept for the far tree too, so the shadow doesn't jump
+            var farList = new List<Renderer> { r };
+            foreach (var n in lods[0].renderers)
+                if (n != null && n.shadowCastingMode == ShadowCastingMode.ShadowsOnly) farList.Add(n);
+
+            float gone = Mathf.Clamp(lods[lods.Length - 1].screenRelativeTransitionHeight, 0.001f, FullTreeUntil - 0.05f);
+            group.SetLODs(new[] { new LOD(FullTreeUntil, lods[0].renderers), new LOD(gone, farList.ToArray()) });
+            group.RecalculateBounds();
+            PrefabUtility.SaveAsPrefabAsset(go, placedPath);
+        }
+        finally { PrefabUtility.UnloadPrefabContents(go); }
+        return true;
+    }
+
     // The model the Tree Builder should use for a tree folder (prefab if there is one, else the .obj).
     public static GameObject ModelFor(string dir, string id)
     {
@@ -107,18 +269,18 @@ public static class SetUpTrees
 
         // pictures
         var li = AssetImporter.GetAtPath(leafPath) as TextureImporter;
-        if (li != null && (!li.alphaIsTransparency || !li.mipMapsPreserveCoverage || li.wrapMode != TextureWrapMode.Clamp))
+        if (li != null && (!li.alphaIsTransparency || !li.mipMapsPreserveCoverage || li.wrapMode != TextureWrapMode.Clamp || li.maxTextureSize != 4096))
         {
             li.alphaIsTransparency = true;
             li.wrapMode = TextureWrapMode.Clamp;
             li.mipmapEnabled = true;
             li.mipMapsPreserveCoverage = true;     // leaves don't get thinner far away
             li.alphaTestReferenceValue = 0.5f;
-            li.maxTextureSize = 2048;
+            li.maxTextureSize = 4096;              // the scanned trees have 4K leaf pictures (smaller pictures stay as they are)
             li.SaveAndReimport();
         }
         var bi = AssetImporter.GetAtPath(barkPath) as TextureImporter;
-        if (bi != null && bi.wrapMode != TextureWrapMode.Repeat) { bi.wrapMode = TextureWrapMode.Repeat; bi.maxTextureSize = 1024; bi.SaveAndReimport(); }
+        if (bi != null && (bi.wrapMode != TextureWrapMode.Repeat || bi.maxTextureSize != 2048)) { bi.wrapMode = TextureWrapMode.Repeat; bi.maxTextureSize = 2048; bi.SaveAndReimport(); }
 
         // materials (same sway on bark and leaves so the leaves stay attached to the branches)
         bool hasBark = File.Exists(barkPath);              // grass has no bark
@@ -131,6 +293,8 @@ public static class SetUpTrees
             m.SetFloat("_BendStart", p.bendStart);
             m.SetFloat("_FlutterSpeed", p.flutterSpeed);
             m.SetFloat("_VertexAO", ours ? 1f : 0f);
+            m.SetFloat("_Glow", p.glow);
+            m.SetFloat("_Thin", p.thin);
             m.SetColor("_BaseColor", Color.white);
             m.enableInstancing = true;
         }
@@ -148,6 +312,8 @@ public static class SetUpTrees
         leaves.SetTexture("_BaseMap", AssetDatabase.LoadAssetAtPath<Texture2D>(leafPath));
         leaves.SetFloat("_Smoothness", p.leafSmoothness);
         leaves.SetFloat("_Flutter", p.flutter);
+        leaves.SetFloat("_Crisp", p.crisp);
+        leaves.SetFloat("_Vivid", p.vivid);
         leaves.SetFloat("_Translucency", p.translucency);
         leaves.SetFloat("_Cull", 0f);                       // both sides
         leaves.SetFloat("_AlphaClip", 1f); leaves.EnableKeyword("_ALPHATEST_ON");

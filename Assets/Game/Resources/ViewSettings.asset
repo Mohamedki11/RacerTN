@@ -1,0 +1,30 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1ff9c6af684f52c4e89a2d96a8373dbc, type: 3}
+  m_Name: ViewSettings
+  m_EditorClassIdentifier: Assembly-CSharp::ViewSettings
+  preset: 0
+  trees3D: 143.4
+  treesVisible: 754
+  grassDistance: 166
+  grassAmount: 0.896
+  shadowDistance: 165
+  shadowSteps: 3
+  groundTextures: 563
+  groundSimplify: 17.1
+  worldDistance: 7479
+  sharpness: 1
+  showFps: 1
+  fpsSize: 64
+  saveFpsLog: 1
+  lastPreset: 0
+  mine: []

@@ -1,6 +1,12 @@
 Shader "RacerTN/Ocean"
 {
     // Same properties as before (your material keeps its values) plus a few new ones at the bottom.
+    // Version 5 (real sea):
+    //  - long waves are gentle and short waves are steep, like a real sea (before, the long ones were tilted
+    //    mirrors that made wide light and dark stripes)
+    //  - ripples too small to see far away still count: they darken and soften the mirror instead of vanishing
+    //  - the edge of the water moves up and down the sand, with thin lacy foam and wet dark sand under it
+    //  - water colour: clear over sand, turquoise, then deep blue, with slow darker patches (wind, sea grass)
     // Version 4:
     //  - reflects a fresh picture of the real sky (from SeaReflection.cs), so sunsets and clouds show in the water
     //  - haze at the horizon, so the sea melts into the sky instead of reflecting the trees in the sky photo
@@ -53,6 +59,12 @@ Shader "RacerTN/Ocean"
         _ReflectionStrength ("Reflection Strength", Range(0, 1.5)) = 1
         _HorizonHaze ("Horizon Haze", Range(0, 1)) = 0.7
         _WaveVariety ("Calm And Rough Patches", Range(0, 1)) = 0.6
+
+        [Header(Version 5)]
+        _SeaRoughness ("Sea Roughness (0 calm, 1 windy)", Range(0, 1)) = 0.35
+        _ShoreMove ("Water Moving On The Sand (m)", Range(0, 0.4)) = 0.12
+        _DeepPatches ("Darker Patches In The Water", Range(0, 1)) = 0.45
+        _ColorStrength ("Water Colour Strength", Range(0.3, 2)) = 1
     }
     SubShader
     {
@@ -107,6 +119,10 @@ Shader "RacerTN/Ocean"
                 half _ReflectionStrength;
                 half _HorizonHaze;
                 half _WaveVariety;
+                half _SeaRoughness;
+                half _ShoreMove;
+                half _DeepPatches;
+                half _ColorStrength;
             CBUFFER_END
 
             TEXTURE2D(_NormalMap);
@@ -215,29 +231,36 @@ Shader "RacerTN/Ocean"
                 return float2(ValueNoise(p + float2(e, 0)) - n, ValueNoise(p + float2(0, e)) - n) / e;
             }
 
-            // Eight travelling waves. Directions step by the golden angle and lengths shrink unevenly,
-            // so they never line up into a grid. Each wave fades out when it gets smaller than ~10 pixels.
-            float2 WaveSlope(float2 pos, float t, float footprint)
+            // Nine travelling waves, long to short. Real seas: long waves are flat, short ones are steep.
+            // Directions spread around the wind (never a grid). A wave smaller than a few pixels is not drawn;
+            // its steepness goes into 'lost' instead, so the far sea stays rough without flickering.
+            float2 WaveSlope(float2 pos, float t, float footprint, out float lost)
             {
                 float2 slope = float2(0, 0);
-                // Wind is uneven: some patches are rougher, some calmer. Even and odd waves follow
-                // different patches, so the main direction changes from place to place.
-                float m1 = ValueNoise(pos / 170.0 + float2(11.3, 4.7) + t * 0.004) * 1.6 + 0.2;
-                float m2 = ValueNoise(pos / 95.0 - float2(7.1, 2.9) - t * 0.006) * 1.6 + 0.2;
-                float L = _WaveLength;
-                float angle = 0.4;
+                lost = 0.0;
+                float m1 = ValueNoise(pos / 210.0 + float2(11.3, 4.7) + t * 0.004) * 1.3 + 0.35;
+                float m2 = ValueNoise(pos / 83.0 - float2(7.1, 2.9) - t * 0.006) * 1.3 + 0.35;
+                // bend the wave lines a little, so they are never ruler-straight
+                pos += (float2(ValueNoise(pos / 31.0), ValueNoise(pos / 31.0 + 57.0)) - 0.5) * 9.0;
+                float L = _WaveLength * 0.55;
+                float wind = radians(_SwellAngle);
+                float steep = lerp(0.35, 1.25, _SeaRoughness);
                 [unroll]
-                for (int i = 0; i < 8; i++)
+                for (int i = 0; i < 9; i++)
                 {
+                    float fi = (float)i;
                     float k = 6.2831853 / L;
                     float w = sqrt(9.81 * k);
+                    float side = frac(fi * 0.618034 + 0.13) * 2.0 - 1.0;            // -1..1, spread evenly
+                    float angle = wind + side * lerp(0.5, 1.5, fi / 8.0);           // short waves run in more directions
                     float2 dir = float2(cos(angle), sin(angle));
-                    float phase = k * dot(dir, pos) - w * t + i * 1.7;
-                    float aa = saturate(L / (footprint * 10.0) - 1.0);
-                    float amp = _WaveSlope * pow(0.8, i) * aa * lerp(1.0, (i % 2 == 0) ? m1 : m2, _WaveVariety);
-                    slope += dir * (amp * cos(phase));
-                    L *= 0.69 + 0.06 * sin(i * 3.1);
-                    angle += 2.39996;
+                    float phase = k * dot(dir, pos) - w * t + fi * 1.7;
+                    float seen = saturate(L / (footprint * 5.0) - 0.6);
+                    float amp = steep * lerp(0.018, 0.085, saturate(fi / 5.0)) * lerp(1.0, (i % 2 == 0) ? m1 : m2, _WaveVariety);
+                    float c = cos(phase);
+                    slope += dir * (amp * seen * (c + 0.35 * cos(2.0 * phase)));    // slightly sharper tops than bottoms
+                    lost += amp * amp * 0.5 * (1.0 - seen * seen);
+                    L *= 0.62 + 0.05 * sin(fi * 3.1);
                 }
                 return slope;
             }
@@ -270,18 +293,21 @@ Shader "RacerTN/Ocean"
 
                 // Metres covered by one pixel here: used to calm everything far away
                 float footprint = max(length(ddx(IN.positionWS.xz)), length(ddy(IN.positionWS.xz)));
-                float far = saturate(footprint * 0.6);
+                float farAway = saturate(footprint * 0.6);
 
                 // Normal: big waves + small ripples
                 float2 swellSlope; float crestPx;
                 Swell(pos, t, swellSlope, crestPx);
-                float2 slope = WaveSlope(pos, t, footprint) + swellSlope * saturate(1.0 - camDist / (_SwellLength * 40.0));
+                float lost;
+                float2 slope = WaveSlope(pos, t, footprint, lost) + swellSlope * 0.6 * saturate(1.0 - camDist / (_SwellLength * 40.0));
                 float rippleFade = saturate(_RippleSize / (footprint * 12.0) - 1.0);
                 float2 rp = pos / _RippleSize;
                 float2 ripple = NoiseGrad(rp + float2(t * 0.35, t * 0.2)) * 0.6
                               + NoiseGrad(rp * 2.3 - float2(t * 0.3, -t * 0.45)) * 0.4;
-                slope += ripple * (_RippleStrength * rippleFade);
-                slope += TextureSlope(pos, t);
+                slope += ripple * (_RippleStrength * 0.6 * rippleFade);
+                float texFade = saturate(1.2 - footprint * 1.5);
+                slope += TextureSlope(pos, t) * 0.55 * texFade;
+                lost += 0.0016 + 0.004 * _SeaRoughness + 0.006 * _NormalStrength * (1.0 - texFade);
 
                 // Top-down cameras (the minimap) see calm water, without sun squiggles
                 bool topDown = unity_OrthoParams.w > 0.5;
@@ -307,20 +333,29 @@ Shader "RacerTN/Ocean"
                 Light sun = GetMainLight();
                 float daylight = lerp(0.3, 1.0, saturate(sun.direction.y * 2.0));
                 float shallowAmount = exp(-colorDepth * _Absorption);
-                half3 tint = lerp(_DeepColor.rgb, _ShallowColor.rgb, shallowAmount) * daylight;
+                float patches = ValueNoise(pos / 60.0 + 3.7) * 0.6 + ValueNoise(pos / 23.0 - 9.1) * 0.4;
+                patches = smoothstep(0.38, 0.72, patches) * _DeepPatches;
+                shallowAmount *= 1.0 - patches * 0.55;
+                half3 tint = lerp(_DeepColor.rgb, _ShallowColor.rgb * 0.62, shallowAmount) * (daylight * _ColorStrength) * (1.0 - patches * 0.25);
 
-                half3 seabed = SampleSceneColor(uv + N.xz * _Refraction * (1.0 - far));
-                float causticFade = (1.0 - far) * exp(-depth * 0.35) * saturate(depth * 4.0);
+                half3 seabed = SampleSceneColor(uv + N.xz * _Refraction * (1.0 - farAway) * saturate(depth * 2.0));
+                seabed *= lerp(0.62, 1.0, saturate(depth * 1.2));                 // wet sand is darker right at the edge
+                float causticFade = (1.0 - farAway) * exp(-depth * 0.35) * saturate(depth * 4.0);
                 float caust = Caustic(scenePos.xz / _CausticSize, t) * causticFade;
-                seabed += sun.color * (caust * _Caustics * daylight);
+                seabed += sun.color * (caust * _Caustics * 0.45 * daylight);
                 float clarity = exp(-colorDepth / max(0.1, _ClearDepth)) * (1.0 - openSea);
                 half3 body = lerp(tint, seabed * lerp(half3(1, 1, 1), tint * 1.6, 1.0 - clarity), clarity);
 
                 // Sky reflection
-                float fres = 0.02 + 0.98 * pow(1.0 - saturate(dot(N, V)), 5.0);
+                // Mirror strength of a rough sea: the ripples we can't see still face us, so far water stays blue
+                // instead of turning into a pale mirror.
+                float sigma = sqrt(max(lost, 0.0));
+                float nv = saturate(dot(N, V));
+                float fres = 0.02 + 0.98 * pow(1.0 - nv, 5.0 * exp(-2.69 * sigma)) / (1.0 + 22.7 * pow(sigma, 1.5));
                 float3 R = reflect(-V, N);
-                R.y = abs(R.y);
-                float lod = (1.0 - _Sharpness) * 6.0 + far * 2.0;
+                R.y = abs(R.y) + sigma * 1.3;                                       // tilted ripples mirror higher sky
+                R = normalize(R);
+                float lod = (1.0 - _Sharpness) * 6.0 + saturate(sigma * 8.0) * 3.0;
                 half3 sky;
                 if (_SeaReflectionOn > 0.5)
                     sky = DecodeHDREnvironment(SAMPLE_TEXTURECUBE_LOD(_SeaReflection, sampler_SeaReflection, R, lod), _SeaReflection_HDR);
@@ -333,37 +368,53 @@ Shader "RacerTN/Ocean"
                 // Sun glitter: sharp up close, softer and dimmer far away (no sparkling dots)
                 float3 H = normalize(sun.direction + V);
                 float ndh = saturate(dot(N, H));
-                float specPow = lerp(900.0, 120.0, far);
-                float spec = (pow(ndh, specPow) * lerp(1.0, 0.35, far) + pow(ndh, 60.0) * 0.1) * _SunGlitter;
+                // the more hidden ripples, the wider and softer the path of light
+                float specPow = clamp(1.0 / max(lost * 2.2, 0.0006), 18.0, 900.0);
+                float spec = pow(ndh, specPow) * sqrt(specPow) * 0.024 * _SunGlitter * (0.25 + 0.75 * saturate(sun.direction.y * 4.0 + 0.2));
                 half3 glitter = sun.color * spec * (topDown ? 0.0 : 1.0);
 
-                // Shore foam: patchy up close, a soft band far away
-                float foamBand = (1.0 - smoothstep(0.0, _FoamWidth, depth)) * (1.0 - openSea);
+                // The edge of the water slides up and down the sand, not everywhere at the same time
                 float2 fp = pos / _FoamSize;
                 float n = ValueNoise(fp + float2(t * 0.12, -t * 0.08)) * 0.6
                         + ValueNoise(fp * 2.4 - float2(t * 0.15, t * 0.1)) * 0.4;
-                float patchy = smoothstep(0.35, 0.7, n);
-                float pulse = 0.5 + 0.5 * sin(t * 0.8 + depth * 5.0);
-                float foam = foamBand * lerp(patchy, 0.55, far) * _FoamAmount * (0.75 + 0.25 * pulse);
+                float along = ValueNoise(pos / 17.0) * 6.2831853;
+                float swash = sin(t * 0.75 + along);
+                float edge = depth - _ShoreMove * (0.5 + 0.5 * swash) * (1.0 - openSea);
+
+                // Lace: a net of thin foam lines, like real foam that breaks up
+                float2 lp = pos * 1.9 + (n - 0.5) * 1.6;
+                float net1 = abs(ValueNoise(lp + float2(t * 0.10, 0.0)) * 2.0 - 1.0);
+                float net2 = abs(ValueNoise(lp * 2.1 - float2(0.0, t * 0.13)) * 2.0 - 1.0);
+                float lace = 1.0 - smoothstep(0.05, 0.42, min(net1, net2 * 1.25));
+                float patchy = lerp(lace, 0.4, farAway);
+
+                // thin bright line at the very edge, then lace that fades into deeper water
+                float nearShore = 1.0 - openSea;
+                float line0 = (1.0 - smoothstep(0.0, 0.07, abs(edge - 0.03))) * smoothstep(0.25, 0.6, n + 0.15);
+                float band = (1.0 - smoothstep(0.0, _FoamWidth * 0.8, edge)) * smoothstep(0.0, 0.04, edge);
+                float foam = nearShore * _FoamAmount * (line0 * 0.8 + band * patchy * (0.55 + 0.45 * swash));
 
                 // Light shining through the tops of the waves (strong when looking toward the sun)
                 float toSun = pow(saturate(dot(-V, -sun.direction) * 0.5 + 0.5), 4.0);
-                float through = toSun * IN.crest * IN.crest * _Translucency * daylight * (1.0 - far * 0.7);
-                body += _ShallowColor.rgb * through * 0.6;
+                float through = toSun * IN.crest * IN.crest * _Translucency * daylight * (1.0 - farAway * 0.7);
+                body += _ShallowColor.rgb * through * 0.25;
 
-                // Lines of foam rolling toward the beach
-                float shoreBand = (1.0 - smoothstep(0.0, _FoamWidth * 4.0, depth)) * (1.0 - openSea);
-                float lines = smoothstep(0.82, 1.0, sin(depth * 3.0 - t * 1.4 + n * 2.0) * 0.5 + 0.5);
-                foam += shoreBand * lines * patchy * _ShoreWaves * (1.0 - far);
+                // Small waves rolling in: a broken white line with lace behind it
+                float shoreBand = smoothstep(0.1, 0.5, depth) * (1.0 - smoothstep(_FoamWidth * 1.5, _FoamWidth * 4.0, depth)) * nearShore;
+                float roll = frac(depth * 0.55 + t * 0.10 + n * 0.35 + along * 0.08);
+                float crestLine = smoothstep(0.80, 0.97, roll) * (1.0 - smoothstep(0.97, 1.0, roll));
+                float behind = smoothstep(0.45, 0.95, roll) * lace * 0.35;
+                foam += shoreBand * (crestLine * smoothstep(0.42, 0.62, n) + behind) * _ShoreWaves * (1.0 - farAway * 0.6);
 
                 // A little white foam on the highest swells
-                foam += smoothstep(0.82, 1.0, IN.crest) * patchy * _Whitecaps * (1.0 - far);
+                foam += smoothstep(0.82, 1.0, IN.crest) * lace * smoothstep(0.55, 0.75, n) * _Whitecaps * (1.0 - farAway);
 
                 half3 col = body * (1.0 - fres) + sky * fres + glitter;
-                col = lerp(col, half3(0.95, 0.97, 0.97), saturate(foam));
+                half3 foamColor = half3(0.86, 0.89, 0.90) * (sun.color * 0.45 * saturate(sun.direction.y * 1.5 + 0.25) + unity_FogColor.rgb * 0.5);   // foam is lit like everything else (dark at night)
+                col = lerp(col, min(foamColor, 1.1), saturate(foam) * 0.9);
                 col = MixFog(col, IN.fogFactor);
 
-                float alpha = saturate(max(max(colorDepth, depth) * 3.0, foam));
+                float alpha = saturate(max(max(edge * 9.0, openSea * 3.0), foam));     // soft edge on the sand
                 return half4(col, alpha);
             }
             ENDHLSL

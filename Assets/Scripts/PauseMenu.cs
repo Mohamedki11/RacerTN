@@ -9,6 +9,7 @@ public class PauseMenu : MonoBehaviour
 {
     bool open;
     bool choosingCar;                                  // the "Change car" page
+    bool graphics;                                     // the "Graphics" page
 
     void Start() => GameState.SetPaused(false);   // make sure we always start unpaused
 
@@ -20,6 +21,7 @@ public class PauseMenu : MonoBehaviour
         if (k.pKey.wasPressedThisFrame || k.escapeKey.wasPressedThisFrame)
         {
             if (open && choosingCar) choosingCar = false;   // back to the first page
+            else if (open && graphics) CloseGraphics();
             else if (open) Resume();
             else if (!GameState.Paused) Open();    // ignore if the result screen is showing
         }
@@ -28,8 +30,14 @@ public class PauseMenu : MonoBehaviour
     void Open()
     {
         open = true;
-        choosingCar = false;
+        choosingCar = graphics = false;
         GameState.SetPaused(true, true);
+    }
+
+    void CloseGraphics()
+    {
+        graphics = false;
+        SettingsManager.Save();
     }
 
     void Resume()
@@ -43,6 +51,15 @@ public class PauseMenu : MonoBehaviour
         if (!open) return;
         GUI.depth = -10;                                   // draw on top of the HUD
         Vector2 screen = GuiKit.Begin();
+
+        if (graphics)                                      // on the right, the game stays visible so you see every change
+        {
+            var side = new Rect(screen.x - GraphicsMenu.Width - 60f, 0f, GraphicsMenu.Width + 60f, screen.y);
+            GuiKit.Dim(side, 0.78f);
+            if (GraphicsMenu.Draw(screen, side.x + 30f)) CloseGraphics();
+            GuiKit.End();
+            return;
+        }
 
         GuiKit.Dim(new Rect(0, 0, screen.x, screen.y), 0.65f);
 
@@ -72,14 +89,17 @@ public class PauseMenu : MonoBehaviour
         if (GuiKit.Button(new Rect(x, 580, 400, 70), "Change car", garage != null && garage.Count > 1))
             choosingCar = true;
 
-        if (GuiKit.Button(new Rect(x, 670, 400, 70), "Quit to Menu"))
+        if (GuiKit.Button(new Rect(x, 670, 400, 70), "Graphics", ViewSettings.Current != null))
+            graphics = true;
+
+        if (GuiKit.Button(new Rect(x, 760, 400, 70), "Quit to Menu"))
         {
             open = false;                              // hide this menu while the screen fades
             SaveSystem.Save();
             SceneLoader.Load(SceneLoader.MenuScene);   // the loader un-pauses the game by itself
         }
 
-        if (GuiKit.Button(new Rect(x, 760, 400, 70), "Quit to Desktop"))
+        if (GuiKit.Button(new Rect(x, 850, 400, 70), "Quit to Desktop"))
         {
             GameState.SetPaused(false);
 #if UNITY_EDITOR

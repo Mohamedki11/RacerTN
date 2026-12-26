@@ -184,6 +184,7 @@ public class RouteGuide : MonoBehaviour
 
         bool active = show && (mission || hasWaypoint);
         worldLine.gameObject.SetActive(active);
+        worldLine.enabled = MissionHUD.Shown > 0.5f;          // not in the clean opening of the story
         mapLine.gameObject.SetActive(active);
         if (!active) { lastDest = null; RouteLength = 0f; return; }
         if (fancyLine && player != null) mat.SetVector("_FadeCenter", player.position);

@@ -3,7 +3,7 @@ using UnityEngine.InputSystem;
 
 /// <summary>
 /// The title screen. Put on an empty GameObject called "Menu" in the MainMenu scene.
-/// Pages: Main, New Game confirmation, Settings, Controls, Credits.
+/// Pages: Main, New Game confirmation, Settings, Graphics, Controls, Credits.
 /// Uses GuiKit, so it looks like your pause menu.
 /// </summary>
 public class MainMenu : MonoBehaviour
@@ -29,7 +29,7 @@ public class MainMenu : MonoBehaviour
         "Gravel: mpuffenbarger    Engine: milankovanda  (Freesound)\n" +
         "Wind: dragon-studio    Diesel: freesound_community  (Pixabay)";
 
-    enum Page { Main, ConfirmNew, Settings, Controls, Credits }
+    enum Page { Main, ConfirmNew, Settings, Graphics, Controls, Credits }
 
     static readonly Color Gold = new Color(1f, 0.85f, 0.3f);
     static readonly Color Grey = new Color(0.85f, 0.85f, 0.85f);
@@ -77,8 +77,8 @@ public class MainMenu : MonoBehaviour
 
     void GoBack()
     {
-        if (page == Page.Settings) SettingsManager.Save();
-        page = Page.Main;
+        if (page == Page.Settings || page == Page.Graphics) SettingsManager.Save();
+        page = page == Page.Graphics ? Page.Settings : Page.Main;
     }
 
     void StartGame(StartMode mode)
@@ -115,6 +115,7 @@ public class MainMenu : MonoBehaviour
             case Page.Main: DrawMain(s); break;
             case Page.ConfirmNew: DrawConfirm(s); break;
             case Page.Settings: DrawSettings(s); break;
+            case Page.Graphics: if (GraphicsMenu.Draw(s, s.x / 2f - GraphicsMenu.Width / 2f)) GoBack(); break;
             case Page.Controls: DrawControls(s); break;
             case Page.Credits: DrawCredits(s); break;
         }
@@ -205,15 +206,8 @@ public class MainMenu : MonoBehaviour
         float ambience = Slider(cx, 500f, "Ambience volume", SettingsManager.Ambience);
         if (!Mathf.Approximately(ambience, SettingsManager.Ambience)) SettingsManager.Ambience = ambience;
 
-        // Quality: < name >
-        string[] names = QualitySettings.names;
-        int q = Mathf.Clamp(SettingsManager.Quality, 0, names.Length - 1);
-        GuiKit.Text(new Rect(cx - 450f, 590f, 450f, 60f), "Quality", 34, Color.white, TextAnchor.MiddleLeft);
-        if (GuiKit.Button(new Rect(cx + 20f, 590f, 70f, 60f), "<"))
-            SettingsManager.Quality = (q - 1 + names.Length) % names.Length;
-        GuiKit.Text(new Rect(cx + 100f, 590f, 240f, 60f), names[q], 32, Gold);
-        if (GuiKit.Button(new Rect(cx + 350f, 590f, 70f, 60f), ">"))
-            SettingsManager.Quality = (q + 1) % names.Length;
+        // Low / Medium / High / Super High / Custom, on its own page
+        if (GuiKit.Button(new Rect(cx - 200f, 600f, 400f, 70f), "Graphics", ViewSettings.Current != null)) page = Page.Graphics;
 
         // Fullscreen
         if (GuiKit.Button(new Rect(cx - 200f, 690f, 400f, 70f),

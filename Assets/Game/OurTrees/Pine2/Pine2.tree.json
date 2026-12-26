@@ -1,0 +1,28 @@
+{
+  "id": "Pine2",
+  "lists": [
+    "forest"
+  ],
+  "collider": true,
+  "sway": 0.3,
+  "swayHeight": 10.0,
+  "bendStart": 3.0,
+  "flutter": 0.5,
+  "flutterSpeed": 6.0,
+  "translucency": 0.2,
+  "leafSmoothness": 0.05,
+  "barkSmoothness": 0.02,
+  "farColor": [
+    0.24,
+    0.299,
+    0.18
+  ],
+  "crisp": 0.4,
+  "vivid": 0.0,
+  "glow": 1.0,
+  "thin": 0.5,
+  "farHalfWidth": 3.387,
+  "farBottom": -0.12,
+  "farTop": 13.441,
+  "far": true
+}

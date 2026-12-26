@@ -13,12 +13,53 @@ public class MissionHUD : MonoBehaviour
     [SerializeField] Corner minimapCorner = Corner.BottomLeft;
     [SerializeField] float minimapSize = 260f;
     [SerializeField] float margin = 30f;
+    [Tooltip("The story opens with a clean picture: this many seconds of Mission 1 without map, money, speed, light beam and route line. Then they slide in. 0 = off.")]
+    [SerializeField] float cleanOpeningSeconds = 12f;
+
+    /// <summary>0 = the clean picture of the opening, 1 = everything is on the screen. Speedometer, light beam and route line read it.</summary>
+    public static float Shown { get; private set; } = 1f;
+
+    bool opening;
+    float openingTime;
+    MissionState lastState = MissionState.Idle;
 
     static readonly Color Gold = new Color(1f, 0.85f, 0.3f);
+
+    void Awake() => Shown = 1f;
+    void OnDestroy() => Shown = 1f;
+
+    /// <summary>How far an element still has to slide, for something that comes in from 'distance' away.</summary>
+    public static float Slide(float distance)
+    {
+        float rest = 1f - Shown;
+        return distance * rest * rest * rest;
+    }
+
+    // Mission 1 from its first leg: nothing on the screen for some seconds. A restart from a checkpoint or a later leg starts normally.
+    void UpdateOpening(MissionManager m)
+    {
+        MissionState state = m != null ? m.State : MissionState.Idle;
+        if (state == MissionState.Active && lastState != MissionState.Active && cleanOpeningSeconds > 0f &&
+            m.Current != null && m.Current.storyOrder == 1 && m.StopIndex == 0)
+        {
+            opening = true;
+            openingTime = 0f;
+            Shown = 0f;
+        }
+        lastState = state;
+
+        if (opening)
+        {
+            if (!ScreenFader.Blocking && !GameState.Paused) openingTime += Time.deltaTime;    // counts from when the picture opens
+            if (openingTime >= cleanOpeningSeconds || state != MissionState.Active) opening = false;
+        }
+        Shown = opening ? 0f : Mathf.MoveTowards(Shown, 1f, Time.unscaledDeltaTime / 1.6f);
+    }
 
     void Update()
     {
         var m = MissionManager.Instance;
+        UpdateOpening(m);
         var k = Keyboard.current;
         if (m == null || k == null || !m.IsFinished) return;
 
@@ -33,13 +74,20 @@ public class MissionHUD : MonoBehaviour
         GUI.depth = 0;
         Vector2 screen = GuiKit.Begin();
         var m = MissionManager.Instance;
+        still = GUI.matrix;
 
         // Money (top right)
-        GuiKit.Text(new Rect(screen.x - 330, 20, 300, 50), GameState.Money + " DT", 36, Gold, TextAnchor.MiddleRight);
-        if (m != null) { DrawStory(screen, m); DrawPay(screen, m); }
+        if (Shown > 0f)
+        {
+            Move(-Slide(260f));
+            GuiKit.Text(new Rect(screen.x - 330, 20, 300, 50), GameState.Money + " DT", 36, Gold, TextAnchor.MiddleRight);
+            if (m != null) DrawStory(screen, m);
+            Move(Slide(420f));
+            DrawMinimap(screen);
+            Move(0f);
+        }
+        if (m != null) DrawPay(screen, m);
         PhoneMessage.Draw(screen);
-
-        DrawMinimap(screen);
 
         if (m != null)
         {
@@ -50,6 +98,11 @@ public class MissionHUD : MonoBehaviour
 
         GuiKit.End();
     }
+
+    Matrix4x4 still;
+
+    // Everything drawn after this is this much lower (or higher) on the screen
+    void Move(float down) => GUI.matrix = still * Matrix4x4.Translate(new Vector3(0f, down, 0f));
 
     void DrawMinimap(Vector2 screen)
     {
@@ -88,6 +141,23 @@ public class MissionHUD : MonoBehaviour
 
     void DrawActive(Vector2 screen, MissionManager m)
     {
+        // Tutorial / help line of this leg. Also in the clean opening: a new player must know the keys.
+        if (!string.IsNullOrEmpty(m.CurrentHint))
+        {
+            // at the very bottom, under the subtitles, between the minimap and the speedometer
+            var hr = new Rect(screen.x / 2 - 420, 1004, 840, 38);
+            GuiKit.Dim(hr, 0.45f);
+            GuiKit.Text(hr, m.CurrentHint, 22, new Color(0.92f, 0.92f, 0.92f));
+        }
+        if (Shown <= 0f) return;
+
+        Move(-Slide(260f));
+        DrawMission(screen, m);
+        Move(0f);
+    }
+
+    void DrawMission(Vector2 screen, MissionManager m)
+    {
         if (m.ClockRunning)
         {
             Color timeColor = m.TimeLeft < 10f ? new Color(1f, 0.3f, 0.25f) : Color.white;
@@ -103,15 +173,6 @@ public class MissionHUD : MonoBehaviour
             string dist = shown >= 1000f ? (shown / 1000f).ToString("0.0") + " km"
                                          : Mathf.RoundToInt(shown) + " m";
             GuiKit.Text(new Rect(screen.x / 2 - 300, 135, 600, 50), dist, 36, Gold);
-        }
-
-        // Tutorial / help line of this leg
-        if (!string.IsNullOrEmpty(m.CurrentHint))
-        {
-            // at the very bottom, under the subtitles, between the minimap and the speedometer
-            var hr = new Rect(screen.x / 2 - 420, 1004, 840, 38);
-            GuiKit.Dim(hr, 0.45f);
-            GuiKit.Text(hr, m.CurrentHint, 22, new Color(0.92f, 0.92f, 0.92f));
         }
 
         if (!m.CargoInCar) return;

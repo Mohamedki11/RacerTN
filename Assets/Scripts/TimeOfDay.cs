@@ -1,6 +1,7 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.Rendering;
+using UnityEngine.Rendering.Universal;
 
 /// <summary>
 /// Day and night. Moves the sun (and the moon at night), and changes light colour, fog, ambient light and the sky.
@@ -19,7 +20,7 @@ public class TimeOfDay : MonoBehaviour
 {
     public static TimeOfDay Instance { get; private set; }
 
-    public enum SkyMode { KeepCurrentSkybox, ProceduralSky, BlendedHdri }
+    public enum SkyMode { KeepCurrentSkybox, ProceduralSky, BlendedHdri, RealSky }
 
     [Header("Time")]
     [Range(0f, 24f)] public float hour = 17.5f;
@@ -87,6 +88,25 @@ public class TimeOfDay : MonoBehaviour
     [SerializeField] float cloudBrightness = 1.2f;
     [SerializeField] Color nightCloudColor = new Color(0.04f, 0.05f, 0.09f);
 
+    [Header("Real sky (Sky Mode = RealSky)")]
+    [Tooltip("The photos of the day. RacerTN > Set Up Real Sky fills them in.")]
+    [SerializeField] Texture2D skyDawn;
+    [SerializeField] Texture2D skySunrise, skyMorning, skyMidday, skyAfternoon, skySunset, skyRain;
+    [Tooltip("Strength of the sun at midday.")]
+    [SerializeField] float realSunIntensity = 1.9f;
+    [Tooltip("How high the sun climbs at 12:00, in degrees. Low = long shadows. The photos were taken at about 35.")]
+    [Range(15f, 85f)] [SerializeField] float noonSunHeight = 38f;
+    [Tooltip("Sunrise and sunset stay where they are, but at noon the sun stands on the other side.")]
+    [SerializeField] bool noonOtherSide = false;
+    [Tooltip("Size of the sun in degrees.")]
+    [SerializeField] float realSunSize = 0.8f;
+    [Tooltip("How fast the clouds of the photos drift. 0 = they stand still. Uses Wind Direction.")]
+    [Range(0f, 3f)] [SerializeField] float cloudDrift = 1f;
+    [Tooltip("How bright the sky is, and the light that comes from it.")]
+    [SerializeField] float realSkyBrightness = 1f;
+    [Tooltip("Warm light, blue shadows and more contrast by day. 0 = off. The night is not touched.")]
+    [Range(0f, 1f)] [SerializeField] float colorGrading = 0.5f;
+
     [Header("Atmosphere")]
     [SerializeField] bool controlFog = true;
     [SerializeField] Color dayFog = new Color(0.62f, 0.72f, 0.82f);
@@ -113,6 +133,17 @@ public class TimeOfDay : MonoBehaviour
     float goHour, goTarget, goRate;
     Vector2 cloudOffset;
     bool dimmedNight;
+    float drift;
+    Volume grade;
+    ColorAdjustments gradeColor;
+    SplitToning gradeTone;
+
+    /// <summary>0 = the sky of the hour, 1 = the rain sky. The rain sets it (RealSky only).</summary>
+    public float Overcast { get; set; }
+
+    bool Blended => skyMode == SkyMode.BlendedHdri || skyMode == SkyMode.RealSky;
+    // Without its photos the real sky falls back to the old one
+    bool Real => skyMode == SkyMode.RealSky && skyDawn && skySunrise && skyMorning && skyMidday && skyAfternoon && skySunset;
 
     void Awake() => Instance = this;
 
@@ -120,6 +151,7 @@ public class TimeOfDay : MonoBehaviour
     {
         if (Instance == this) Instance = null;
         if (skyMat != null) Destroy(skyMat);
+        if (grade != null) { Destroy(grade.profile); Destroy(grade.gameObject); }
     }
 
     void Start()
@@ -132,6 +164,8 @@ public class TimeOfDay : MonoBehaviour
             return;
         }
         RenderSettings.sun = sun;
+        if (skyMode == SkyMode.RealSky && !Real)
+            Debug.LogWarning("TimeOfDay: the real sky has no photos yet. Use the menu RacerTN > Set Up Real Sky. The old sky is used for now.");
 
         // Work on a copy of the sky material, so your original asset is never changed
         if (skyMode == SkyMode.ProceduralSky)
@@ -140,7 +174,7 @@ public class TimeOfDay : MonoBehaviour
             if (sh != null) { skyMat = new Material(sh); RenderSettings.skybox = skyMat; }
             else Debug.LogWarning("TimeOfDay: Skybox/Procedural shader not found, keeping the current skybox.");
         }
-        if (skyMode == SkyMode.BlendedHdri)
+        if (Blended)
         {
             Shader sh = Shader.Find("RacerTN/SkyBlend");
             if (sh == null)
@@ -160,7 +194,7 @@ public class TimeOfDay : MonoBehaviour
                     skyMat.SetTexture("_TexDusk", duskT);
                     skyMat.SetTexture("_TexNight", nightT);
                 }
-                else Debug.LogWarning("TimeOfDay: assign at least one HDRI (Day, Dusk or Night) for the blended sky.");
+                else if (skyMode != SkyMode.RealSky) Debug.LogWarning("TimeOfDay: assign at least one HDRI (Day, Dusk or Night) for the blended sky.");
                 RenderSettings.skybox = skyMat;
             }
         }
@@ -231,11 +265,13 @@ public class TimeOfDay : MonoBehaviour
             hour = Mathf.Repeat(hour + 24f * Time.deltaTime / (Mathf.Max(0.1f, dayLengthMinutes) * 60f), 24f);
         }
 
-        if (skyMode == SkyMode.BlendedHdri && skyMat != null)
+        if (Blended && skyMat != null)
         {
             float rad = windDirection * Mathf.Deg2Rad;
             cloudOffset += new Vector2(Mathf.Cos(rad), Mathf.Sin(rad)) * cloudSpeed * Time.deltaTime;
             skyMat.SetVector("_CloudOffset", new Vector4(cloudOffset.x, cloudOffset.y, 0f, 0f));
+            drift = Mathf.Repeat(drift + cloudDrift * Time.deltaTime / 40f, 1f);
+            skyMat.SetVector("_RealWind", new Vector4(Mathf.Cos(rad), Mathf.Sin(rad), drift, cloudDrift > 0f ? 0.10f : 0f));
         }
 
         var k = Keyboard.current;
@@ -267,6 +303,13 @@ public class TimeOfDay : MonoBehaviour
             float strength = Mathf.Pow(Mathf.Clamp01(sunStrength.Evaluate(e)), sunRampPower);
             if (skyMode == SkyMode.BlendedHdri) strength *= 1f - cloudSunDimming * cloudAmount;
             sun.intensity = sunIntensity * strength;
+            if (Real)
+            {
+                Moment m = MomentAt(hour);
+                sun.transform.rotation = Quaternion.LookRotation(-RealSunDirection());
+                sun.color = Color.Lerp(m.sun, new Color(.85f, .90f, 1f), Overcast);       // rain light is grey, not orange
+                sun.intensity = realSunIntensity * m.power * Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0f, 0.08f, e)) * (1f - 0.75f * Overcast);
+            }
         }
         else
         {
@@ -277,17 +320,20 @@ public class TimeOfDay : MonoBehaviour
         // 0 = night, 1 = day, with a short twilight after sunset
         float day = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(-0.08f, 0.25f, sinSun));
         Daylight = day;
-        if (skyMat != null && skyMode == SkyMode.BlendedHdri) ApplyBlendedSky(sinSun, night, e, day);
+        if (skyMat != null && Blended) ApplyBlendedSky(sinSun, night, e, day);
 
         if (controlFog)
         {
             float glow = 1f - Mathf.Clamp01(Mathf.Abs(sinSun) / 0.3f);      // strongest at the horizon
             Color f = Color.Lerp(nightFog, dayFog, day);
             f = Color.Lerp(f, duskFog, glow * 0.6f * (night ? Mathf.Clamp01(day * 1.5f) : 1f));
+            if (Real) f = Color.Lerp(RealFog(sinSun), nightFog, NightPhoto(sinSun));
             RenderSettings.fogColor = f;
         }
 
-        RenderSettings.ambientIntensity = Mathf.Lerp(nightAmbient, dayAmbient, day);
+        // Real sky: as long as the sky still glows, it lights the ground
+        float skyLight = Real ? Mathf.Max(day, 1f - NightPhoto(sinSun)) : day;
+        RenderSettings.ambientIntensity = Mathf.Lerp(nightAmbient, dayAmbient, skyLight);
         RenderSettings.reflectionIntensity = Mathf.Lerp(nightReflection, dayReflection, day);
 
         if (skyMat != null)
@@ -334,6 +380,140 @@ public class TimeOfDay : MonoBehaviour
         skyMat.SetFloat("_CloudAmount", cloudAmount);
         skyMat.SetFloat("_CloudScale", cloudScale);
         skyMat.SetFloat("_CloudOpacity", cloudOpacity);
+
+        bool real = Real;
+        skyMat.SetFloat("_Real", real ? 1f : 0f);
+        skyMat.SetFloat("_HorizonHaze", real ? Mathf.Lerp(0.35f, 0.9f, nightW) : 0.9f);
+        skyMat.SetFloat("_HazeHeight", real ? Mathf.Lerp(0.05f, 0.1f, nightW) : 0.1f);
+        ApplyGrade(real ? (1f - nightW) * colorGrading : 0f, sinSun);
+        if (real) ApplyRealSky(sinSun, night, disc);
+    }
+
+    // ---------------------------------------------------------------- real sky
+
+    // One moment of the day: which photo, the colour and power of the sun, and the colour far away
+    struct Moment
+    {
+        public float hour, power;
+        public int photo;
+        public Color sun, fog;
+        public Moment(float hour, int photo, float power, Color sun, Color fog) { this.hour = hour; this.photo = photo; this.power = power; this.sun = sun; this.fog = fog; }
+    }
+
+    static readonly Color FogDawn = new Color(.20f, .16f, .17f), FogSunrise = new Color(.34f, .31f, .24f), FogMorning = new Color(.36f, .46f, .58f),
+                          FogMidday = new Color(.33f, .42f, .48f), FogAfternoon = new Color(.46f, .60f, .72f), FogSunset = new Color(.18f, .15f, .15f),
+                          FogRain = new Color(.40f, .42f, .41f);
+
+    // Two lines with the same photo = that sky stays. Between two different photos they melt into each other.
+    static readonly Moment[] Day =
+    {
+        new Moment( 6.2f, 0, 0.10f, new Color(1f, .50f, .30f), FogDawn),
+        new Moment( 6.8f, 1, 0.35f, new Color(1f, .62f, .34f), FogSunrise),
+        new Moment( 7.3f, 1, 0.55f, new Color(1f, .74f, .48f), FogSunrise),
+        new Moment( 8.2f, 2, 0.85f, new Color(1f, .86f, .68f), FogMorning),
+        new Moment( 8.7f, 2, 0.95f, new Color(1f, .93f, .82f), FogMorning),
+        new Moment(10.8f, 3, 1.00f, new Color(1f, .95f, .87f), FogMidday),
+        new Moment(13.6f, 3, 1.00f, new Color(1f, .95f, .87f), FogMidday),
+        new Moment(14.8f, 4, 1.00f, new Color(1f, .93f, .80f), FogAfternoon),
+        new Moment(16.3f, 4, 0.95f, new Color(1f, .82f, .58f), FogAfternoon),
+        new Moment(17.2f, 5, 0.70f, new Color(1f, .60f, .30f), FogSunset),
+        new Moment(18.0f, 5, 0.45f, new Color(1f, .42f, .18f), FogSunset),
+    };
+
+    int momentA, momentB;       // photos of the last MomentAt
+    float momentMix;
+
+    Moment MomentAt(float h)
+    {
+        int i = 0;
+        while (i < Day.Length - 1 && h > Day[i + 1].hour) i++;
+        Moment a = Day[i], b = Day[Mathf.Min(i + 1, Day.Length - 1)];
+        float k = b.hour > a.hour ? Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(a.hour, b.hour, h)) : 0f;
+        momentA = a.photo; momentB = b.photo; momentMix = k;
+        return new Moment(h, k < 0.5f ? a.photo : b.photo, Mathf.Lerp(a.power, b.power, k), Color.Lerp(a.sun, b.sun, k), Color.Lerp(a.fog, b.fog, k));
+    }
+
+    Texture2D Photo(int i)
+    {
+        switch (i)
+        {
+            case 0: return skyDawn;
+            case 1: return skySunrise;
+            case 2: return skyMorning;
+            case 3: return skyMidday;
+            case 4: return skyAfternoon;
+            default: return skySunset;
+        }
+    }
+
+    // Towards the sun. It rises and sets where it always did, but at noon it leans to the side instead of standing overhead.
+    Vector3 RealSunDirection()
+    {
+        float t = (hour - 6f) * 15f * Mathf.Deg2Rad, yaw = sunYaw * Mathf.Deg2Rad, top = noonSunHeight * Mathf.Deg2Rad;
+        float across = Mathf.Cos(t), up = Mathf.Sin(t) * Mathf.Sin(top), lean = Mathf.Sin(t) * Mathf.Cos(top) * (noonOtherSide ? -1f : 1f);
+        return new Vector3(-Mathf.Sin(yaw) * across + Mathf.Cos(yaw) * lean, up, -Mathf.Cos(yaw) * across - Mathf.Sin(yaw) * lean);
+    }
+
+    static float NightPhoto(float sinSun) => 1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(-0.12f, 0.05f, sinSun));
+
+    // Rain clouds get darker when the sun goes down
+    static float RainLight(float sinSun) => Mathf.Lerp(0.35f, 1f, Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0f, 0.45f, sinSun)));
+
+    // The colour far away: fog and the bottom of the sky are the same, so the hills melt into it
+    Color RealFog(float sinSun)
+    {
+        Color c = Color.Lerp(MomentAt(hour).fog, FogRain * RainLight(sinSun), Overcast) * realSkyBrightness;
+        c.a = 1f;
+        return c.gamma;                    // fog colours are written the way you see them, these colours as light
+    }
+
+    void ApplyRealSky(float sinSun, bool night, Color moonDisc)
+    {
+        Moment m = MomentAt(hour);
+        skyMat.SetTexture("_TexA", Photo(momentA));
+        skyMat.SetTexture("_TexB", Photo(momentB));
+        if (skyRain != null) skyMat.SetTexture("_TexRain", skyRain);
+        skyMat.SetVector("_RealMix", new Vector4(momentMix, skyRain != null ? Mathf.Clamp01(Overcast * 1.25f) : 0f, RainLight(sinSun), 0f));
+
+        // The sun is in the middle of every photo: turn the photo until that side is where our sun is
+        Vector3 s = RealSunDirection();
+        skyMat.SetVector("_RealYaw", new Vector4(Mathf.Atan2(s.z, s.x) * Mathf.Rad2Deg, hour * 4f, 0f, 0f));
+        skyMat.SetVector("_RealSunDir", s);
+        Color c = m.sun * (24f * m.power * Mathf.Pow(1f - Overcast, 6f));      // no sun behind rain clouds
+        skyMat.SetVector("_RealSunColor", new Vector4(c.r, c.g, c.b, realSunSize));
+
+        // Only the night photo stays, at its full strength: the shader mixes it with the day
+        skyMat.SetVector("_Weights", new Vector4(0f, 0f, (dimmedNight ? singleHdriNightBrightness : 1f) * nightSkyBrightness, 0f));
+        skyMat.SetFloat("_RealNight", NightPhoto(sinSun));
+        skyMat.SetFloat("_DayScale", realSkyBrightness / Mathf.Max(0.001f, hdriExposure));
+        skyMat.SetColor("_CloudColor", nightCloudColor);
+        skyMat.SetColor("_SunColor", night ? moonDisc : Color.black);
+    }
+
+    // Colour grading by day: a volume of its own, above yours, that fades out at night
+    void ApplyGrade(float weight, float sinSun)
+    {
+        if (grade == null)
+        {
+            if (weight <= 0f) return;
+            var go = new GameObject("DayColours (made by TimeOfDay)");
+            go.transform.SetParent(transform, false);
+            grade = go.AddComponent<Volume>();
+            grade.isGlobal = true;
+            grade.priority = 50f;
+            var profile = ScriptableObject.CreateInstance<VolumeProfile>();
+            gradeColor = profile.Add<ColorAdjustments>();
+            gradeTone = profile.Add<SplitToning>();
+            grade.profile = profile;
+        }
+        grade.weight = weight;
+        float golden = 1f - Mathf.Clamp01(Mathf.Abs(sinSun - 0.05f) / 0.3f);
+        golden *= 1f - Overcast;
+        gradeColor.contrast.Override(Mathf.Lerp(14f, 6f, Overcast));
+        gradeColor.saturation.Override(Mathf.Lerp(Mathf.Lerp(10f, 18f, golden), -10f, Overcast));
+        gradeTone.shadows.Override(Color.Lerp(new Color(.46f, .50f, .56f), new Color(.42f, .47f, .62f), golden));
+        gradeTone.highlights.Override(Color.Lerp(new Color(.52f, .50f, .47f), new Color(.60f, .50f, .38f), golden));
+        gradeTone.balance.Override(0f);
     }
 
     // ---------------------------------------------------------------- clock on screen

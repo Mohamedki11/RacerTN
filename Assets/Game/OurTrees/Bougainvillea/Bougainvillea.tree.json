@@ -13,8 +13,16 @@
   "leafSmoothness": 0.05,
   "barkSmoothness": 0.02,
   "farColor": [
-    0.613,
-    0.305,
-    0.335
-  ]
+    0.497,
+    0.304,
+    0.314
+  ],
+  "crisp": 0.4,
+  "vivid": 0.0,
+  "glow": 1.0,
+  "thin": 0.5,
+  "farHalfWidth": 2.807,
+  "farBottom": -0.12,
+  "farTop": 2.393,
+  "far": true
 }

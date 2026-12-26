@@ -38,7 +38,8 @@ public class MissionBeam : MonoBehaviour
     void LateUpdate()
     {
         Place();
-        line.widthMultiplier = width * (1f + Mathf.Sin(Time.time * 2.5f) * pulse);
+        line.enabled = MissionHUD.Shown > 0f;                 // not in the clean opening of the story
+        line.widthMultiplier = width * MissionHUD.Shown * (1f + Mathf.Sin(Time.time * 2.5f) * pulse);
     }
 
     void Place()

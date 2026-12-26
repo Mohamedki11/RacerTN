@@ -17,5 +17,9 @@
     0.445,
     0.505,
     0.278
-  ]
+  ],
+  "farHalfWidth": 6.38,
+  "farBottom": -0.12,
+  "farTop": 11.03,
+  "far": true
 }
