@@ -1,0 +1,18 @@
+sep=,
+second,hour,place,x,z,kmh,off_road,rain,police,fps,worst_frame_ms,processor_ms,render_thread_ms,graphics_card_ms,trees_3d,tree_pictures,grass_tufts,triangles,draw_calls,mark,graphics
+9,7.7,Institution Laghmani,4601,5406,0,0,0.0,0,30.7,62,18.8,5.4,24.3,13,1149,3046,607507,919,0,High (sharpness 1.00 trees 90 / 750 grass 120 x 1.00 shadows 130 / 4 / 2)
+10,7.7,Institution Laghmani,4601,5406,0,0,0.0,0,28.4,76,18.7,5.5,22.9,13,1131,2835,1020928,2226,0,High (sharpness 1.00 trees 90 / 750 grass 120 x 1.00 shadows 130 / 4 / 2)
+11,7.8,Institution Laghmani,4601,5406,0,0,0.0,0,24.2,77,22.8,8.1,31.8,13,1208,2774,968516,1949,0,High (sharpness 1.00 trees 90 / 750 grass 120 x 1.00 shadows 130 / 4 / 2)
+12,7.8,Institution Laghmani,4601,5406,0,0,0.0,0,25.6,70,20.6,6.3,28.9,11,1330,2811,929075,1932,0,High (sharpness 1.00 trees 90 / 750 grass 120 x 1.00 shadows 130 / 4 / 2)
+13,7.8,Institution Laghmani,4601,5406,0,0,0.0,0,26.4,85,20.1,6.1,28.8,7,1535,1912,685556,1419,0,High (sharpness 1.00 trees 90 / 750 grass 120 x 1.00 shadows 130 / 4 / 2)
+14,7.8,Institution Laghmani,4601,5406,0,0,0.0,0,26.9,73,21.2,7.5,28.9,7,1528,1912,704006,1431,0,High (sharpness 1.00 trees 90 / 750 grass 120 x 1.00 shadows 130 / 4 / 2)
+15,7.8,Institution Laghmani,4601,5406,0,0,0.0,0,27.6,66,19.7,5.4,24.8,3,1756,1340,546771,1238,0,High (sharpness 1.00 trees 90 / 750 grass 120 x 1.00 shadows 130 / 4 / 2)
+16,7.9,Institution Laghmani,4601,5406,0,0,0.0,0,26.4,87,18.9,6.4,34.7,2,1903,1040,552169,1227,0,High (sharpness 1.00 trees 90 / 750 grass 120 x 1.00 shadows 130 / 4 / 2)
+17,7.9,Institution Laghmani,4601,5406,0,0,0.0,0,24.6,85,22.9,6.5,27.5,4,1107,903,1274710,947,0,High (sharpness 1.00 trees 90 / 750 grass 120 x 1.00 shadows 130 / 4 / 2)
+18,7.9,Institution Laghmani,4601,5406,0,0,0.0,0,23.5,79,22.9,8.0,39.5,8,725,4513,1455512,2470,0,High (sharpness 1.00 trees 90 / 750 grass 120 x 1.00 shadows 130 / 4 / 2)
+19,7.9,Institution Laghmani,4601,5406,0,0,0.0,0,21.9,91,24.1,7.5,27.7,6,900,3935,1300643,2968,0,High (sharpness 1.00 trees 90 / 750 grass 120 x 1.00 shadows 130 / 4 / 2)
+20,7.9,Institution Laghmani,4601,5406,0,0,0.0,0,24.8,74,23.8,8.3,27.1,7,903,4074,1280446,2953,0,High (sharpness 1.00 trees 90 / 750 grass 120 x 1.00 shadows 130 / 4 / 2)
+21,8.0,Institution Laghmani,4601,5406,0,0,0.0,0,24.6,55,23.1,8.6,38.3,7,903,4074,1277522,2943,0,High (sharpness 1.00 trees 90 / 750 grass 120 x 1.00 shadows 130 / 4 / 2)
+22,8.0,Institution Laghmani,4601,5406,0,0,0.0,0,22.8,76,24.6,8.3,34.9,5,963,3769,1095909,2971,0,High (sharpness 1.00 trees 90 / 750 grass 120 x 1.00 shadows 130 / 4 / 2)
+23,8.0,Institution Laghmani,4601,5406,0,0,0.0,0,23.7,81,22.4,7.0,29.0,6,850,3181,1059898,2655,0,High (sharpness 1.00 trees 90 / 750 grass 120 x 1.00 shadows 130 / 4 / 2)
+24,8.0,Institution Laghmani,4601,5406,0,0,0.0,0,25.3,71,22.0,6.0,24.6,5,850,2925,992192,2682,0,High (sharpness 1.00 trees 90 / 750 grass 120 x 1.00 shadows 130 / 4 / 2)

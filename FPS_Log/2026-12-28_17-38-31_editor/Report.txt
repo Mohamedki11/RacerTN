@@ -1,0 +1,47 @@
+RacerTN fps report   2026-12-28 17:45   (Unity editor)
+PC: AMD Radeon(TM) Graphics, AMD Ryzen 5 PRO 5650U with Radeon Graphics , 14 GB
+Screen 1920 x 1080, quality PC, battery: Discharging  <-- NOT PLUGGED IN, the PC is slower like this
+View Distances: High, trees 3D 90, visible 750, grass 120 x 1.00, shadows 130 / 4, ground 500 / 6, world 7000, sharpness 1.00
+
+ALL TOGETHER  (185 seconds of driving)
+  average 12.3 fps, slowest 5% 1.2, best second 64
+  under 30 fps: 78% of the time.  under 24: 48%
+  per frame: processor 23.5 ms, render thread 7.8 ms, graphics card 34.5 ms
+  -> the GRAPHICS CARD is the slow one (sharpness, trees, grass, shadows help)
+
+GRAPHICS LEVELS YOU TRIED  (only fair on the same road)
+   12.3 fps  High (sharpness 1.00 trees 90 / 750 grass 120 x 1.00 shadows 130 / 4 / 2)   (185 s)
+
+WHAT MAKES IT SLOWER  (average fps)
+  on the road: 10.4                 off the road: 27.1
+  dry / rain: not enough driving in both to compare
+  no police / police chase: not enough driving in both to compare
+  day / night: not enough driving in both to compare
+  3D trees in view, few (4): 11.3             many (43): 22.4
+  tree pictures, few (435): 13.1              many (1525): 24.6
+  grass tufts, few (599): 7.8                 many (3916): 22.8
+  draw calls, few (924): 6.4                  many (4974): 21.5
+
+SLOWEST PLACES  (squares of 50 m)
+    3.9 fps  near jasmin cafe          x 4927  z 4947   3D trees 7, pictures 1312, grass 73, 11.1 h   (11 s)
+    8.0 fps  near Le Cliff             x 4806  z 5843   3D trees 12, pictures 730, grass 1840, 9.3 h   (45 s)
+    8.0 fps  near Paroisse Saint Cyprien de Carthage x 4617  z 5409   3D trees 3, pictures 1146, grass 1010, 7.8 h   (12 s)
+   16.6 fps  near Le Cliff             x 4791  z 5826   3D trees 25, pictures 664, grass 1998, 9.3 h   (10 s)
+   18.9 fps  near Hôtel Sidi Bou Said  x 4831  z 5629   3D trees 54, pictures 923, grass 3626, 9.2 h   (5 s)
+   19.0 fps  near École Privé Archevêché x 4786  z 5673   3D trees 46, pictures 881, grass 3657, 9.3 h   (6 s)
+   19.5 fps  near Hôtel Sidi Bou Said  x 4883  z 5589   3D trees 46, pictures 995, grass 3610, 9.1 h   (3 s)
+   19.9 fps  near jasmin cafe          x 4935  z 4967   3D trees 9, pictures 1228, grass 822, 11.2 h   (5 s)
+   20.0 fps  near Institut Superieur d'Hotelerie et de Tourisme de Sidi Dhrif x 4879  z 5522   3D trees 28, pictures 945, grass 3514, 8.2 h   (3 s)
+   20.9 fps  near École Privé Archevêché x 4764  z 5726   3D trees 42, pictures 789, grass 3172, 9.3 h   (4 s)
+   21.2 fps  near Le Cliff             x 4766  z 5777   3D trees 34, pictures 709, grass 2518, 9.2 h   (5 s)
+   21.2 fps  near École Privé Archevêché x 4776  z 5463   3D trees 56, pictures 1337, grass 3290, 8.1 h   (4 s)
+
+STUTTERS  (one frame longer than 150 ms): 16
+  83078 ms  near Le Cliff  x 4806  z 5843  at second 206
+  24380 ms  near jasmin cafe  x 4927  z 4947  at second 401
+  9518 ms  near Le Cliff  x 4806  z 5843  at second 96
+  3429 ms  near Paroisse Saint Cyprien de Carthage  x 4611  z 5410  at second 21
+  3128 ms  near Paroisse Saint Cyprien de Carthage  x 4611  z 5410  at second 16
+  2766 ms  near jasmin cafe  x 4927  z 4947  at second 375
+  2536 ms  near Le Cliff  x 4806  z 5843  at second 86
+  2492 ms  near Le Cliff  x 4792  z 5819  at second 73

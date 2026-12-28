@@ -1,0 +1,30 @@
+RacerTN fps report   2026-12-28 17:27   (Unity editor)
+PC: AMD Radeon(TM) Graphics, AMD Ryzen 5 PRO 5650U with Radeon Graphics , 14 GB
+Screen 1920 x 1080, quality PC, battery: Discharging  <-- NOT PLUGGED IN, the PC is slower like this
+View Distances: High, trees 3D 90, visible 750, grass 120 x 1.00, shadows 130 / 4, ground 500 / 6, world 7000, sharpness 1.00
+
+ALL TOGETHER  (53 seconds of driving)
+  average 23.2 fps, slowest 5% 17.2, best second 37
+  under 30 fps: 81% of the time.  under 24: 49%
+  per frame: processor 24.8 ms, render thread 8.1 ms, graphics card 31.2 ms
+  -> the GRAPHICS CARD is the slow one (sharpness, trees, grass, shadows help)
+
+GRAPHICS LEVELS YOU TRIED  (only fair on the same road)
+   23.2 fps  High (sharpness 1.00 trees 90 / 750 grass 120 x 1.00 shadows 130 / 4 / 2)   (53 s)
+
+WHAT MAKES IT SLOWER  (average fps)
+  on the road: 22.8                 off the road: 23.3
+  dry / rain: not enough driving in both to compare
+  no police / police chase: not enough driving in both to compare
+  day / night: not enough driving in both to compare
+  3D trees in view, few (4): 21.9             many (15): 23.1
+  tree pictures, few (693): 21.8              many (1419): 23.6
+  grass tufts, few (1197): 19.7               many (4052): 26.1
+  draw calls, few (2398): 24.6                many (4250): 21.5
+
+SLOWEST PLACES  (squares of 50 m)
+   22.0 fps  near Institution Laghmani x 4610  z 5339   3D trees 10, pictures 1231, grass 2149, 8.8 h   (4 s)
+   23.3 fps  near Institution Laghmani x 4612  z 5383   3D trees 7, pictures 1018, grass 2274, 8.2 h   (43 s)
+   23.4 fps  near Institution Laghmani x 4594  z 5335   3D trees 20, pictures 945, grass 5112, 8.7 h   (5 s)
+
+STUTTERS  (one frame longer than 150 ms): 0

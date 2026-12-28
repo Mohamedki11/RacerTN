@@ -28,6 +28,10 @@ public class CarLights : MonoBehaviour
     [Tooltip("Degrees the beams point down.")]
     [SerializeField] float headDownTilt = 4f;
     [SerializeField] Color headColor = new Color(1f, 0.95f, 0.8f);
+    [Tooltip("How much stronger the beams are on the road. 1 = as before.")]
+    [Range(1f, 10f)] [SerializeField] float beamPower = 4f;
+    [Tooltip("The beams start this much higher than the lamps (metres), so they reach the road in front instead of sliding over it. You don't see it.")]
+    [Range(0f, 1.5f)] [SerializeField] float beamRaise = 0.7f;
 
     [Header("Tail and brake lights")]
     [SerializeField] Vector3 tailOffset = new Vector3(0.6f, 0.8f, -2.1f);
@@ -48,7 +52,7 @@ public class CarLights : MonoBehaviour
     Light[] heads = new Light[2];
     Light[] tails = new Light[2];
     Material headLampMat, tailLampMat;
-    float headLevel, tailLevel;
+    float headLevel, tailLevel, wallDim = 1f;
     string toast;
     float toastUntil;
 
@@ -71,7 +75,7 @@ public class CarLights : MonoBehaviour
             Vector3 hp = new Vector3(headOffset.x * side, headOffset.y, headOffset.z);
             Vector3 tp = new Vector3(tailOffset.x * side, tailOffset.y, tailOffset.z);
 
-            heads[i] = MakeLight("Headlight" + (i == 0 ? "L" : "R"), LightType.Spot, hp, Quaternion.Euler(headDownTilt, 0f, 0f), headColor, headRange);
+            heads[i] = MakeLight("Headlight" + (i == 0 ? "L" : "R"), LightType.Spot, hp + Vector3.up * beamRaise, Quaternion.Euler(headDownTilt, 0f, 0f), headColor, headRange * 1.4f);
             heads[i].spotAngle = headOuterAngle;
             heads[i].innerSpotAngle = headInnerAngle;
             tails[i] = MakeLight("Taillight" + (i == 0 ? "L" : "R"), LightType.Point, tp, Quaternion.identity, brakeColor, tailRange);
@@ -150,9 +154,20 @@ public class CarLights : MonoBehaviour
         float tailTarget = braking ? 1f : (lightsOn ? dim : 0f);
         tailLevel = Mathf.MoveTowards(tailLevel, tailTarget, Time.deltaTime * 10f);
 
+        // Close to a wall the strong beams would burn it white: turn them down there
+        float free = 1f;
+        if (headLevel > 0.01f)
+        {
+            RaycastHit hit;
+            Vector3 front = transform.TransformPoint(new Vector3(0f, headOffset.y + 0.3f, headOffset.z + 0.6f));
+            if (Physics.Raycast(front, transform.forward, out hit, 12f, ~0, QueryTriggerInteraction.Ignore) && !hit.transform.IsChildOf(transform))
+                free = Mathf.Clamp(hit.distance * hit.distance / 144f, 1f / beamPower, 1f);
+        }
+        wallDim = Mathf.MoveTowards(wallDim, free, Time.deltaTime * 3f);
+
         for (int i = 0; i < 2; i++)
         {
-            heads[i].intensity = headIntensity * headLevel;
+            heads[i].intensity = headIntensity * beamPower * wallDim * headLevel;
             heads[i].enabled = headLevel > 0.01f;
             tails[i].intensity = brakeIntensity * tailLevel;
             tails[i].enabled = tailLevel > 0.01f;

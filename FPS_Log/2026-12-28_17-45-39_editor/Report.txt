@@ -1,0 +1,36 @@
+RacerTN fps report   2026-12-28 17:46   (Unity editor)
+PC: AMD Radeon(TM) Graphics, AMD Ryzen 5 PRO 5650U with Radeon Graphics , 14 GB
+Screen 1920 x 1080, quality PC, battery: Discharging  <-- NOT PLUGGED IN, the PC is slower like this
+View Distances: High, trees 3D 90, visible 750, grass 120 x 1.00, shadows 130 / 4, ground 500 / 6, world 7000, sharpness 1.00
+
+ALL TOGETHER  (40 seconds of driving)
+  average 23.5 fps, slowest 5% 17.3, best second 29
+  under 30 fps: 100% of the time.  under 24: 40%
+  per frame: processor 25.5 ms, render thread 8.7 ms, graphics card 37.1 ms
+  -> the GRAPHICS CARD is the slow one (sharpness, trees, grass, shadows help)
+
+GRAPHICS LEVELS YOU TRIED  (only fair on the same road)
+   23.5 fps  High (sharpness 1.00 trees 90 / 750 grass 120 x 1.00 shadows 130 / 4 / 2)   (40 s)
+
+WHAT MAKES IT SLOWER  (average fps)
+  on the road: 23.0                 off the road: 25.0
+  dry / rain: not enough driving in both to compare
+  no police / police chase: not enough driving in both to compare
+  day / night: not enough driving in both to compare
+  3D trees in view, few (6): 22.8             many (17): 25.0
+  tree pictures, few (561): 23.6              many (1206): 26.6
+  grass tufts, few (2731): 23.2               many (4215): 24.2
+  draw calls, few (2349): 24.1                many (3850): 22.8
+
+SLOWEST PLACES  (squares of 50 m)
+   20.5 fps  near Institution Laghmani x 4584  z 5438   3D trees 10, pictures 780, grass 3314, 8.2 h   (6 s)
+   21.2 fps  near Institution Laghmani x 4565  z 5472   3D trees 11, pictures 710, grass 3410, 8.1 h   (12 s)
+   23.5 fps  near Paroisse Saint Cyprien de Carthage x 4548  z 5508   3D trees 12, pictures 672, grass 3305, 8.1 h   (2 s)
+   26.2 fps  near Paroisse Saint Cyprien de Carthage x 4569  z 5534   3D trees 9, pictures 1215, grass 3047, 8.1 h   (5 s)
+   26.7 fps  near Paroisse Saint Cyprien de Carthage x 4615  z 5571   3D trees 9, pictures 1236, grass 3367, 8.1 h   (4 s)
+   27.0 fps  near École Privé Archevêché x 4667  z 5615   3D trees 12, pictures 762, grass 4169, 8.1 h   (5 s)
+   27.1 fps  near École Privé Archevêché x 4663  z 5579   3D trees 26, pictures 1225, grass 3455, 8.0 h   (2 s)
+   27.8 fps  near École Privé Archevêché x 4643  z 5605   3D trees 10, pictures 1063, grass 3246, 8.2 h   (2 s)
+
+STUTTERS  (one frame longer than 150 ms): 1
+  238 ms  near Institution Laghmani  x 4571  z 5454  at second 12

@@ -1,0 +1,48 @@
+RacerTN fps report   2026-12-28 17:08   (Unity editor)
+PC: AMD Radeon(TM) Graphics, AMD Ryzen 5 PRO 5650U with Radeon Graphics , 14 GB
+Screen 1920 x 1080, quality PC, battery: Discharging  <-- NOT PLUGGED IN, the PC is slower like this
+View Distances: High, trees 3D 90, visible 750, grass 120 x 1.00, shadows 130 / 4, ground 500 / 6, world 7000, sharpness 1.00
+
+ALL TOGETHER  (333 seconds of driving)
+  average 12.0 fps, slowest 5% 1.2, best second 37
+  under 30 fps: 90% of the time.  under 24: 60%
+  per frame: processor 23.4 ms, render thread 7.6 ms, graphics card 33.1 ms
+  -> the GRAPHICS CARD is the slow one (sharpness, trees, grass, shadows help)
+
+GRAPHICS LEVELS YOU TRIED  (only fair on the same road)
+   24.8 fps  Medium (sharpness 0.85 trees 45 / 450 grass 70 x 0.80 shadows 80 / 3 / 2)   (149 s)
+    8.5 fps  High (sharpness 1.00 trees 90 / 750 grass 120 x 1.00 shadows 130 / 4 / 2)   (184 s)
+
+WHAT MAKES IT SLOWER  (average fps)
+  on the road: 15.8                 off the road: 10.8
+  dry / rain: not enough driving in both to compare
+  no police / police chase: not enough driving in both to compare
+  day / night: not enough driving in both to compare
+  3D trees in view, few (1): 18.6             many (12): 8.8
+  tree pictures, few (315): 24.3              many (1008): 13.2
+  grass tufts, few (193): 25.5                many (7938): 6.9
+  draw calls, few (985): 6.8                  many (4101): 18.7
+
+SLOWEST PLACES  (squares of 50 m)
+    7.8 fps  near Institut Superieur d'Hotelerie et de Tourisme de Sidi Dhrif x 5057  z 5314   3D trees 27, pictures 1151, grass 4436, 16.2 h   (26 s)
+    8.5 fps  near Cafe-Restaurant Chargui x 5483  z 4937   3D trees 3, pictures 905, grass 7278, 15.5 h   (154 s)
+   17.1 fps  near Institut Superieur d'Hotelerie et de Tourisme de Sidi Dhrif x 5045  z 5281   3D trees 26, pictures 873, grass 3022, 15.9 h   (6 s)
+   20.8 fps  near La Saydia            x 4988  z 5154   3D trees 17, pictures 494, grass 930, 15.5 h   (3 s)
+   23.1 fps  near Institution Laghmani x 4610  z 5377   3D trees 4, pictures 253, grass 1147, 7.8 h   (4 s)
+   23.4 fps  near Arous Lbnan          x 4739  z 5124   3D trees 2, pictures 382, grass 20, 8.4 h   (20 s)
+   23.4 fps  near La Saydia            x 5024  z 5184   3D trees 11, pictures 515, grass 1459, 15.6 h   (12 s)
+   24.0 fps  near Institution Laghmani x 4635  z 5340   3D trees 2, pictures 436, grass 204, 7.9 h   (2 s)
+   24.3 fps  near Delish’s             x 4761  z 5112   3D trees 2, pictures 344, grass 186, 10.9 h   (34 s)
+   24.3 fps  near Malibu               x 4926  z 5035   3D trees 3, pictures 219, grass 484, 15.0 h   (9 s)
+   24.4 fps  near White                x 4829  z 5142   3D trees 5, pictures 431, grass 1068, 14.6 h   (4 s)
+   25.5 fps  near White                x 4865  z 5116   3D trees 3, pictures 250, grass 1085, 14.8 h   (3 s)
+
+STUTTERS  (one frame longer than 150 ms): 23
+  132685 ms  near Le Chergui  x 5485  z 4936  at second 663
+  114422 ms  near Le Chergui  x 5485  z 4936  at second 514
+  31245 ms  near Institut Superieur d'Hotelerie et de Tourisme de Sidi Dhrif  x 5057  z 5314  at second 225
+  28504 ms  near Le Chergui  x 5485  z 4936  at second 367
+  16096 ms  near Le Chergui  x 5484  z 4937  at second 311
+  12601 ms  near Le Chergui  x 5485  z 4936  at second 329
+  4604 ms  near Le Chergui  x 5485  z 4936  at second 337
+  2907 ms  near Le Chergui  x 5485  z 4936  at second 398

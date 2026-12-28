@@ -39,6 +39,9 @@ Shader "RacerTN/CarPaint"
         _HeadGlow ("Headlight Glow", Range(0, 20)) = 2.4
         [HDR] _TailColor ("Tail Light Glow Colour", Color) = (1, 0.08, 0.06, 1)
         _TailGlow ("Tail Light Glow", Range(0, 20)) = 3
+
+        _Varnish ("Varnish (0 = off)", Range(0, 1)) = 0
+        _LampGlass ("Lamp Glass (0 = flat light)", Range(0, 1)) = 0
     }
 
     HLSLINCLUDE
@@ -67,6 +70,8 @@ Shader "RacerTN/CarPaint"
         half _HeadGlow;
         half4 _TailColor;
         half _TailGlow;
+        half _Varnish;
+        half _LampGlass;
     CBUFFER_END
     ENDHLSL
 
@@ -100,6 +105,12 @@ Shader "RacerTN/CarPaint"
             TEXTURE2D(_MaskMap);     SAMPLER(sampler_MaskMap);
             TEXTURE2D(_BumpMap);     SAMPLER(sampler_BumpMap);
             TEXTURE2D(_EmissionMap); SAMPLER(sampler_EmissionMap);
+
+            // The fresh picture of the sky that SeaReflection.cs makes for the sea. The varnish uses the same one.
+            TEXTURECUBE(_SeaReflection); SAMPLER(sampler_SeaReflection);
+            float4 _SeaReflection_HDR;
+            float _SeaReflectionOn;
+            float _CarSky;               // 1 = outside, 0 = in the garage (set by CarPaint.cs)
 
             struct Attributes
             {
@@ -161,6 +172,18 @@ Shader "RacerTN/CarPaint"
                 return r;
             }
 
+            // What you see in the varnish when you look in direction R: the sky above, the ground below
+            half3 Mirror(float3 R)
+            {
+                if (_SeaReflectionOn > 0.5 && _CarSky > 0.5)
+                {
+                    half3 sky = DecodeHDREnvironment(SAMPLE_TEXTURECUBE_LOD(_SeaReflection, sampler_SeaReflection, R, 0.5), _SeaReflection_HDR);
+                    half3 ground = max(half3(0, 0, 0), SampleSH(float3(0, 1, 0))) * 0.25h;
+                    return lerp(ground, sky, smoothstep(-0.08, 0.12, R.y));
+                }
+                return DecodeHDREnvironment(SAMPLE_TEXTURECUBE_LOD(_GlossyEnvironmentCubeMap, sampler_GlossyEnvironmentCubeMap, R, 0.5), _GlossyEnvironmentCubeMap_HDR);
+            }
+
             half4 frag(Varyings IN) : SV_Target
             {
                 half3 baseCol = SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, IN.uv).rgb;
@@ -196,7 +219,13 @@ Shader "RacerTN/CarPaint"
                 // lights: white parts of the lights picture = headlights, red parts = tail lights
                 half head = smoothstep(0.1h, 0.9h, lights.g);
                 half tail = saturate(lights.r - lights.g * 1.5h);
-                half3 emission = head * _HeadColor.rgb * _HeadGlow + tail * _TailColor.rgb * _TailGlow;
+                half3 emission = head * _HeadColor.rgb * _HeadGlow;
+
+                // tail lamps like red glass: a blurry copy of the lights picture is bright in the middle of a lamp and dark at its edge
+                half3 blurry = SAMPLE_TEXTURE2D_LOD(_EmissionMap, sampler_EmissionMap, IN.uv, 4).rgb;
+                half core = smoothstep(0.45h, 0.95h, saturate(blurry.r - blurry.g * 1.5h));
+                half3 lamp = _TailColor.rgb * lerp(0.12h, 0.75h, core) + half3(0.06, 0.02, 0.012) * core * core;
+                emission += tail * _TailGlow * lerp(_TailColor.rgb, lamp, _LampGlass);
 
                 // normal with the small details (panel gaps, handles...)
                 // windows stay perfectly smooth: bumps on glass make glittery dots in reflections
@@ -238,6 +267,24 @@ Shader "RacerTN/CarPaint"
                 surf.normalTS = nTS;
 
                 half4 col = UniversalFragmentPBR(inputData, surf);
+
+                // Varnish: a clear, smooth layer on the paint, the windows and the lamps. It mirrors the sky.
+                // Looking straight at it you see the colour below, looking along it you see the mirror (Fresnel).
+                // Matte paint (low Paint Shine) has no varnish.
+                half coat = paint * smoothstep(0.15h, 0.5h, _PaintSmoothness);
+                coat = max(coat, max(max(glass, roofBlack), max(head, tail)));
+                coat *= _Varnish * (1.0h - arch);
+                if (coat > 0.001h)
+                {
+                    float3 V = inputData.viewDirectionWS;
+                    half edge = 1.0h - saturate(dot(n, V));
+                    half fresnel = (0.05h + 0.75h * edge * edge * edge * edge) * coat;
+                    Light sunLight = GetMainLight(inputData.shadowCoord);
+                    float3 H = normalize(sunLight.direction + V);
+                    half glint = pow(saturate(dot(n, H)), 700.0) * sunLight.shadowAttenuation * coat;
+                    half3 mirror = min(Mirror(reflect(-V, n)), 8.0h);
+                    col.rgb = lerp(col.rgb, mirror, fresnel) + sunLight.color * glint;
+                }
                 col.rgb = MixFog(col.rgb, IN.fogFactor);
                 col.rgb = any(isnan(col.rgb)) ? half3(0, 0, 0) : min(col.rgb, 60.0h);   // no flashes, ever
                 return half4(col.rgb, 1);

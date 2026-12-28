@@ -1,0 +1,41 @@
+RacerTN fps report   2026-12-28 18:10   (Unity editor)
+PC: AMD Radeon(TM) Graphics, AMD Ryzen 5 PRO 5650U with Radeon Graphics , 14 GB
+Screen 1920 x 1080, quality PC, battery: Charging
+View Distances: Medium, trees 3D 45, visible 450, grass 70 x 0.80, shadows 80 / 3, ground 300 / 8, world 5000, sharpness 0.85
+
+ALL TOGETHER  (65 seconds of driving)
+  average 14.0 fps, slowest 5% 1.3, best second 34
+  under 30 fps: 72% of the time.  under 24: 15%
+  per frame: processor 14.1 ms, render thread 4.6 ms, graphics card 33.1 ms
+  -> the GRAPHICS CARD is the slow one (sharpness, trees, grass, shadows help)
+
+GRAPHICS LEVELS YOU TRIED  (only fair on the same road)
+   14.0 fps  Medium (sharpness 0.85 trees 45 / 450 grass 70 x 0.80 shadows 80 / 3 / 2)   (65 s)
+
+WHAT MAKES IT SLOWER  (average fps)
+  on the road: 13.3                 off the road: 17.9
+  dry / rain: not enough driving in both to compare
+  no police / police chase: not enough driving in both to compare
+  day / night: not enough driving in both to compare
+  3D trees in view, few (1): 29.0             many (8): 7.5
+  tree pictures, few (207): 6.9               many (631): 27.7
+  grass tufts, few (714): 27.9                many (1510): 19.9
+  draw calls, few (1030): 7.1                 many (2317): 26.0
+
+SLOWEST PLACES  (squares of 50 m)
+    1.7 fps  near BURGER STOP - Tunis  x 4631  z 5189   3D trees 5, pictures 132, grass 1249, 9.0 h   (4 s)
+   22.6 fps  near BURGER STOP - Tunis  x 4612  z 5278   3D trees 8, pictures 186, grass 1222, 8.8 h   (2 s)
+   22.7 fps  near Club Elyssa          x 4483  z 5478   3D trees 5, pictures 390, grass 962, 8.3 h   (3 s)
+   23.1 fps  near Institution Laghmani x 4545  z 5343   3D trees 12, pictures 275, grass 1768, 8.5 h   (2 s)
+   23.4 fps  near Institution Laghmani x 4504  z 5408   3D trees 4, pictures 332, grass 1057, 8.4 h   (2 s)
+   24.1 fps  near Institution Laghmani x 4566  z 5334   3D trees 8, pictures 642, grass 1632, 8.6 h   (6 s)
+   24.9 fps  near Institution Laghmani x 4520  z 5377   3D trees 5, pictures 342, grass 1434, 8.5 h   (4 s)
+   25.0 fps  near BURGER STOP - Tunis  x 4623  z 5229   3D trees 4, pictures 154, grass 874, 8.9 h   (5 s)
+   25.3 fps  near Institution Laghmani x 4606  z 5321   3D trees 8, pictures 288, grass 1044, 8.7 h   (6 s)
+   26.0 fps  near Club Elyssa          x 4465  z 5534   3D trees 3, pictures 498, grass 1042, 8.3 h   (5 s)
+   27.6 fps  near Institution Laghmani x 4562  z 5476   3D trees 6, pictures 420, grass 911, 7.7 h   (2 s)
+   27.8 fps  near Paroisse Saint Cyprien de Carthage x 4566  z 5525   3D trees 3, pictures 636, grass 865, 7.8 h   (4 s)
+
+STUTTERS  (one frame longer than 150 ms): 2
+  151123 ms  near BURGER STOP - Tunis  x 4632  z 5183  at second 228
+  3276 ms  near BURGER STOP - Tunis  x 4630  z 5192  at second 76

@@ -229073,6 +229073,10 @@ MonoBehaviour:
   cloudDrift: 1
   realSkyBrightness: 1
   colorGrading: 0.7
+  shadeLight: 0.5
+  warmth: 0.5
+  sunRays: 0.7
+  lensCircles: 0
   controlFog: 1
   dayFog: {r: 0.62, g: 0.72, b: 0.82, a: 1}
   duskFog: {r: 0.85, g: 0.55, b: 0.4, a: 1}
@@ -359444,6 +359448,10 @@ PrefabInstance:
     - target: {fileID: 5405154271239940608, guid: a2ac4f73ddb15e84c8cd01bdeaea320d, type: 3}
       propertyPath: headlightGlow
       value: 0.6
+      objectReference: {fileID: 0}
+    - target: {fileID: 5405154271239940608, guid: a2ac4f73ddb15e84c8cd01bdeaea320d, type: 3}
+      propertyPath: surfaceDetail
+      value: 0.57
       objectReference: {fileID: 0}
     - target: {fileID: 6437464199407007881, guid: a2ac4f73ddb15e84c8cd01bdeaea320d, type: 3}
       propertyPath: m_Name

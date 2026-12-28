@@ -1,29 +1,29 @@
-RacerTN fps report   2026-12-28 04:53   (Unity editor)
+RacerTN fps report   2026-12-28 04:57   (Unity editor)
 PC: AMD Radeon(TM) Graphics, AMD Ryzen 5 PRO 5650U with Radeon Graphics , 14 GB
 Screen 1920 x 1080, quality PC, battery: Charging
 View Distances: Medium, trees 3D 45, visible 450, grass 70 x 0.80, shadows 80 / 3, ground 300 / 8, world 5000, sharpness 0.85
 
-ALL TOGETHER  (105 seconds of driving)
-  average 18.3 fps, slowest 5% 2.6, best second 38
-  under 30 fps: 86% of the time.  under 24: 17%
-  per frame: processor 18.8 ms, render thread 6.4 ms, graphics card 29.6 ms
+ALL TOGETHER  (130 seconds of driving)
+  average 12.8 fps, slowest 5% 1.1, best second 38
+  under 30 fps: 87% of the time.  under 24: 24%
+  per frame: processor 19.1 ms, render thread 6.5 ms, graphics card 29.8 ms
   -> the GRAPHICS CARD is the slow one (sharpness, trees, grass, shadows help)
 
 GRAPHICS LEVELS YOU TRIED  (only fair on the same road)
-   18.3 fps  Medium (sharpness 0.85 trees 45 / 450 grass 70 x 0.80 shadows 80 / 3 / 2)   (105 s)
+   12.8 fps  Medium (sharpness 0.85 trees 45 / 450 grass 70 x 0.80 shadows 80 / 3 / 2)   (130 s)
 
 WHAT MAKES IT SLOWER  (average fps)
-  on the road: 14.9                 off the road: 26.6
+  on the road: 10.1                 off the road: 26.6
   dry / rain: not enough driving in both to compare
   no police / police chase: not enough driving in both to compare
   day / night: not enough driving in both to compare
-  3D trees in view, few (0): 25.5             many (3): 25.6
-  tree pictures, few (360): 11.7              many (778): 24.4
-  grass tufts, few (529): 23.9                many (1300): 26.7
-  draw calls, few (1438): 11.9                many (2656): 24.1
+  3D trees in view, few (0): 13.8             many (3): 26.0
+  tree pictures, few (387): 13.1              many (815): 8.3
+  grass tufts, few (510): 8.5                 many (1234): 26.3
+  draw calls, few (1380): 6.5                 many (2724): 23.7
 
 SLOWEST PLACES  (squares of 50 m)
-   14.8 fps  near Café Hadj Amor       x 5511  z 4977   3D trees 1, pictures 565, grass 836, 9.0 h   (60 s)
+   10.1 fps  near Café Hadj Amor       x 5509  z 4980   3D trees 1, pictures 635, grass 761, 9.3 h   (85 s)
    22.4 fps  near Café Hadj Amor       x 5501  z 5007   3D trees 3, pictures 640, grass 753, 8.1 h   (2 s)
    22.7 fps  near Galerie "Le Violon Bleu" x 5499  z 5033   3D trees 1, pictures 572, grass 863, 8.1 h   (2 s)
    24.5 fps  near Le Chergui           x 5471  z 4943   3D trees 0, pictures 486, grass 467, 8.9 h   (6 s)
@@ -33,7 +33,10 @@ SLOWEST PLACES  (squares of 50 m)
    28.2 fps  near Galerie "Le Violon Bleu" x 5498  z 5052   3D trees 0, pictures 653, grass 1014, 8.0 h   (2 s)
    30.5 fps  near Institution Laghmani x 4589  z 5412   3D trees 4, pictures 622, grass 1191, 7.9 h   (15 s)
 
-STUTTERS  (one frame longer than 150 ms): 3
+STUTTERS  (one frame longer than 150 ms): 6
+  184256 ms  near Café Hadj Amor  x 5505  z 4987  at second 368
   27085 ms  near Mosquée De Sidi Bou Said  x 5516  z 4967  at second 81
+  2848 ms  near Café Hadj Amor  x 5505  z 4987  at second 181
   2552 ms  near Mosquée De Sidi Bou Said  x 5516  z 4967  at second 52
+  2225 ms  near Café Hadj Amor  x 5505  z 4987  at second 177
   1593 ms  near Café Hadj Amor  x 5505  z 4987  at second 147

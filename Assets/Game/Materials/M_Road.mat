@@ -31,23 +31,40 @@ Material:
         m_Texture: {fileID: 2800000, guid: cbccfdb5eef818541a228f0c02c1fa4e, type: 3}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
+    - _Scan:
+        m_Texture: {fileID: 2800000, guid: ce7fe6a84240f7e4383483223699d883, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _ScanNormal:
+        m_Texture: {fileID: 2800000, guid: 67a280acc1bf0cb4380948984907bb2b, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
     m_Ints: []
     m_Floats:
+    - _Brightness: 1
     - _CenterWidth: 0.13
+    - _CleanAmount: 0.35
+    - _Cracks: 0.6
     - _DashFraction: 0.4
+    - _Dust: 0.7
     - _EdgeInset: 0.35
     - _EdgeWidth: 0.15
     - _Grain: 0.5
     - _LineFade: 400
     - _NormalStrength: 1
+    - _RealAsphalt: 1
+    - _RoadGrey: 1.7
+    - _ScanSize: 2.5
     - _Smoothness: 0.15
+    - _StoneContrast: 1.6
     - _TexSize: 4
+    - _Tracks: 1
     - _Variation: 0.5
     - _Wear: 0.35
     - _ZebraFill: 0.5
     - _ZebraSpacing: 1.1
     m_Colors:
     - _LineColor: {r: 0.86, g: 0.86, b: 0.82, a: 1}
-    - _Tint: {r: 0.2999995, g: 0.2999995, b: 0.3099995, a: 1}
+    - _Tint: {r: 0.18867919, g: 0.17265922, b: 0.17265922, a: 1}
   m_BuildTextureStacks: []
   m_AllowLocking: 1

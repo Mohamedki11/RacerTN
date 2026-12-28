@@ -1,0 +1,47 @@
+RacerTN fps report   2026-12-28 18:36   (Unity editor)
+PC: AMD Radeon(TM) Graphics, AMD Ryzen 5 PRO 5650U with Radeon Graphics , 14 GB
+Screen 1920 x 1080, quality PC, battery: Charging
+View Distances: High, trees 3D 90, visible 750, grass 120 x 1.00, shadows 130 / 4, ground 500 / 6, world 7000, sharpness 1.00
+
+ALL TOGETHER  (315 seconds of driving)
+  average 12.4 fps, slowest 5% 1.7, best second 28
+  under 30 fps: 100% of the time.  under 24: 89%
+  per frame: processor 20.5 ms, render thread 4.3 ms, graphics card 11.3 ms
+  -> the PROCESSOR is the slow one (fewer objects help, sharpness doesn't)
+
+GRAPHICS LEVELS YOU TRIED  (only fair on the same road)
+   12.4 fps  High (sharpness 1.00 trees 90 / 750 grass 120 x 1.00 shadows 130 / 4 / 2)   (315 s)
+
+WHAT MAKES IT SLOWER  (average fps)
+  on the road: 11.4                 off the road: 13.3
+  dry: 12.5                         rain: 12.4
+  no police / police chase: not enough driving in both to compare
+  day: 12.7                         night: 11.8
+  3D trees in view, few (3): 19.6             many (43): 13.4
+  tree pictures, few (713): 9.8               many (1708): 12.9
+  grass tufts, few (105): 13.1                many (3276): 15.1
+  draw calls, few (1708): 7.9                 many (5578): 16.2
+
+SLOWEST PLACES  (squares of 50 m)
+    2.1 fps  near Total                x 4434  z 4236   3D trees 10, pictures 300, grass 684, 15.1 h, RAIN   (5 s)
+    4.8 fps  near Maison Chaabaine     x 4609  z 4518   3D trees 11, pictures 1594, grass 211, 19.1 h   (17 s)
+    5.6 fps  near Coste                x 4939  z 5119   3D trees 6, pictures 829, grass 1193, 9.4 h   (22 s)
+   13.3 fps  near Institut Superieur d'Hotelerie et de Tourisme de Sidi Dhrif x 4877  z 5339   3D trees 51, pictures 1217, grass 3522, 9.2 h   (6 s)
+   13.7 fps  near École Privé Archevêché x 4811  z 5429   3D trees 58, pictures 1272, grass 3254, 8.6 h   (16 s)
+   13.8 fps  near Institut Superieur d'Hotelerie et de Tourisme de Sidi Dhrif x 4929  z 5277   3D trees 46, pictures 852, grass 3116, 7.9 h   (35 s)
+   13.8 fps  near École Privé Archevêché x 4829  z 5378   3D trees 53, pictures 1058, grass 3472, 9.0 h   (7 s)
+   14.1 fps  near Institut Superieur d'Hotelerie et de Tourisme de Sidi Dhrif x 4910  z 5313   3D trees 47, pictures 982, grass 3721, 9.3 h   (3 s)
+   14.2 fps  near École Privé Archevêché x 4780  z 5460   3D trees 53, pictures 1192, grass 3284, 8.8 h   (4 s)
+   14.6 fps  near École Privé Archevêché x 4783  z 5430   3D trees 56, pictures 1182, grass 3367, 8.7 h   (7 s)
+   15.5 fps  near White                x 4915  z 5230   3D trees 25, pictures 452, grass 1219, 6.9 h   (4 s)
+   15.9 fps  near Malibu               x 4935  z 5020   3D trees 8, pictures 1051, grass 400, 17.2 h   (8 s)
+
+STUTTERS  (one frame longer than 150 ms): 14
+  174389 ms  near Total  x 4434  z 4233  at second 722
+  94236 ms  near monsoon  x 4604  z 4511  at second 486
+  22071 ms  near Coste  x 4939  z 5119  at second 163
+  2629 ms  near Coste  x 4939  z 5119  at second 140
+  2575 ms  near Total  x 4434  z 4233  at second 547
+  2528 ms  near Maison Chaabaine  x 4817  z 4650  at second 345
+  2390 ms  near Maison Chaabaine  x 4817  z 4650  at second 341
+  2300 ms  near monsoon  x 4604  z 4511  at second 391

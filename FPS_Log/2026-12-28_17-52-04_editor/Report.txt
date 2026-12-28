@@ -1,0 +1,35 @@
+RacerTN fps report   2026-12-28 17:52   (Unity editor)
+PC: AMD Radeon(TM) Graphics, AMD Ryzen 5 PRO 5650U with Radeon Graphics , 14 GB
+Screen 1920 x 1080, quality PC, battery: Discharging  <-- NOT PLUGGED IN, the PC is slower like this
+View Distances: High, trees 3D 90, visible 750, grass 120 x 1.00, shadows 130 / 4, ground 500 / 6, world 7000, sharpness 1.00
+
+ALL TOGETHER  (28 seconds of driving)
+  average 8.6 fps, slowest 5% 0.5, best second 27
+  under 30 fps: 100% of the time.  under 24: 64%
+  per frame: processor 26.7 ms, render thread 9.3 ms, graphics card 40.1 ms
+  -> the GRAPHICS CARD is the slow one (sharpness, trees, grass, shadows help)
+
+GRAPHICS LEVELS YOU TRIED  (only fair on the same road)
+    8.6 fps  High (sharpness 1.00 trees 90 / 750 grass 120 x 1.00 shadows 130 / 4 / 2)   (28 s)
+
+WHAT MAKES IT SLOWER  (average fps)
+  on the road / off the road: not enough driving in both to compare
+  dry / rain: not enough driving in both to compare
+  no police / police chase: not enough driving in both to compare
+  day / night: not enough driving in both to compare
+  3D trees in view, few (5): 24.2             many (25): 21.6
+  tree pictures, few (787): 22.1              many (1557): 21.4
+  grass tufts, few (1951): 3.7                many (6216): 22.6
+  draw calls, few (2689): 3.8                 many (4971): 20.2
+
+SLOWEST PLACES  (squares of 50 m)
+    2.6 fps  near Paroisse Saint Cyprien de Carthage x 4712  z 5367   3D trees 19, pictures 1154, grass 2911, 8.2 h   (6 s)
+   19.3 fps  near Institution Laghmani x 4569  z 5334   3D trees 18, pictures 1258, grass 2635, 8.1 h   (3 s)
+   20.6 fps  near Institution Laghmani x 4520  z 5376   3D trees 23, pictures 789, grass 5761, 8.0 h   (3 s)
+   22.1 fps  near Institution Laghmani x 4623  z 5336   3D trees 3, pictures 1610, grass 1090, 8.1 h   (2 s)
+   23.6 fps  near Institution Laghmani x 4515  z 5417   3D trees 20, pictures 818, grass 5988, 7.9 h   (9 s)
+   25.1 fps  near Institution Laghmani x 4564  z 5457   3D trees 4, pictures 908, grass 3325, 7.7 h   (2 s)
+
+STUTTERS  (one frame longer than 150 ms): 2
+  19668 ms  near Paroisse Saint Cyprien de Carthage  x 4715  z 5366  at second 55
+  158 ms  near Paroisse Saint Cyprien de Carthage  x 4715  z 5366  at second 56

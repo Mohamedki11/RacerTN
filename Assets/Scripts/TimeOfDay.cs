@@ -107,6 +107,18 @@ public class TimeOfDay : MonoBehaviour
     [Tooltip("Warm light, blue shadows and more contrast by day. 0 = off. The night is not touched.")]
     [Range(0f, 1f)] [SerializeField] float colorGrading = 0.5f;
 
+    [Header("Light in the shade")]
+    [Tooltip("Brighter shade by day, a bit less around noon. 0 = off, exactly as before. Sunset, rain and night are not touched.")]
+    [Range(0f, 1f)] [SerializeField] float shadeLight = 0.5f;
+    [Tooltip("Warmer sun and walls by day. It fades out when the sun is orange by itself. 0 = off. The walls need Color Grading above 0.")]
+    [Range(0f, 1f)] [SerializeField] float warmth = 0.5f;
+
+    [Header("Sun rays (only a drawing, they give no light)")]
+    [Tooltip("The glow and rays you see when you look at the sun. 0 = off, 0.35 = soft, 0.7 = medium, 1.15 = strong. Needs SunFlare.shader in a Resources folder.")]
+    [Range(0f, 1.5f)] [SerializeField] float sunRays = 0.7f;
+    [Tooltip("The coloured circles of a camera lens. 0 = none.")]
+    [Range(0f, 1.5f)] [SerializeField] float lensCircles = 0f;
+
     [Header("Atmosphere")]
     [SerializeField] bool controlFog = true;
     [SerializeField] Color dayFog = new Color(0.62f, 0.72f, 0.82f);
@@ -137,6 +149,8 @@ public class TimeOfDay : MonoBehaviour
     Volume grade;
     ColorAdjustments gradeColor;
     SplitToning gradeTone;
+    GameObject flare;
+    bool flareMissing;
 
     /// <summary>0 = the sky of the hour, 1 = the rain sky. The rain sets it (RealSky only).</summary>
     public float Overcast { get; set; }
@@ -152,6 +166,12 @@ public class TimeOfDay : MonoBehaviour
         if (Instance == this) Instance = null;
         if (skyMat != null) Destroy(skyMat);
         if (grade != null) { Destroy(grade.profile); Destroy(grade.gameObject); }
+        if (flare != null)
+        {
+            Destroy(flare.GetComponent<MeshRenderer>().sharedMaterial);
+            Destroy(flare.GetComponent<MeshFilter>().sharedMesh);
+            Destroy(flare);
+        }
     }
 
     void Start()
@@ -297,6 +317,9 @@ public class TimeOfDay : MonoBehaviour
         float pitch = night ? a - 180f : a;
         sun.transform.rotation = Quaternion.Euler(pitch, sunYaw, 0f);
 
+        // The shade is too dark by day: 1 in the morning and afternoon, less at noon, 0 at sunset and at night
+        float side = ShadeHours(sinSun) * (1f - Overcast);
+
         if (!night)
         {
             sun.color = sunColor.Evaluate(e);
@@ -310,12 +333,17 @@ public class TimeOfDay : MonoBehaviour
                 sun.color = Color.Lerp(m.sun, new Color(.85f, .90f, 1f), Overcast);       // rain light is grey, not orange
                 sun.intensity = realSunIntensity * m.power * Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0f, 0.08f, e)) * (1f - 0.75f * Overcast);
             }
+            Color c = sun.color;                                      // never more orange than this, and an orange sun stays as it is
+            sun.color = Color.Lerp(c, new Color(c.r, Mathf.Min(c.g, .90f), Mathf.Min(c.b, .70f)), warmth * side);
+            sun.intensity *= 1f - 0.12f * shadeLight * side;          // the shade gets more light, so the white walls get a bit less
         }
         else
         {
             sun.color = moonColor;
             sun.intensity = moonIntensity * Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0f, 0.25f, e));
         }
+
+        ApplySunRays(night ? 0f : Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0f, 0.06f, e)));
 
         // 0 = night, 1 = day, with a short twilight after sunset
         float day = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(-0.08f, 0.25f, sinSun));
@@ -333,7 +361,7 @@ public class TimeOfDay : MonoBehaviour
 
         // Real sky: as long as the sky still glows, it lights the ground
         float skyLight = Real ? Mathf.Max(day, 1f - NightPhoto(sinSun)) : day;
-        RenderSettings.ambientIntensity = Mathf.Lerp(nightAmbient, dayAmbient, skyLight);
+        RenderSettings.ambientIntensity = Mathf.Lerp(nightAmbient, dayAmbient, skyLight) * (1f + shadeLight * side);
         RenderSettings.reflectionIntensity = Mathf.Lerp(nightReflection, dayReflection, day);
 
         if (skyMat != null)
@@ -352,6 +380,9 @@ public class TimeOfDay : MonoBehaviour
             DynamicGI.UpdateEnvironment();
         }
     }
+
+    static float ShadeHours(float sinSun) =>
+        Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.15f, 0.40f, sinSun)) * (1f - 0.4f * Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.80f, 1f, sinSun)));
 
     // Sets the blended sky: which photo is visible, where the sun and moon are, and the cloud colour
     void ApplyBlendedSky(float sinSun, bool night, float e, float day)
@@ -509,11 +540,58 @@ public class TimeOfDay : MonoBehaviour
         grade.weight = weight;
         float golden = 1f - Mathf.Clamp01(Mathf.Abs(sinSun - 0.05f) / 0.3f);
         golden *= 1f - Overcast;
-        gradeColor.contrast.Override(Mathf.Lerp(14f, 6f, Overcast));
+        float side = ShadeHours(sinSun) * (1f - Overcast);
+        gradeColor.contrast.Override(Mathf.Lerp(Mathf.Lerp(14f, 4f, shadeLight * side), 6f, Overcast));     // contrast makes the shade darker
         gradeColor.saturation.Override(Mathf.Lerp(Mathf.Lerp(10f, 18f, golden), -10f, Overcast));
-        gradeTone.shadows.Override(Color.Lerp(new Color(.46f, .50f, .56f), new Color(.42f, .47f, .62f), golden));
-        gradeTone.highlights.Override(Color.Lerp(new Color(.52f, .50f, .47f), new Color(.60f, .50f, .38f), golden));
+        float warm = warmth * side * Mathf.InverseLerp(.62f, .78f, MomentAt(hour).sun.b);                 // 0 when the sun is orange
+        Color shade = Color.Lerp(new Color(.46f, .50f, .56f), new Color(.42f, .47f, .62f), golden);         // a bit blue
+        gradeTone.shadows.Override(Color.Lerp(shade, new Color(.50f, .50f, .51f), warm));
+        Color bright = Color.Lerp(new Color(.52f, .50f, .47f), new Color(.60f, .50f, .38f), golden);
+        gradeTone.highlights.Override(Color.Lerp(bright, new Color(.68f, .50f, .28f), warm));               // white walls, not the dark road
         gradeTone.balance.Override(0f);
+    }
+
+    // The rays of the sun: a few squares that the SunFlare shader places on the screen, over the sun
+    void ApplySunRays(float up)
+    {
+        float strength = sunRays * up * (1f - Overcast) * (1f - Overcast);
+        if (!sun.enabled) strength = 0f;                                  // in the garage there is no sun
+        if (flare == null)
+        {
+            if (strength <= 0f || flareMissing) return;
+            Shader sh = Resources.Load<Shader>("SunFlare");
+            if (sh == null)
+            {
+                flareMissing = true;
+                Debug.LogWarning("TimeOfDay: SunFlare.shader not found, so the sun has no rays. Put it in Assets/Game/Resources.");
+                return;
+            }
+            var corners = new Vector3[16];
+            var triangles = new int[24];
+            for (int i = 0; i < 4; i++)                                   // 4 parts: the rays, and 3 circles
+            {
+                corners[i * 4] = new Vector3(-1f, -1f, i);
+                corners[i * 4 + 1] = new Vector3(-1f, 1f, i);
+                corners[i * 4 + 2] = new Vector3(1f, 1f, i);
+                corners[i * 4 + 3] = new Vector3(1f, -1f, i);
+                int[] order = { 0, 1, 2, 0, 2, 3 };
+                for (int k = 0; k < 6; k++) triangles[i * 6 + k] = i * 4 + order[k];
+            }
+            var mesh = new Mesh { name = "Sun rays", vertices = corners, triangles = triangles };
+            mesh.bounds = new Bounds(Vector3.zero, Vector3.one * 100000f);     // always drawn: the shader decides where
+            flare = new GameObject("Sun rays (made by TimeOfDay)");
+            flare.transform.SetParent(transform, false);
+            flare.AddComponent<MeshFilter>().sharedMesh = mesh;
+            var r = flare.AddComponent<MeshRenderer>();
+            r.sharedMaterial = new Material(sh);
+            r.shadowCastingMode = ShadowCastingMode.Off;
+            r.receiveShadows = false;
+        }
+        flare.SetActive(strength > 0f);
+        Material m = flare.GetComponent<MeshRenderer>().sharedMaterial;
+        m.SetVector("_FlareDir", Real ? RealSunDirection() : -sun.transform.forward);
+        m.SetVector("_FlareColor", new Vector4(sun.color.r, sun.color.g, sun.color.b, strength));
+        m.SetFloat("_FlareCircle", lensCircles);
     }
 
     // ---------------------------------------------------------------- clock on screen

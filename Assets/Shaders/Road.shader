@@ -18,6 +18,11 @@ Shader "RacerTN/Road"
         _Grain ("Fine Grain", Range(0, 1)) = 0.5
         _Smoothness ("Smoothness", Range(0, 1)) = 0.15
 
+        [Header(Real asphalt)]
+        [ToggleUI] _RealAsphalt ("Real Asphalt (off = the old road)", Float) = 1
+        _Scan ("Road_Asphalt", 2D) = "black" {}
+        [Normal] _ScanNormal ("Road_Asphalt_normal", 2D) = "bump" {}
+
         [Header(Markings)]
         _LineColor ("Line Color", Color) = (0.86, 0.86, 0.82, 1)
         _EdgeInset ("Edge Line Distance From Edge (m)", Range(0, 1.5)) = 0.35
@@ -50,6 +55,7 @@ Shader "RacerTN/Road"
         half _ZebraFill;
         half _Wear;
         half _LineFade;
+        half _RealAsphalt;
     CBUFFER_END
     ENDHLSL
 
@@ -80,6 +86,16 @@ Shader "RacerTN/Road"
 
             TEXTURE2D(_BaseMap);   SAMPLER(sampler_BaseMap);
             TEXTURE2D(_NormalMap); SAMPLER(sampler_NormalMap);
+            // Real scanned asphalt: colour, and fine cracks in the alpha channel (ambientCG, CC0)
+            TEXTURE2D(_Scan);
+            TEXTURE2D(_ScanNormal);
+            // This name tells Unity: sharp also when you look along the road (anisotropic). Without it the stones blur away.
+            SAMPLER(sampler_TrilinearRepeatAniso8);
+
+            // The fresh picture of the sky that SeaReflection.cs makes for the sea: the wet road mirrors the same one
+            TEXTURECUBE(_SeaReflection); SAMPLER(sampler_SeaReflection);
+            float4 _SeaReflection_HDR;
+            float _SeaReflectionOn;
 
             struct Attributes
             {
@@ -144,21 +160,59 @@ Shader "RacerTN/Road"
                 float2 p = pos.xz - float2(5000.0, 5000.0);
                 float dist = distance(pos, GetCameraPositionWS());
 
-                // ---------------- asphalt
-                float2 uv = p / _TexSize;
-                half3 tex = SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, uv).rgb;
-                half3 albedo = _Tint.rgb * tex;
-
-                float patches = Noise(p * 0.09) * 0.6 + Noise(p * 0.23 + 17.0) * 0.4;      // repaired patches, old and new asphalt
-                float stains = smoothstep(0.62, 0.85, Noise(p * 0.5 + 41.0));               // oil and dirt
-                float grainFade = saturate(1.0 - dist / 60.0);
-                float grain = (Noise(p * 9.0) - 0.5) * grainFade;
-                albedo *= 1.0 + _Variation * ((patches - 0.5) * 0.45 - stains * 0.25) + _Grain * grain * 0.25;
-
-                // normal: the terrain's, plus the texture's bumps (they lie flat in world X / Z)
                 float3 N = normalize(IN.normalWS);
-                half3 nm = UnpackNormal(SAMPLE_TEXTURE2D(_NormalMap, sampler_NormalMap, uv));
-                N = normalize(N + float3(nm.x, 0.0, nm.y) * _NormalStrength);
+                half3 albedo;
+                half stains;
+
+                if (_RealAsphalt < 0.5)
+                {
+                    // ---------------- the old road, exactly as it was
+                    float2 uv = p / _TexSize;
+                    half3 tex = SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, uv).rgb;
+                    albedo = _Tint.rgb * tex;
+
+                    float patches = Noise(p * 0.09) * 0.6 + Noise(p * 0.23 + 17.0) * 0.4;      // repaired patches, old and new asphalt
+                    stains = smoothstep(0.62, 0.85, Noise(p * 0.5 + 41.0));                     // oil and dirt
+                    float grainFade = saturate(1.0 - dist / 60.0);
+                    float grain = (Noise(p * 9.0) - 0.5) * grainFade;
+                    albedo *= 1.0 + _Variation * ((patches - 0.5) * 0.45 - stains * 0.25) + _Grain * grain * 0.25;
+
+                    // normal: the terrain's, plus the texture's bumps (they lie flat in world X / Z)
+                    half3 nm = UnpackNormal(SAMPLE_TEXTURE2D(_NormalMap, sampler_NormalMap, uv));
+                    N = normalize(N + float3(nm.x, 0.0, nm.y) * _NormalStrength);
+                }
+                else
+                {
+                    // ---------------- real asphalt: the colour comes from the scan, no tint
+                    // The same scan in three sizes, each turned another way: small stones nearby, coarser ones further
+                    // away. So you see stones at every distance, and never a pattern that repeats.
+                    float2 r1 = float2(p.x * 0.80 + p.y * 0.60, p.y * 0.80 - p.x * 0.60);
+                    float2 r2 = float2(p.x * 0.28 - p.y * 0.96, p.y * 0.28 + p.x * 0.96);
+                    half3 fine = SAMPLE_TEXTURE2D(_Scan, sampler_TrilinearRepeatAniso8, p / 1.7).rgb;
+                    half3 middle = SAMPLE_TEXTURE2D(_Scan, sampler_TrilinearRepeatAniso8, r1 / 4.3).rgb;
+                    half3 large = SAMPLE_TEXTURE2D(_Scan, sampler_TrilinearRepeatAniso8, r2 / 13.0).rgb;
+                    float away = smoothstep(3.0, 22.0, dist);
+                    float veryFar = smoothstep(25.0, 110.0, dist);
+                    half3 stones = lerp(lerp(fine, middle, 0.35 + 0.4 * away), large, 0.10 + 0.40 * veryFar) / 0.18;
+                    if (stones.g < 0.001) stones = half3(1, 1, 1);      // no picture in the slot: plain grey
+                    stones = max(half3(0.12, 0.12, 0.12), 1.0 + (stones - 1.0) * (1.5 + 0.7 * away));
+
+                    // Large soft light and dark areas, like years of sun and repairs
+                    float areas = Noise(p * 0.045 + 3.0) * 0.5 + Noise(p * 0.16 + 17.0) * 0.3 + Noise(p * 0.6 + 41.0) * 0.2;
+                    albedo = 0.082 * stones * (1.0 + 0.55 * (areas - 0.5));
+
+                    // A few fine cracks, only in some places
+                    half zone = smoothstep(0.62, 0.74, Noise(p * 0.07 + 7.0) * 0.6 + Noise(p * 0.31 + 3.0) * 0.4);
+                    albedo *= 1.0 - 0.6 * zone * SAMPLE_TEXTURE2D(_Scan, sampler_TrilinearRepeatAniso8, r1 / 5.0).a;
+
+                    // Dust on the last half metre
+                    half dust = 0.55 * smoothstep(0.75, 0.0, IN.marks.x + (Noise(p * 1.3) - 0.5) * 0.7) * smoothstep(0.5, 0.9, IN.marks.w);
+                    albedo = lerp(albedo, half3(0.20, 0.165, 0.12) * (0.6 + 0.8 * Noise(p * 9.0)) * stones, dust);
+
+                    half3 nm = UnpackNormal(SAMPLE_TEXTURE2D(_ScanNormal, sampler_TrilinearRepeatAniso8, p / 1.7));
+                    N = normalize(N + float3(nm.x, 0.0, nm.y) * (1.0 - 0.7 * away));
+                    stains = 0;
+                }
 
                 // ---------------- markings
                 float e = IN.marks.x;          // metres inside from the road edge
@@ -189,7 +243,7 @@ Shader "RacerTN/Road"
 
                 float paint = max(max(max(edgeLine, centreLine), zebra), medianLine);
                 float wear = Noise(p * 1.7 + 7.0) * 0.6 + Noise(p * 6.0) * 0.4;
-                paint *= 1.0 - _Wear * smoothstep(0.35, 0.9, wear);
+                paint *= 1.0 - (_RealAsphalt < 0.5 ? _Wear : 0.55) * smoothstep(0.35, 0.9, wear);
                 paint *= 1.0 - smoothstep(_LineFade * 0.6, _LineFade, dist);
 
                 albedo = lerp(albedo, _LineColor.rgb, paint);
@@ -216,7 +270,52 @@ Shader "RacerTN/Road"
                 surf.alpha = 1;
                 surf.normalTS = half3(0, 0, 1);
 
-                half4 col = UniversalFragmentPBR(inputData, surf);
+                half4 col;
+                if (_RealAsphalt < 0.5) col = UniversalFragmentPBR(inputData, surf);
+                else
+                {
+                    // Dry asphalt is rough: it scatters the light and mirrors nothing.
+                    // When it rains, Rain.cs raises the smoothness: wet goes from 0 to 1.
+                    half wet = saturate((_Smoothness - 0.15) / 0.5);
+                    half puddle = wet * smoothstep(0.56, 0.70, Noise(p * 0.22 + 5.0) * 0.65 + Noise(p * 0.9 + 11.0) * 0.35) * (1.0 - paint * 0.5);
+                    albedo *= lerp(1.0, 0.5, wet) * lerp(1.0, 0.7, puddle);          // wet asphalt is darker
+                    float3 smoothN = normalize(lerp(N, normalize(IN.normalWS), wet * 0.6 + puddle * 0.4));    // water fills the holes
+                    float3 V = inputData.viewDirectionWS;
+                    float rough = lerp(0.30, 0.10, puddle);                          // how blurry the lamps are in the water
+                    float r2 = rough * rough;
+
+                    Light sun = GetMainLight(inputData.shadowCoord, pos, half4(1, 1, 1, 1));
+                    half3 light = inputData.bakedGI + sun.color * (saturate(dot(N, sun.direction)) * sun.shadowAttenuation * sun.distanceAttenuation);
+                    half3 shine = 0;
+                    // street lamps and headlights
+                    #if defined(_ADDITIONAL_LIGHTS) || defined(_ADDITIONAL_LIGHTS_VERTEX)
+                        uint lamps = GetAdditionalLightsCount();
+                        LIGHT_LOOP_BEGIN(lamps)
+                            Light lamp = GetAdditionalLight(lightIndex, pos);
+                            float nl = saturate(dot(N, lamp.direction));
+                            light += lamp.color * (pow(nl, 0.75) * lamp.distanceAttenuation);      // rough stones catch flat light, like that of headlights
+                            float3 H = normalize(lamp.direction + V);
+                            float nh = saturate(dot(smoothN, H));
+                            float d = nh * nh * (r2 - 1.0) + 1.0;
+                            shine += lamp.color * (lamp.distanceAttenuation * nl * 0.05 * r2 / (d * d));
+                        LIGHT_LOOP_END
+                    #endif
+                    col = half4(albedo * light, 1);
+
+                    if (wet > 0.001)
+                    {
+                        // The sky in the water: strong when you look far along the road, almost nothing when you look down
+                        float3 R = reflect(-V, smoothN);
+                        R.y = abs(R.y);
+                        half3 sky = max(half3(0, 0, 0), SampleSH(float3(0, 1, 0))) * 0.5;
+                        if (_SeaReflectionOn > 0.5)
+                            sky = DecodeHDREnvironment(SAMPLE_TEXTURECUBE_LOD(_SeaReflection, sampler_SeaReflection, R, lerp(3.0, 1.0, puddle)), _SeaReflection_HDR);
+                        float edge = 1.0 - saturate(dot(smoothN, V));
+                        float mirror = 0.02 + 0.98 * edge * edge * edge * edge * edge;
+                        mirror = min(mirror, 0.55) * lerp(0.35, 0.9, puddle) * wet;
+                        col.rgb = lerp(col.rgb, sky, mirror) + min(shine, 4.0) * wet;
+                    }
+                }
                 col.rgb = MixFog(col.rgb, IN.fogFactor);
                 return half4(col.rgb, 1);
             }

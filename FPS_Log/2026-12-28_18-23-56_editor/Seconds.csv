@@ -1,0 +1,12 @@
+sep=,
+second,hour,place,x,z,kmh,off_road,rain,police,fps,worst_frame_ms,processor_ms,render_thread_ms,graphics_card_ms,trees_3d,tree_pictures,grass_tufts,triangles,draw_calls,mark,graphics
+9,7.7,Institution Laghmani,4614,5369,60,1,0.0,0,20.3,86,17.3,4.9,42.0,12,607,2415,2625512,2845,0,High (sharpness 1.00 trees 90 / 750 grass 120 x 1.00 shadows 130 / 4 / 2)
+10,7.7,Institution Laghmani,4616,5351,62,1,0.0,0,23.0,84,13.4,4.1,31.1,15,554,3452,2130225,2527,0,High (sharpness 1.00 trees 90 / 750 grass 120 x 1.00 shadows 130 / 4 / 2)
+11,7.7,Institution Laghmani,4618,5340,37,0,0.0,0,20.5,103,16.3,5.9,29.2,14,539,3034,2293580,2174,0,High (sharpness 1.00 trees 90 / 750 grass 120 x 1.00 shadows 130 / 4 / 2)
+12,7.8,BURGER STOP - Tunis,4622,5330,39,0,0.0,0,22.4,75,13.3,4.3,36.3,11,596,2231,2457065,2776,0,High (sharpness 1.00 trees 90 / 750 grass 120 x 1.00 shadows 130 / 4 / 2)
+13,7.8,BURGER STOP - Tunis,4624,5319,42,1,0.0,0,21.8,90,14.2,4.0,29.7,14,515,2607,2177952,2099,0,High (sharpness 1.00 trees 90 / 750 grass 120 x 1.00 shadows 130 / 4 / 2)
+14,7.8,BURGER STOP - Tunis,4627,5311,28,0,0.0,0,21.9,87,15.0,6.1,34.2,11,501,1735,2427412,2237,0,High (sharpness 1.00 trees 90 / 750 grass 120 x 1.00 shadows 130 / 4 / 2)
+18,7.8,BURGER STOP - Tunis,4628,5307,4,1,0.0,0,3.8,3283,16.9,5.5,33.5,9,496,1749,0,0,0,High (sharpness 1.00 trees 90 / 750 grass 120 x 1.00 shadows 130 / 4 / 2)
+19,7.8,BURGER STOP - Tunis,4631,5302,21,1,0.0,0,20.4,93,14.0,4.0,30.7,7,497,1524,2341935,2113,0,High (sharpness 1.00 trees 90 / 750 grass 120 x 1.00 shadows 130 / 4 / 2)
+79,7.8,BURGER STOP - Tunis,4631,5301,0,1,0.0,0,0.0,59832,0.0,0.0,0.0,7,497,1524,0,0,0,High (sharpness 1.00 trees 90 / 750 grass 120 x 1.00 shadows 130 / 4 / 2)
+80,7.9,BURGER STOP - Tunis,4633,5296,20,0,0.0,0,21.1,71,19.1,6.7,35.1,3,489,1277,2377884,2226,0,High (sharpness 1.00 trees 90 / 750 grass 120 x 1.00 shadows 130 / 4 / 2)

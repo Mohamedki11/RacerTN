@@ -1,0 +1,32 @@
+RacerTN fps report   2026-12-28 17:25   (Unity editor)
+PC: AMD Radeon(TM) Graphics, AMD Ryzen 5 PRO 5650U with Radeon Graphics , 14 GB
+Screen 1920 x 1080, quality PC, battery: Discharging  <-- NOT PLUGGED IN, the PC is slower like this
+View Distances: High, trees 3D 90, visible 750, grass 120 x 1.00, shadows 130 / 4, ground 500 / 6, world 7000, sharpness 1.00
+
+ALL TOGETHER  (54 seconds of driving)
+  average 30.5 fps, slowest 5% 19.5, best second 40
+  under 30 fps: 31% of the time.  under 24: 11%
+  per frame: processor 20.6 ms, render thread 6.6 ms, graphics card 25.6 ms
+  -> the GRAPHICS CARD is the slow one (sharpness, trees, grass, shadows help)
+
+GRAPHICS LEVELS YOU TRIED  (only fair on the same road)
+   30.5 fps  High (sharpness 1.00 trees 90 / 750 grass 120 x 1.00 shadows 130 / 4 / 2)   (54 s)
+
+WHAT MAKES IT SLOWER  (average fps)
+  on the road: 24.9                 off the road: 31.9
+  dry / rain: not enough driving in both to compare
+  no police / police chase: not enough driving in both to compare
+  day / night: not enough driving in both to compare
+  3D trees in view, few (3): 31.4             many (20): 31.6
+  tree pictures, few (287): 30.0              many (1205): 32.5
+  grass tufts, few (175): 33.0                many (4708): 30.8
+  draw calls, few (526): 34.0                 many (4039): 26.6
+
+SLOWEST PLACES  (squares of 50 m)
+   21.9 fps  near Institution Laghmani x 4604  z 5408   3D trees 9, pictures 793, grass 2294, 7.7 h   (3 s)
+   23.9 fps  near Institution Laghmani x 4612  z 5369   3D trees 12, pictures 678, grass 2503, 7.8 h   (5 s)
+   30.3 fps  near Lycée Essaada (Ali Douagi/ Ibn Abi Dhiaf) x 4291  z 5716   3D trees 2, pictures 114, grass 108, 8.7 h   (5 s)
+   30.7 fps  near samsoun              x 4407  z 4831   3D trees 13, pictures 776, grass 3074, 8.4 h   (22 s)
+   35.0 fps  near Institution Laghmani x 4616  z 5344   3D trees 7, pictures 1054, grass 1148, 8.0 h   (19 s)
+
+STUTTERS  (one frame longer than 150 ms): 0

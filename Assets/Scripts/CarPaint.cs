@@ -24,6 +24,11 @@ public class CarPaint : MonoBehaviour
     [Range(0, 1), Tooltip("Light and dark variation in the paint (edges, recesses).")] public float paintVariation = 1f;
     [Range(0, 3), Tooltip("How strongly panel gaps, handles and the grille catch the light.")] public float surfaceDetail = 1f;
 
+    [Header("Realism (0 = off, exactly as before)")]
+    [Range(0, 1), Tooltip("Clear layer on the paint, windows and lamps that mirrors the sky. Matte paint has none.")] public float varnish = 0.8f;
+    [Range(0, 1), Tooltip("Tail lamps look like red glass with a light inside, instead of one flat red.")] public float lampGlass = 0.8f;
+    [Range(0, 1), Tooltip("Soft dark patch on the ground under the car, so it does not float. Only in Play.")] public float groundShadow = 0.6f;
+
     [Header("Windows")]
     [Tooltip("White = as they are. Darker = more tinted.")] public Color windowTint = Color.white;
     [Range(0, 1)] public float windowShine = 0.85f;
@@ -94,6 +99,9 @@ public class CarPaint : MonoBehaviour
     static readonly int ArchAxles = Shader.PropertyToID("_ArchAxles");
     static readonly int RoofSmooth = Shader.PropertyToID("_RoofSmoothness");
     static readonly int WellColor = Shader.PropertyToID("_WellColor");
+    static readonly int Varnish = Shader.PropertyToID("_Varnish");
+    static readonly int LampGlass = Shader.PropertyToID("_LampGlass");
+    static readonly int CarSky = Shader.PropertyToID("_CarSky");
 
     void OnEnable()
     {
@@ -114,6 +122,101 @@ public class CarPaint : MonoBehaviour
     {
         // give the renderers back their plain material values
         foreach (var r in All()) if (r != null) r.SetPropertyBlock(null);
+        if (patch != null) Destroy(patch.gameObject);
+        patch = null;
+    }
+
+    void LateUpdate()
+    {
+        if (!Application.isPlaying) return;
+        Shader.SetGlobalFloat(CarSky, Garage.Instance == null ? 1f : 0f);      // the garage has its own mirror picture
+        MoveGroundShadow();
+    }
+
+    // ---------------------------------------------------------------- the shadow under the car
+
+    Transform patch;
+    Renderer patchRenderer;
+    MaterialPropertyBlock patchBlock;
+    Vector3 middle;                                                   // middle of the car, on the ground, seen from the car
+    static Material patchMat;
+    static readonly RaycastHit[] hits = new RaycastHit[8];
+    static readonly int Tint = Shader.PropertyToID("_Color");
+
+    void MoveGroundShadow()
+    {
+        if (groundShadow <= 0f) { if (patch != null) patchRenderer.enabled = false; return; }
+        if (patch == null && !MakeGroundShadow()) return;
+
+        // Look down from the middle of the car: the first thing that is not the car itself is the ground
+        Vector3 from = transform.TransformPoint(middle) + Vector3.up * 0.8f;
+        int n = Physics.RaycastNonAlloc(from, Vector3.down, hits, 2.5f, ~0, QueryTriggerInteraction.Ignore);
+        int best = -1;
+        for (int i = 0; i < n; i++)
+            if (!hits[i].transform.IsChildOf(transform) && (best < 0 || hits[i].distance < hits[best].distance)) best = i;
+
+        patchRenderer.enabled = best >= 0;
+        if (best < 0) return;
+        float height = Mathf.Max(0f, hits[best].distance - 0.8f);     // the shadow gets weaker when the car jumps
+        Vector3 up = hits[best].normal;
+        patch.position = hits[best].point + up * 0.03f;
+        patch.rotation = Quaternion.LookRotation(-up, Vector3.ProjectOnPlane(transform.forward, up));
+        patchBlock.SetColor(Tint, new Color(0f, 0f, 0f, groundShadow * Mathf.Clamp01(1f - height / 0.7f)));
+        patchRenderer.SetPropertyBlock(patchBlock);
+    }
+
+    bool MakeGroundShadow()
+    {
+        // Size of the car, from its own model
+        FindParts();
+        Bounds size = new Bounds();
+        bool any = false;
+        foreach (var r in bodyRenderers)
+        {
+            if (r == null) continue;
+            Matrix4x4 toCar = transform.worldToLocalMatrix * r.transform.localToWorldMatrix;
+            Bounds b = r.localBounds;
+            for (int i = 0; i < 8; i++)
+            {
+                Vector3 corner = b.center + Vector3.Scale(b.extents, new Vector3((i & 1) * 2 - 1, (i & 2) - 1, (i & 4) / 2 - 1));
+                corner = toCar.MultiplyPoint3x4(corner);
+                if (any) size.Encapsulate(corner); else { size = new Bounds(corner, Vector3.zero); any = true; }
+            }
+        }
+        if (!any) return false;
+        float ground = size.min.y;
+        foreach (var r in wheelRenderers)
+            if (r != null) ground = Mathf.Min(ground, transform.InverseTransformPoint(r.bounds.min).y);
+        middle = new Vector3(size.center.x, ground, size.center.z);
+
+        if (patchMat == null)
+        {
+            // A soft dark rectangle, drawn once and shared by all cars
+            const int W = 32, H = 64;
+            var tex = new Texture2D(W, H, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp, hideFlags = HideFlags.DontSave };
+            for (int y = 0; y < H; y++)
+                for (int x = 0; x < W; x++)
+                {
+                    float dx = Mathf.Abs((x + 0.5f) / W * 2f - 1f), dy = Mathf.Abs((y + 0.5f) / H * 2f - 1f);
+                    float a = Mathf.SmoothStep(1f, 0f, Mathf.InverseLerp(0.45f, 1f, dx)) * Mathf.SmoothStep(1f, 0f, Mathf.InverseLerp(0.68f, 1f, dy));
+                    tex.SetPixel(x, y, new Color(1f, 1f, 1f, a));
+                }
+            tex.Apply();
+            patchMat = new Material(Shader.Find("Sprites/Default")) { mainTexture = tex, hideFlags = HideFlags.DontSave };
+        }
+
+        var go = GameObject.CreatePrimitive(PrimitiveType.Quad);
+        go.name = "Ground shadow of " + name;
+        go.hideFlags = HideFlags.DontSave;
+        DestroyImmediate(go.GetComponent<Collider>());               // now, not at the end of the frame: the car must never touch it
+        patch = go.transform;
+        patch.localScale = new Vector3(size.size.x * 1.35f, size.size.z * 1.15f, 1f);
+        patchRenderer = go.GetComponent<Renderer>();
+        patchRenderer.sharedMaterial = patchMat;
+        patchRenderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+        patchRenderer.receiveShadows = false;
+        patchBlock = new MaterialPropertyBlock();
+        return true;
     }
 
     /// <summary>Call this after changing the fields from another script.</summary>
@@ -147,6 +250,8 @@ public class CarPaint : MonoBehaviour
             block.SetVector(ArchAxles, archAxles);
             block.SetFloat(RoofSmooth, blackRoofShine);
             block.SetColor(WellColor, wheelWellColor);
+            block.SetFloat(Varnish, varnish);
+            block.SetFloat(LampGlass, lampGlass);
             r.SetPropertyBlock(block);
         }
 
@@ -168,6 +273,7 @@ public class CarPaint : MonoBehaviour
             block.SetFloat(TailGlow, 0f);
             block.SetFloat(ArchRadius, 0f);          // no arch circle on the wheels themselves
             block.SetFloat(RoofMode, 0f);
+            block.SetFloat(Varnish, 0f);
             r.SetPropertyBlock(block);
         }
     }

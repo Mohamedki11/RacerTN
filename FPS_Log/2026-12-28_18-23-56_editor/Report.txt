@@ -1,0 +1,27 @@
+RacerTN fps report   2026-12-28 18:23   (Unity editor)
+PC: AMD Radeon(TM) Graphics, AMD Ryzen 5 PRO 5650U with Radeon Graphics , 14 GB
+Screen 1920 x 1080, quality PC, battery: Charging
+View Distances: High, trees 3D 90, visible 750, grass 120 x 1.00, shadows 130 / 4, ground 500 / 6, world 7000, sharpness 1.00
+
+ALL TOGETHER  (10 seconds of driving)
+  average 3.8 fps, slowest 5% 0.5, best second 23
+  under 30 fps: 100% of the time.  under 24: 100%
+  per frame: processor 15.5 ms, render thread 5.1 ms, graphics card 33.5 ms
+  -> the GRAPHICS CARD is the slow one (sharpness, trees, grass, shadows help)
+
+GRAPHICS LEVELS YOU TRIED  (only fair on the same road)
+    3.8 fps  High (sharpness 1.00 trees 90 / 750 grass 120 x 1.00 shadows 130 / 4 / 2)   (10 s)
+
+WHAT MAKES IT SLOWER  (average fps)
+  on the road / off the road: not enough driving in both to compare
+  dry / rain: not enough driving in both to compare
+  no police / police chase: not enough driving in both to compare
+  day / night: not enough driving in both to compare
+
+SLOWEST PLACES  (squares of 50 m)
+    2.8 fps  near Institution Laghmani x 4626  z 5316   3D trees 10, pictures 520, grass 2058, 7.8 h   (7 s)
+   21.6 fps  near Institution Laghmani x 4615  z 5360   3D trees 14, pictures 581, grass 2934, 7.7 h   (2 s)
+
+STUTTERS  (one frame longer than 150 ms): 2
+  59832 ms  near BURGER STOP - Tunis  x 4631  z 5301  at second 79
+  3283 ms  near BURGER STOP - Tunis  x 4628  z 5307  at second 18

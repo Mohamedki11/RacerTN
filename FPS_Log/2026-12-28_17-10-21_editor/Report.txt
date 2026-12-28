@@ -1,0 +1,39 @@
+RacerTN fps report   2026-12-28 17:14   (Unity editor)
+PC: AMD Radeon(TM) Graphics, AMD Ryzen 5 PRO 5650U with Radeon Graphics , 14 GB
+Screen 1920 x 1080, quality PC, battery: Discharging  <-- NOT PLUGGED IN, the PC is slower like this
+View Distances: High, trees 3D 90, visible 750, grass 120 x 1.00, shadows 130 / 4, ground 500 / 6, world 7000, sharpness 1.00
+
+ALL TOGETHER  (125 seconds of driving)
+  average 12.1 fps, slowest 5% 1.2, best second 35
+  under 30 fps: 92% of the time.  under 24: 56%
+  per frame: processor 24.6 ms, render thread 7.6 ms, graphics card 30.7 ms
+  -> the GRAPHICS CARD is the slow one (sharpness, trees, grass, shadows help)
+
+GRAPHICS LEVELS YOU TRIED  (only fair on the same road)
+   12.1 fps  High (sharpness 1.00 trees 90 / 750 grass 120 x 1.00 shadows 130 / 4 / 2)   (125 s)
+
+WHAT MAKES IT SLOWER  (average fps)
+  on the road: 9.6                  off the road: 24.2
+  dry / rain: not enough driving in both to compare
+  no police / police chase: not enough driving in both to compare
+  day / night: not enough driving in both to compare
+  3D trees in view, few (6): 10.8             many (25): 10.0
+  tree pictures, few (881): 10.9              many (1627): 22.7
+  grass tufts, few (1854): 10.9               many (3852): 10.4
+  draw calls, few (2115): 6.3                 many (5250): 22.6
+
+SLOWEST PLACES  (squares of 50 m)
+    6.9 fps  near La Menara            x 5267  z 5322   3D trees 15, pictures 1159, grass 2959, 14.1 h   (49 s)
+   20.6 fps  near Institut Superieur d'Hotelerie et de Tourisme de Sidi Dhrif x 5237  z 5435   3D trees 15, pictures 1366, grass 3419, 8.8 h   (6 s)
+   22.8 fps  near Paroisse Saint Cyprien de Carthage x 4683  z 5421   3D trees 17, pictures 1719, grass 2803, 7.9 h   (20 s)
+   23.2 fps  near La Menara            x 5254  z 5359   3D trees 9, pictures 1160, grass 2476, 11.3 h   (18 s)
+   26.0 fps  near La Menara            x 5247  z 5348   3D trees 5, pictures 869, grass 1602, 15.9 h   (2 s)
+   26.1 fps  near Paroisse Saint Cyprien de Carthage x 4719  z 5422   3D trees 20, pictures 1295, grass 2927, 8.4 h   (29 s)
+
+STUTTERS  (one frame longer than 150 ms): 6
+  100688 ms  near La Menara  x 5251  z 5340  at second 245
+  2822 ms  near La Menara  x 5272  z 5316  at second 91
+  2446 ms  near La Menara  x 5274  z 5310  at second 95
+  1936 ms  near La Menara  x 5251  z 5340  at second 143
+  407 ms  near La Menara  x 5275  z 5305  at second 98
+  233 ms  near La Menara  x 5275  z 5305  at second 114

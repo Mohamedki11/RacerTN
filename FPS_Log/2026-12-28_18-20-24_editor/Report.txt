@@ -1,0 +1,32 @@
+RacerTN fps report   2026-12-28 18:21   (Unity editor)
+PC: AMD Radeon(TM) Graphics, AMD Ryzen 5 PRO 5650U with Radeon Graphics , 14 GB
+Screen 1920 x 1080, quality PC, battery: Charging
+View Distances: High, trees 3D 90, visible 750, grass 120 x 1.00, shadows 130 / 4, ground 500 / 6, world 7000, sharpness 1.00
+
+ALL TOGETHER  (17 seconds of driving)
+  average 4.1 fps, slowest 5% 0.5, best second 26
+  under 30 fps: 100% of the time.  under 24: 94%
+  per frame: processor 13.7 ms, render thread 4.6 ms, graphics card 40.9 ms
+  -> the GRAPHICS CARD is the slow one (sharpness, trees, grass, shadows help)
+
+GRAPHICS LEVELS YOU TRIED  (only fair on the same road)
+    4.1 fps  High (sharpness 1.00 trees 90 / 750 grass 120 x 1.00 shadows 130 / 4 / 2)   (17 s)
+
+WHAT MAKES IT SLOWER  (average fps)
+  on the road: 2.6                  off the road: 21.4
+  dry / rain: not enough driving in both to compare
+  no police / police chase: not enough driving in both to compare
+  day / night: not enough driving in both to compare
+  3D trees in view, few (25): 20.3            many (33): 21.2
+  tree pictures, few (521): 2.3               many (952): 22.5
+  grass tufts, few (2463): 1.4                many (5664): 21.3
+  draw calls, few (1314): 1.4                 many (3250): 22.5
+
+SLOWEST PLACES  (squares of 50 m)
+    1.6 fps  near Institut Superieur d'Hotelerie et de Tourisme de Sidi Dhrif x 5161  z 5470   3D trees 30, pictures 575, grass 2607, 17.3 h   (6 s)
+   21.3 fps  near Institut Superieur d'Hotelerie et de Tourisme de Sidi Dhrif x 5105  z 5389   3D trees 23, pictures 1090, grass 3264, 17.0 h   (3 s)
+   22.0 fps  near Institut Superieur d'Hotelerie et de Tourisme de Sidi Dhrif x 5127  z 5417   3D trees 31, pictures 624, grass 5177, 17.1 h   (8 s)
+
+STUTTERS  (one frame longer than 150 ms): 2
+  73768 ms  near Institut Superieur d'Hotelerie et de Tourisme de Sidi Dhrif  x 5162  z 5475  at second 101
+  2700 ms  near Institut Superieur d'Hotelerie et de Tourisme de Sidi Dhrif  x 5162  z 5475  at second 26
