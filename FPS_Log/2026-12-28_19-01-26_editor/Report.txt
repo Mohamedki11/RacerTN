@@ -1,0 +1,47 @@
+RacerTN fps report   2026-12-28 19:05   (Unity editor)
+PC: AMD Radeon(TM) Graphics, AMD Ryzen 5 PRO 5650U with Radeon Graphics , 14 GB
+Screen 1920 x 1080, quality PC, battery: Charging
+View Distances: High, trees 3D 90, visible 750, grass 120 x 1.00, shadows 130 / 4, ground 500 / 6, world 7000, sharpness 1.00
+
+ALL TOGETHER  (186 seconds of driving)
+  average 13.9 fps, slowest 5% 1.5, best second 43
+  under 30 fps: 86% of the time.  under 24: 46%
+  per frame: processor 18.2 ms, render thread 6.1 ms, graphics card 31.5 ms
+  -> the GRAPHICS CARD is the slow one (sharpness, trees, grass, shadows help)
+
+GRAPHICS LEVELS YOU TRIED  (only fair on the same road)
+   13.9 fps  High (sharpness 1.00 trees 90 / 750 grass 120 x 1.00 shadows 130 / 4 / 2)   (186 s)
+
+WHAT MAKES IT SLOWER  (average fps)
+  on the road: 24.7                 off the road: 11.3
+  dry / rain: not enough driving in both to compare
+  no police / police chase: not enough driving in both to compare
+  day / night: not enough driving in both to compare
+  3D trees in view, few (2): 18.9             many (16): 11.8
+  tree pictures, few (796): 19.6              many (1416): 11.6
+  grass tufts, few (1013): 24.6               many (5967): 10.3
+  draw calls, few (1570): 8.1                 many (4790): 20.9
+
+SLOWEST PLACES  (squares of 50 m)
+    2.3 fps  near La Saydia            x 5016  z 5112   3D trees 17, pictures 1509, grass 6627, 11.3 h, RAIN   (7 s)
+    8.0 fps  near High Coffee Shop Cafe El Aalia x 5443  z 4948   3D trees 3, pictures 1153, grass 3646, 9.8 h, RAIN   (27 s)
+   15.2 fps  near Cafe-Restaurant Chargui x 5479  z 4939   3D trees 7, pictures 1022, grass 4728, 10.8 h, RAIN   (28 s)
+   20.7 fps  near Cafe-Restaurant Chargui x 5458  z 4951   3D trees 3, pictures 1169, grass 3157, 10.3 h, RAIN   (4 s)
+   21.3 fps  near Galerie "Le Violon Bleu" x 5496  z 5027   3D trees 4, pictures 1099, grass 3819, 9.1 h, RAIN   (3 s)
+   21.7 fps  near White                x 4820  z 5122   3D trees 8, pictures 620, grass 1647, 8.3 h, RAIN   (3 s)
+   22.7 fps  near Phare de Cap Carthage x 5468  z 5069   3D trees 5, pictures 1206, grass 3810, 9.0 h, RAIN   (3 s)
+   22.8 fps  near High Coffee Shop Cafe El Aalia x 5446  z 4951   3D trees 2, pictures 1169, grass 3836, 9.5 h, RAIN   (8 s)
+   22.9 fps  near Phare de Cap Carthage x 5416  z 5127   3D trees 16, pictures 1459, grass 5469, 8.9 h, RAIN   (5 s)
+   23.2 fps  near Institution Laghmani x 4589  z 5413   3D trees 5, pictures 1458, grass 1019, 7.6 h, RAIN   (4 s)
+   23.4 fps  near Delish’s             x 4811  z 5161   3D trees 8, pictures 577, grass 2234, 8.3 h, RAIN   (2 s)
+   23.7 fps  near Pizza Positano       x 4737  z 5243   3D trees 10, pictures 846, grass 824, 8.0 h, RAIN   (2 s)
+
+STUTTERS  (one frame longer than 150 ms): 10
+  37085 ms  near La Saydia  x 5021  z 5108  at second 254
+  5420 ms  near Le Chergui  x 5482  z 4937  at second 183
+  2941 ms  near High Coffee Shop Cafe El Aalia  x 5445  z 4950  at second 121
+  2632 ms  near High Coffee Shop Cafe El Aalia  x 5445  z 4950  at second 125
+  2213 ms  near La Saydia  x 5016  z 5112  at second 215
+  2204 ms  near Le Chergui  x 5482  z 4937  at second 177
+  2135 ms  near Le Chergui  x 5482  z 4937  at second 203
+  1362 ms  near Le Chergui  x 5482  z 4937  at second 200

@@ -1,0 +1,40 @@
+RacerTN fps report   2026-12-28 22:54   (Unity editor)
+PC: AMD Radeon(TM) Graphics, AMD Ryzen 5 PRO 5650U with Radeon Graphics , 14 GB
+Screen 1920 x 1080, quality PC, battery: Charging
+View Distances: High, trees 3D 90, visible 750, grass 120 x 1.00, shadows 130 / 4, ground 500 / 6, world 7000, sharpness 1.00
+
+ALL TOGETHER  (79 seconds of driving)
+  average 24.9 fps, slowest 5% 17.9, best second 31
+  under 30 fps: 96% of the time.  under 24: 26%
+  per frame: processor 14.0 ms, render thread 4.3 ms, graphics card 25.0 ms
+  -> the GRAPHICS CARD is the slow one (sharpness, trees, grass, shadows help)
+
+GRAPHICS LEVELS YOU TRIED  (only fair on the same road)
+   24.9 fps  High (sharpness 1.00 trees 90 / 750 grass 120 x 1.00 shadows 130 / 4 / 2)   (79 s)
+
+WHAT MAKES IT SLOWER  (average fps)
+  on the road: 24.8                 off the road: 24.9
+  dry / rain: not enough driving in both to compare
+  no police / police chase: not enough driving in both to compare
+  day: 25.2                         night: 24.0
+  3D trees in view, few (1): 27.0             many (15): 23.2
+  tree pictures, few (531): 24.4              many (1294): 25.2
+  grass tufts, few (529): 26.6                many (2904): 23.5
+  draw calls, few (1904): 24.8                many (4250): 24.8
+
+SLOWEST PLACES  (squares of 50 m)
+   20.8 fps  near École Privé Archevêché x 4727  z 5411   3D trees 36, pictures 1237, grass 3137, 8.1 h   (3 s)
+   21.0 fps  near IJA COOL             x 4630  z 5266   3D trees 13, pictures 598, grass 2932, 0.2 h   (7 s)
+   23.2 fps  near BURGER STOP - Tunis  x 4640  z 5174   3D trees 11, pictures 542, grass 1745, 0.4 h   (5 s)
+   24.5 fps  near École Privé Archevêché x 4721  z 5377   3D trees 6, pictures 617, grass 1853, 8.2 h   (5 s)
+   24.8 fps  near Institution Laghmani x 4619  z 5407   3D trees 3, pictures 1523, grass 1410, 8.0 h   (4 s)
+   25.1 fps  near Institution Laghmani x 4587  z 5416   3D trees 7, pictures 1179, grass 2111, 7.8 h   (12 s)
+   26.0 fps  near Paroisse Saint Cyprien de Carthage x 4669  z 5411   3D trees 7, pictures 1722, grass 2417, 8.1 h   (3 s)
+   26.1 fps  near Time Out             x 4715  z 5318   3D trees 2, pictures 622, grass 659, 7.0 h   (34 s)
+   26.3 fps  near BURGER STOP - Tunis  x 4644  z 5218   3D trees 10, pictures 435, grass 2174, 0.4 h   (3 s)
+   27.5 fps  near IJA COOL             x 4686  z 5304   3D trees 5, pictures 1075, grass 2442, 0.1 h   (2 s)
+
+STUTTERS  (one frame longer than 150 ms): 3
+  391 ms  near Time Out  x 4714  z 5317  at second 42
+  163 ms  near Time Out  x 4714  z 5317  at second 68
+  158 ms  near Time Out  x 4714  z 5317  at second 44

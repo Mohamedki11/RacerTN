@@ -32,6 +32,8 @@ public class CarLights : MonoBehaviour
     [Range(1f, 10f)] [SerializeField] float beamPower = 4f;
     [Tooltip("The beams start this much higher than the lamps (metres), so they reach the road in front instead of sliding over it. You don't see it.")]
     [Range(0f, 1.5f)] [SerializeField] float beamRaise = 0.7f;
+    [Tooltip("On = narrow beams that reach far, without a white patch in front of the car. Off = as before (uses the angles above).")]
+    [SerializeField] bool farBeams = true;
 
     [Header("Tail and brake lights")]
     [SerializeField] Vector3 tailOffset = new Vector3(0.6f, 0.8f, -2.1f);
@@ -53,6 +55,8 @@ public class CarLights : MonoBehaviour
     Light[] tails = new Light[2];
     Material headLampMat, tailLampMat;
     float headLevel, tailLevel, wallDim = 1f;
+    CarPaint paint;                      // the lamps you see on the car glow brighter when you brake
+    float lampGlow, shownGlow = 1f;
     string toast;
     float toastUntil;
 
@@ -65,6 +69,8 @@ public class CarLights : MonoBehaviour
     {
         rb = GetComponent<Rigidbody>();
         car = GetComponent<CarController>();
+        paint = GetComponent<CarPaint>();
+        if (paint != null) lampGlow = paint.tailLightGlow;
 
         headLampMat = MakeMat(HeadOff);
         tailLampMat = MakeMat(TailOff);
@@ -78,7 +84,18 @@ public class CarLights : MonoBehaviour
             heads[i] = MakeLight("Headlight" + (i == 0 ? "L" : "R"), LightType.Spot, hp + Vector3.up * beamRaise, Quaternion.Euler(headDownTilt, 0f, 0f), headColor, headRange * 1.4f);
             heads[i].spotAngle = headOuterAngle;
             heads[i].innerSpotAngle = headInnerAngle;
-            tails[i] = MakeLight("Taillight" + (i == 0 ? "L" : "R"), LightType.Point, tp, Quaternion.identity, brakeColor, tailRange);
+            if (farBeams)
+            {
+                heads[i].spotAngle = 44f;
+                heads[i].innerSpotAngle = 5f;
+                heads[i].range = headRange * 1.8f;
+                heads[i].transform.localRotation = Quaternion.Euler(0.8f, 0f, 0f);
+            }
+
+            // The tail lights shine backwards and a little down, never into the cabin
+            tails[i] = MakeLight("Taillight" + (i == 0 ? "L" : "R"), LightType.Spot, tp + Vector3.back * 0.05f, Quaternion.Euler(18f, 180f, 0f), brakeColor, tailRange);
+            tails[i].spotAngle = 150f;
+            tails[i].innerSpotAngle = 60f;
 
             if (createLampBoxes)
             {
@@ -160,17 +177,26 @@ public class CarLights : MonoBehaviour
         {
             RaycastHit hit;
             Vector3 front = transform.TransformPoint(new Vector3(0f, headOffset.y + 0.3f, headOffset.z + 0.6f));
-            if (Physics.Raycast(front, transform.forward, out hit, 12f, ~0, QueryTriggerInteraction.Ignore) && !hit.transform.IsChildOf(transform))
-                free = Mathf.Clamp(hit.distance * hit.distance / 144f, 1f / beamPower, 1f);
+            float near = farBeams ? 17f : 12f;
+            if (Physics.Raycast(front, transform.forward, out hit, near, ~0, QueryTriggerInteraction.Ignore) && !hit.transform.IsChildOf(transform))
+                free = Mathf.Clamp(hit.distance * hit.distance / (near * near), (farBeams ? 0.5f : 1f) / beamPower, 1f);
         }
         wallDim = Mathf.MoveTowards(wallDim, free, Time.deltaTime * 3f);
 
         for (int i = 0; i < 2; i++)
         {
-            heads[i].intensity = headIntensity * beamPower * wallDim * headLevel;
+            heads[i].intensity = headIntensity * beamPower * (farBeams ? 2f : 1f) * wallDim * headLevel;
             heads[i].enabled = headLevel > 0.01f;
             tails[i].intensity = brakeIntensity * tailLevel;
             tails[i].enabled = tailLevel > 0.01f;
+        }
+        // Brake = the red lamps on the car itself get brighter
+        float glow = 1f + 1.5f * Mathf.InverseLerp(dim, 1f, tailLevel);
+        if (paint != null && Mathf.Abs(glow - shownGlow) > 0.02f)
+        {
+            shownGlow = glow;
+            paint.tailLightGlow = lampGlow * glow;
+            paint.Apply();
         }
         headLampMat.color = Color.Lerp(HeadOff, HeadOn, headLevel);
         tailLampMat.color = Color.Lerp(TailOff, TailBright, tailLevel);

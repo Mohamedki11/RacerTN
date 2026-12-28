@@ -1,0 +1,40 @@
+RacerTN fps report   2026-12-28 22:44   (Unity editor)
+PC: AMD Radeon(TM) Graphics, AMD Ryzen 5 PRO 5650U with Radeon Graphics , 14 GB
+Screen 1920 x 1080, quality PC, battery: Charging
+View Distances: High, trees 3D 90, visible 750, grass 120 x 1.00, shadows 130 / 4, ground 500 / 6, world 7000, sharpness 1.00
+
+ALL TOGETHER  (48 seconds of driving)
+  average 10.7 fps, slowest 5% 0.8, best second 26
+  under 30 fps: 100% of the time.  under 24: 79%
+  per frame: processor 15.5 ms, render thread 4.7 ms, graphics card 30.2 ms
+  -> the GRAPHICS CARD is the slow one (sharpness, trees, grass, shadows help)
+
+GRAPHICS LEVELS YOU TRIED  (only fair on the same road)
+   10.7 fps  High (sharpness 1.00 trees 90 / 750 grass 120 x 1.00 shadows 130 / 4 / 2)   (48 s)
+
+WHAT MAKES IT SLOWER  (average fps)
+  on the road: 21.2                 off the road: 7.7
+  dry / rain: not enough driving in both to compare
+  no police / police chase: not enough driving in both to compare
+  day: 22.5                         night: 9.8
+  3D trees in view, few (5): 21.8             many (14): 21.7
+  tree pictures, few (568): 21.6              many (1649): 22.1
+  grass tufts, few (111): 5.3                 many (2673): 22.1
+  draw calls, few (1452): 5.3                 many (5265): 22.1
+
+SLOWEST PLACES  (squares of 50 m)
+    4.2 fps  near Arous Lbnan          x 4731  z 5123   3D trees 6, pictures 846, grass 114, 0.7 h, RAIN   (12 s)
+   19.5 fps  near BURGER STOP - Tunis  x 4613  z 5285   3D trees 12, pictures 635, grass 1788, 0.4 h, RAIN   (4 s)
+   21.3 fps  near Institution Laghmani x 4605  z 5316   3D trees 18, pictures 816, grass 3239, 0.3 h, RAIN   (2 s)
+   21.5 fps  near Arous Lbnan          x 4674  z 5146   3D trees 6, pictures 1036, grass 224, 0.5 h, RAIN   (4 s)
+   22.0 fps  near BURGER STOP - Tunis  x 4624  z 5224   3D trees 15, pictures 498, grass 3674, 0.4 h, RAIN   (2 s)
+   22.1 fps  near Institution Laghmani x 4586  z 5415   3D trees 5, pictures 1589, grass 1318, 4.3 h, RAIN   (17 s)
+   22.2 fps  near Institution Laghmani x 4609  z 5371   3D trees 14, pictures 652, grass 3062, 0.2 h, RAIN   (2 s)
+   22.6 fps  near BURGER STOP - Tunis  x 4638  z 5171   3D trees 11, pictures 457, grass 1566, 0.5 h, RAIN   (3 s)
+   25.5 fps  near BURGER STOP - Tunis  x 4599  z 5310   3D trees 19, pictures 629, grass 3424, 0.3 h, RAIN   (2 s)
+
+STUTTERS  (one frame longer than 150 ms): 4
+  219111 ms  near Delish’s  x 4735  z 5118  at second 276
+  1319 ms  near Delish’s  x 4735  z 5118  at second 55
+  179 ms  near Institution Laghmani  x 4583  z 5415  at second 13
+  172 ms  near Institution Laghmani  x 4583  z 5415  at second 20

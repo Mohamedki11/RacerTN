@@ -1,0 +1,44 @@
+RacerTN fps report   2026-12-28 23:11   (Unity editor)
+PC: AMD Radeon(TM) Graphics, AMD Ryzen 5 PRO 5650U with Radeon Graphics , 14 GB
+Screen 1920 x 1080, quality PC, battery: Charging
+View Distances: SuperHigh, trees 3D 220, visible 2000, grass 250 x 1.00, shadows 280 / 4, ground 1500 / 2, world 12000, sharpness 1.25
+
+ALL TOGETHER  (226 seconds of driving)
+  average 5.7 fps, slowest 5% 2.1, best second 37
+  under 30 fps: 92% of the time.  under 24: 84%
+  per frame: processor 41.9 ms, render thread 18.7 ms, graphics card 151.5 ms
+  -> the GRAPHICS CARD is the slow one (sharpness, trees, grass, shadows help)
+
+GRAPHICS LEVELS YOU TRIED  (only fair on the same road)
+    8.4 fps  High (sharpness 1.00 trees 90 / 750 grass 120 x 1.00 shadows 130 / 4 / 2)   (139 s)
+    3.7 fps  SuperHigh (sharpness 1.25 trees 220 / 2000 grass 250 x 1.00 shadows 280 / 4 / 3)   (87 s)
+
+WHAT MAKES IT SLOWER  (average fps)
+  on the road: 4.9                  off the road: 8.0
+  dry / rain: not enough driving in both to compare
+  no police / police chase: not enough driving in both to compare
+  day / night: not enough driving in both to compare
+  3D trees in view, few (9): 10.2             many (134): 3.7
+  tree pictures, few (603): 4.5               many (2341): 6.5
+  grass tufts, few (2300): 11.3               many (14380): 3.7
+  draw calls, few (4203): 7.0                 many (9195): 4.8
+
+SLOWEST PLACES  (squares of 50 m)
+    3.6 fps  near Institut Superieur d'Hotelerie et de Tourisme de Sidi Dhrif x 5214  z 5490   3D trees 147, pictures 559, grass 8368, 16.8 h   (17 s)
+    4.5 fps  near La Menara            x 5248  z 5308   3D trees 67, pictures 661, grass 10871, 16.8 h   (6 s)
+    4.6 fps  near La Menara            x 5252  z 5374   3D trees 86, pictures 1778, grass 11110, 16.8 h   (89 s)
+    5.4 fps  near La Menara            x 5238  z 5285   3D trees 17, pictures 1000, grass 4285, 16.8 h   (28 s)
+    5.7 fps  near Institut Superieur d'Hotelerie et de Tourisme de Sidi Dhrif x 5249  z 5393   3D trees 65, pictures 1083, grass 6036, 16.8 h   (3 s)
+    5.8 fps  near La Menara            x 5257  z 5326   3D trees 24, pictures 738, grass 4833, 16.8 h   (18 s)
+    6.2 fps  near Institut Superieur d'Hotelerie et de Tourisme de Sidi Dhrif x 5244  z 5414   3D trees 30, pictures 1093, grass 3929, 16.8 h   (25 s)
+   25.9 fps  near Institution Laghmani x 4583  z 5415   3D trees 14, pictures 1489, grass 2035, 13.6 h   (39 s)
+
+STUTTERS  (one frame longer than 150 ms): 170
+  1037 ms  near La Menara  x 5251  z 5378  at second 210
+  788 ms  near Institut Superieur d'Hotelerie et de Tourisme de Sidi Dhrif  x 5213  z 5475  at second 208
+  783 ms  near La Menara  x 5252  z 5367  at second 267
+  782 ms  near La Menara  x 5252  z 5367  at second 256
+  779 ms  near Institut Superieur d'Hotelerie et de Tourisme de Sidi Dhrif  x 5214  z 5494  at second 205
+  773 ms  near Institut Superieur d'Hotelerie et de Tourisme de Sidi Dhrif  x 5214  z 5495  at second 197
+  751 ms  near La Menara  x 5250  z 5383  at second 225
+  743 ms  near La Menara  x 5250  z 5383  at second 217

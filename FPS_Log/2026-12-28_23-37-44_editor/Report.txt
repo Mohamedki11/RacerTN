@@ -1,0 +1,35 @@
+RacerTN fps report   2026-12-28 23:39   (Unity editor)
+PC: AMD Radeon(TM) Graphics, AMD Ryzen 5 PRO 5650U with Radeon Graphics , 14 GB
+Screen 1920 x 1080, quality PC, battery: Charging
+View Distances: SuperHigh, trees 3D 220, visible 2000, grass 250 x 1.00, shadows 280 / 4, ground 1500 / 2, world 12000, sharpness 1.25
+
+ALL TOGETHER  (70 seconds of driving)
+  average 12.5 fps, slowest 5% 1.4, best second 58
+  under 30 fps: 98% of the time.  under 24: 82%
+  per frame: processor 20.8 ms, render thread 6.8 ms, graphics card 41.7 ms
+  -> the GRAPHICS CARD is the slow one (sharpness, trees, grass, shadows help)
+
+GRAPHICS LEVELS YOU TRIED  (only fair on the same road)
+   12.5 fps  SuperHigh (sharpness 1.25 trees 220 / 2000 grass 250 x 1.00 shadows 280 / 4 / 3)   (70 s)
+
+WHAT MAKES IT SLOWER  (average fps)
+  on the road: 9.7                  off the road: 22.2
+  dry / rain: not enough driving in both to compare
+  no police / police chase: not enough driving in both to compare
+  day / night: not enough driving in both to compare
+  3D trees in view, few (51): 19.8            many (164): 19.2
+  tree pictures, few (682): 7.3               many (4096): 19.9
+  grass tufts, few (6324): 20.4               many (40015): 17.6
+  draw calls, few (4496): 7.4                 many (11260): 17.5
+
+SLOWEST PLACES  (squares of 50 m)
+    6.5 fps  near La Menara            x 5258  z 5361   3D trees 129, pictures 822, grass 13320, 8.9 h   (19 s)
+   14.4 fps  near Basilique Majorum    x 4339  z 4573   3D trees 143, pictures 2768, grass 54912, 7.6 h   (5 s)
+   15.9 fps  near Basilique Majorum    x 4326  z 4622   3D trees 61, pictures 4210, grass 21087, 7.8 h   (6 s)
+   17.4 fps  near La Menara            x 5239  z 5262   3D trees 115, pictures 871, grass 15252, 8.5 h   (5 s)
+   18.1 fps  near La Menara            x 5255  z 5329   3D trees 102, pictures 755, grass 13939, 8.6 h   (6 s)
+   22.0 fps  near Bureau de Poste Amilcar x 4375  z 4625   3D trees 106, pictures 2913, grass 20323, 8.1 h   (28 s)
+
+STUTTERS  (one frame longer than 150 ms): 2
+  7742 ms  near La Menara  x 5254  z 5360  at second 85
+  152 ms  near Basilique Majorum  x 4344  z 4558  at second 9

@@ -1,0 +1,32 @@
+RacerTN fps report   2026-12-28 22:39   (Unity editor)
+PC: AMD Radeon(TM) Graphics, AMD Ryzen 5 PRO 5650U with Radeon Graphics , 14 GB
+Screen 1920 x 1080, quality PC, battery: Charging
+View Distances: High, trees 3D 90, visible 750, grass 120 x 1.00, shadows 130 / 4, ground 500 / 6, world 7000, sharpness 1.00
+
+ALL TOGETHER  (19 seconds of driving)
+  average 5.0 fps, slowest 5% 0.5, best second 25
+  under 30 fps: 100% of the time.  under 24: 68%
+  per frame: processor 12.9 ms, render thread 3.8 ms, graphics card 30.7 ms
+  -> the GRAPHICS CARD is the slow one (sharpness, trees, grass, shadows help)
+
+GRAPHICS LEVELS YOU TRIED  (only fair on the same road)
+    5.0 fps  High (sharpness 1.00 trees 90 / 750 grass 120 x 1.00 shadows 130 / 4 / 2)   (19 s)
+
+WHAT MAKES IT SLOWER  (average fps)
+  on the road / off the road: not enough driving in both to compare
+  dry / rain: not enough driving in both to compare
+  no police / police chase: not enough driving in both to compare
+  day / night: not enough driving in both to compare
+  3D trees in view, few (26): 23.4            many (32): 1.8
+  tree pictures, few (403): 23.6              many (617): 1.8
+  grass tufts, few (3242): 23.4               many (4594): 1.8
+  draw calls, few (1204): 1.9                 many (2351): 22.1
+
+SLOWEST PLACES  (squares of 50 m)
+    1.8 fps  near Institut Superieur d'Hotelerie et de Tourisme de Sidi Dhrif x 5140  z 5422   3D trees 31, pictures 481, grass 4579, 17.0 h   (6 s)
+   23.3 fps  near Institut Superieur d'Hotelerie et de Tourisme de Sidi Dhrif x 5154  z 5441   3D trees 27, pictures 457, grass 3399, 17.2 h   (12 s)
+
+STUTTERS  (one frame longer than 150 ms): 3
+  3095 ms  near Institut Superieur d'Hotelerie et de Tourisme de Sidi Dhrif  x 5137  z 5417  at second 14
+  2911 ms  near Institut Superieur d'Hotelerie et de Tourisme de Sidi Dhrif  x 5131  z 5408  at second 9
+  310 ms  near Institut Superieur d'Hotelerie et de Tourisme de Sidi Dhrif  x 5149  z 5434  at second 17

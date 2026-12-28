@@ -34,6 +34,8 @@ public class Rain : MonoBehaviour
     [Header("Look")]
     [Range(0f, 1f)] public float darkerSky = 0.45f;
     [Range(0f, 1f)] public float wetRoads = 0.75f;
+    [Tooltip("How much the cobbles of the village shine in the rain. The other ground only gets darker. 0 = off, as before.")]
+    [Range(0f, 1f)] public float wetStones = 0.6f;
 
     /// <summary>0 = dry, 1 = full rain.</summary>
     public float Amount { get; private set; }
@@ -63,6 +65,12 @@ public class Rain : MonoBehaviour
     float fogDensity, fogEnd;
     class Road { public Material mat; public float smooth; public Color tint; }
     List<Road> roads;
+    class Ground { public TerrainLayer layer; public float smooth; public Vector4 colour; public bool stone; }
+    List<Ground> grounds;
+    float groundWet = -1f;
+    bool skyChanged;
+    DefaultReflectionMode skyMode;
+    Texture skyPicture;
 
     void Start()
     {
@@ -220,11 +228,53 @@ public class Rain : MonoBehaviour
         RenderSettings.fogDensity = fogDensity * (1f + 0.8f * Amount);
         RenderSettings.fogEndDistance = fogEnd * (1f - 0.35f * Amount);
 
+        WetGround();
         foreach (var r in roads)
         {
             r.mat.SetFloat("_Smoothness", Mathf.Lerp(r.smooth, Mathf.Max(r.smooth, wetRoads), Amount));
             float t = 1f - 0.3f * Amount * wetRoads;               // wet asphalt is darker
             r.mat.SetColor("_Tint", new Color(r.tint.r * t, r.tint.g * t, r.tint.b * t, r.tint.a));
+        }
+    }
+
+    // The ground gets darker, and the stones shine
+    void WetGround()
+    {
+        if (wetStones <= 0f && groundWet <= 0f) return;
+        if (grounds == null)
+        {
+            grounds = new List<Ground>();
+            foreach (var t in Terrain.activeTerrains)
+                foreach (var l in t.terrainData.terrainLayers)
+                {
+                    if (l == null || grounds.Exists(g => g.layer == l)) continue;
+                    string n = l.name.ToLowerInvariant();
+                    bool stone = n.Contains("cobble") || n.Contains("stone");      // the lanes of the village, not the plain grey ground
+                    grounds.Add(new Ground { layer = l, smooth = l.smoothness, colour = l.diffuseRemapMax, stone = stone });
+                }
+        }
+        float wet = wetStones > 0f ? Amount : 0f;
+        if (Mathf.Abs(wet - groundWet) > 0.02f || (wet == strength && groundWet != wet))        // only when it really changes
+        {
+            groundWet = wet;
+            foreach (var g in grounds)
+            {
+                g.layer.smoothness = Mathf.Lerp(g.smooth, g.stone ? Mathf.Max(g.smooth, wetStones) : g.smooth, wet);
+                float dark = Mathf.Lerp(1f, g.stone ? 0.7f : 0.8f, wet);
+                g.layer.diffuseRemapMax = new Vector4(g.colour.x * dark, g.colour.y * dark, g.colour.z * dark, g.colour.w);
+            }
+        }
+
+        // What the wet stones mirror: the live sky that SeaReflection makes for the sea, not the old frozen one
+        if (!skyChanged && Garage.Instance == null && Shader.GetGlobalFloat("_SeaReflectionOn") > 0.5f)
+        {
+            Texture sky = Shader.GetGlobalTexture("_SeaReflection");
+            if (sky == null) return;
+            skyChanged = true;
+            skyMode = RenderSettings.defaultReflectionMode;
+            skyPicture = RenderSettings.customReflectionTexture;
+            RenderSettings.defaultReflectionMode = DefaultReflectionMode.Custom;
+            RenderSettings.customReflectionTexture = sky;
         }
     }
 
@@ -245,6 +295,17 @@ public class Rain : MonoBehaviour
         if (TimeOfDay.Instance != null) TimeOfDay.Instance.Overcast = 0f;
         RenderSettings.fogDensity = fogDensity;
         RenderSettings.fogEndDistance = fogEnd;
+        if (skyChanged && Garage.Instance == null)
+        {
+            RenderSettings.defaultReflectionMode = skyMode;
+            RenderSettings.customReflectionTexture = skyPicture;
+        }
+        skyChanged = false;
+        if (grounds != null)
+            foreach (var g in grounds)
+                if (g.layer != null) { g.layer.smoothness = g.smooth; g.layer.diffuseRemapMax = g.colour; }
+        grounds = null;
+        groundWet = -1f;
         if (roads != null)
             foreach (var r in roads)
                 if (r.mat != null) { r.mat.SetFloat("_Smoothness", r.smooth); r.mat.SetColor("_Tint", r.tint); }

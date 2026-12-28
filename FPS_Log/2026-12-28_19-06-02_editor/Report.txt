@@ -1,0 +1,44 @@
+RacerTN fps report   2026-12-28 20:07   (Unity editor)
+PC: AMD Radeon(TM) Graphics, AMD Ryzen 5 PRO 5650U with Radeon Graphics , 14 GB
+Screen 1920 x 1080, quality PC, battery: Charging
+View Distances: High, trees 3D 90, visible 750, grass 120 x 1.00, shadows 130 / 4, ground 500 / 6, world 7000, sharpness 1.00
+
+ALL TOGETHER  (105 seconds of driving)
+  average 13.1 fps, slowest 5% 1.5, best second 34
+  under 30 fps: 92% of the time.  under 24: 76%
+  per frame: processor 23.2 ms, render thread 7.8 ms, graphics card 38.2 ms
+  -> the GRAPHICS CARD is the slow one (sharpness, trees, grass, shadows help)
+
+GRAPHICS LEVELS YOU TRIED  (only fair on the same road)
+   13.1 fps  High (sharpness 1.00 trees 90 / 750 grass 120 x 1.00 shadows 130 / 4 / 2)   (105 s)
+
+WHAT MAKES IT SLOWER  (average fps)
+  on the road: 6.6                  off the road: 19.9
+  dry: 23.0                         rain: 12.7
+  no police / police chase: not enough driving in both to compare
+  day / night: not enough driving in both to compare
+  3D trees in view, few (1): 22.0             many (30): 7.4
+  tree pictures, few (367): 7.3               many (1320): 21.6
+  grass tufts, few (933): 21.7                many (9701): 7.2
+  draw calls, few (1083): 7.3                 many (4580): 21.9
+
+SLOWEST PLACES  (squares of 50 m)
+    1.6 fps  near Le Glacier           x 5737  z 4655   3D trees 23, pictures 449, grass 9074, 9.8 h, RAIN   (4 s)
+    3.7 fps  near Le Pirate            x 5713  z 4644   3D trees 13, pictures 543, grass 6604, 9.7 h, RAIN   (4 s)
+   17.3 fps  near Vita Café            x 5398  z 4891   3D trees 1, pictures 1197, grass 6225, 8.7 h, RAIN   (3 s)
+   17.9 fps  near Marina Sidi Bou Said x 5586  z 4792   3D trees 63, pictures 406, grass 16421, 9.2 h, RAIN   (2 s)
+   18.0 fps  near Vita Café            x 5389  z 4914   3D trees 2, pictures 1149, grass 6284, 8.8 h, RAIN   (6 s)
+   18.8 fps  near Marina Sidi Bou Said x 5623  z 4731   3D trees 41, pictures 61, grass 7581, 9.2 h, RAIN   (2 s)
+   19.6 fps  near Pizza Positano       x 4737  z 5275   3D trees 7, pictures 438, grass 1010, 8.1 h, RAIN   (3 s)
+   20.1 fps  near Le Pirate            x 5637  z 4676   3D trees 17, pictures 43, grass 2358, 9.3 h, RAIN   (2 s)
+   20.2 fps  near Club Nautique de Sidi bou Said x 5667  z 4618   3D trees 9, pictures 1066, grass 3684, 9.6 h, RAIN   (6 s)
+   20.4 fps  near Marina Sidi Bou Said x 5557  z 4811   3D trees 63, pictures 493, grass 17395, 9.1 h, RAIN   (2 s)
+   21.1 fps  near Café Sidi Azizi      x 5421  z 4881   3D trees 9, pictures 960, grass 7566, 8.8 h, RAIN   (15 s)
+   21.1 fps  near Time Out             x 4724  z 5328   3D trees 13, pictures 710, grass 2165, 8.1 h, RAIN   (2 s)
+
+STUTTERS  (one frame longer than 150 ms): 5
+  3593267 ms  near Le Glacier  x 5727  z 4651  at second 3719
+  2484 ms  near Le Glacier  x 5720  z 4648  at second 125
+  654 ms  near Le Glacier  x 5745  z 4658  at second 3723
+  548 ms  near Le Glacier  x 5734  z 4654  at second 3721
+  192 ms  near Paroisse Saint Cyprien de Carthage  x 4657  z 5398  at second 23

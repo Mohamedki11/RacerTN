@@ -277,8 +277,8 @@ Shader "RacerTN/Road"
                     // Dry asphalt is rough: it scatters the light and mirrors nothing.
                     // When it rains, Rain.cs raises the smoothness: wet goes from 0 to 1.
                     half wet = saturate((_Smoothness - 0.15) / 0.5);
-                    half puddle = wet * smoothstep(0.56, 0.70, Noise(p * 0.22 + 5.0) * 0.65 + Noise(p * 0.9 + 11.0) * 0.35) * (1.0 - paint * 0.5);
-                    albedo *= lerp(1.0, 0.5, wet) * lerp(1.0, 0.7, puddle);          // wet asphalt is darker
+                    half puddle = wet * smoothstep(0.55, 0.85, Noise(p * 0.45 + 5.0) * 0.6 + Noise(p * 1.7 + 11.0) * 0.4) * (1.0 - paint * 0.7);
+                    albedo *= lerp(1.0, 0.72, wet * (1.0 - paint * 0.7)) * lerp(1.0, 0.8, puddle);      // wet asphalt is darker, the white lines stay white
                     float3 smoothN = normalize(lerp(N, normalize(IN.normalWS), wet * 0.6 + puddle * 0.4));    // water fills the holes
                     float3 V = inputData.viewDirectionWS;
                     float rough = lerp(0.30, 0.10, puddle);                          // how blurry the lamps are in the water
@@ -309,10 +309,10 @@ Shader "RacerTN/Road"
                         R.y = abs(R.y);
                         half3 sky = max(half3(0, 0, 0), SampleSH(float3(0, 1, 0))) * 0.5;
                         if (_SeaReflectionOn > 0.5)
-                            sky = DecodeHDREnvironment(SAMPLE_TEXTURECUBE_LOD(_SeaReflection, sampler_SeaReflection, R, lerp(3.0, 1.0, puddle)), _SeaReflection_HDR);
+                            sky = DecodeHDREnvironment(SAMPLE_TEXTURECUBE_LOD(_SeaReflection, sampler_SeaReflection, R, lerp(3.5, 2.0, puddle)), _SeaReflection_HDR);
                         float edge = 1.0 - saturate(dot(smoothN, V));
                         float mirror = 0.02 + 0.98 * edge * edge * edge * edge * edge;
-                        mirror = min(mirror, 0.55) * lerp(0.35, 0.9, puddle) * wet;
+                        mirror = min(mirror, 0.55) * lerp(0.50, 0.75, puddle) * wet;
                         col.rgb = lerp(col.rgb, sky, mirror) + min(shine, 4.0) * wet;
                     }
                 }

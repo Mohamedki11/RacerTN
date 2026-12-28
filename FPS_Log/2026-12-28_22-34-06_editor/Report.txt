@@ -1,0 +1,46 @@
+RacerTN fps report   2026-12-28 22:37   (Unity editor)
+PC: AMD Radeon(TM) Graphics, AMD Ryzen 5 PRO 5650U with Radeon Graphics , 14 GB
+Screen 1920 x 1080, quality PC, battery: Charging
+View Distances: High, trees 3D 90, visible 750, grass 120 x 1.00, shadows 130 / 4, ground 500 / 6, world 7000, sharpness 1.00
+
+ALL TOGETHER  (181 seconds of driving)
+  average 11.9 fps, slowest 5% 1.2, best second 44
+  under 30 fps: 92% of the time.  under 24: 78%
+  per frame: processor 18.1 ms, render thread 6.3 ms, graphics card 33.5 ms
+  -> the GRAPHICS CARD is the slow one (sharpness, trees, grass, shadows help)
+
+GRAPHICS LEVELS YOU TRIED  (only fair on the same road)
+   11.9 fps  High (sharpness 1.00 trees 90 / 750 grass 120 x 1.00 shadows 130 / 4 / 2)   (181 s)
+
+WHAT MAKES IT SLOWER  (average fps)
+  on the road: 23.9                 off the road: 10.1
+  dry: 13.2                         rain: 7.3
+  no police / police chase: not enough driving in both to compare
+  day / night: not enough driving in both to compare
+  3D trees in view, few (1): 23.7             many (9): 16.9
+  tree pictures, few (759): 7.9               many (1396): 12.8
+  grass tufts, few (2619): 12.6               many (7956): 7.7
+  draw calls, few (2099): 6.2                 many (6011): 21.9
+
+SLOWEST PLACES  (squares of 50 m)
+    8.8 fps  near Cafe-Restaurant Chargui x 5483  z 4936   3D trees 3, pictures 1037, grass 6141, 10.3 h, RAIN   (108 s)
+   17.8 fps  near BURGER STOP - Tunis  x 4612  z 5280   3D trees 16, pictures 536, grass 3107, 8.0 h   (2 s)
+   19.4 fps  near Institution Laghmani x 4590  z 5423   3D trees 6, pictures 1118, grass 1635, 7.7 h   (4 s)
+   20.0 fps  near Institution Laghmani x 4612  z 5382   3D trees 8, pictures 729, grass 2227, 7.8 h   (2 s)
+   20.4 fps  near BURGER STOP - Tunis  x 4624  z 5226   3D trees 13, pictures 462, grass 3354, 8.0 h   (2 s)
+   21.2 fps  near Arous Lbnan          x 4676  z 5146   3D trees 4, pictures 1347, grass 184, 8.2 h   (5 s)
+   21.2 fps  near Institution Laghmani x 4611  z 5331   3D trees 24, pictures 641, grass 4602, 7.9 h   (5 s)
+   22.3 fps  near BURGER STOP - Tunis  x 4634  z 5186   3D trees 12, pictures 471, grass 2094, 8.1 h   (6 s)
+   23.9 fps  near Berber Suite         x 5392  z 4926   3D trees 1, pictures 1316, grass 3514, 8.9 h   (10 s)
+   25.8 fps  near Berber Suite         x 5409  z 4929   3D trees 1, pictures 1198, grass 3882, 8.9 h   (18 s)
+   29.7 fps  near Arous Lbnan          x 4697  z 5152   3D trees 8, pictures 1298, grass 4411, 8.4 h   (18 s)
+
+STUTTERS  (one frame longer than 150 ms): 14
+  8316 ms  near Le Chergui  x 5483  z 4935  at second 216
+  4432 ms  near Le Chergui  x 5485  z 4934  at second 152
+  2762 ms  near Le Chergui  x 5485  z 4934  at second 244
+  2667 ms  near Le Chergui  x 5485  z 4934  at second 157
+  2617 ms  near Le Chergui  x 5485  z 4935  at second 126
+  2380 ms  near Le Chergui  x 5485  z 4935  at second 123
+  2334 ms  near Le Chergui  x 5485  z 4934  at second 247
+  2195 ms  near Le Chergui  x 5483  z 4935  at second 206

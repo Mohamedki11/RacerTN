@@ -1,0 +1,38 @@
+RacerTN fps report   2026-12-28 23:02   (Unity editor)
+PC: AMD Radeon(TM) Graphics, AMD Ryzen 5 PRO 5650U with Radeon Graphics , 14 GB
+Screen 1920 x 1080, quality PC, battery: Charging
+View Distances: High, trees 3D 90, visible 750, grass 120 x 1.00, shadows 130 / 4, ground 500 / 6, world 7000, sharpness 1.00
+
+ALL TOGETHER  (170 seconds of driving)
+  average 13.0 fps, slowest 5% 1.3, best second 36
+  under 30 fps: 95% of the time.  under 24: 44%
+  per frame: processor 19.6 ms, render thread 6.0 ms, graphics card 26.9 ms
+  -> the GRAPHICS CARD is the slow one (sharpness, trees, grass, shadows help)
+
+GRAPHICS LEVELS YOU TRIED  (only fair on the same road)
+   13.0 fps  High (sharpness 1.00 trees 90 / 750 grass 120 x 1.00 shadows 130 / 4 / 2)   (170 s)
+
+WHAT MAKES IT SLOWER  (average fps)
+  on the road: 23.1                 off the road: 9.1
+  dry / rain: not enough driving in both to compare
+  no police / police chase: not enough driving in both to compare
+  day / night: not enough driving in both to compare
+  3D trees in view, few (5): 6.8              many (22): 22.6
+  tree pictures, few (787): 23.1              many (1739): 8.8
+  grass tufts, few (1282): 6.8                many (3425): 22.3
+  draw calls, few (2333): 6.7                 many (7086): 23.7
+
+SLOWEST PLACES  (squares of 50 m)
+    9.4 fps  near Institution Laghmani x 4584  z 5416   3D trees 6, pictures 1713, grass 1374, 16.6 h   (91 s)
+   21.4 fps  near Paroisse Saint Cyprien de Carthage x 4613  z 5475   3D trees 11, pictures 1115, grass 2605, 16.6 h   (2 s)
+   21.9 fps  near Institut Superieur d'Hotelerie et de Tourisme de Sidi Dhrif x 5239  z 5430   3D trees 18, pictures 887, grass 2914, 16.8 h   (54 s)
+   25.7 fps  near La Menara            x 5251  z 5387   3D trees 16, pictures 1197, grass 3909, 16.6 h   (2 s)
+   27.8 fps  near Paroisse Saint Cyprien de Carthage x 4607  z 5506   3D trees 21, pictures 971, grass 2746, 16.6 h   (19 s)
+
+STUTTERS  (one frame longer than 150 ms): 6
+  59565 ms  near Institution Laghmani  x 4583  z 5415  at second 131
+  25207 ms  near Institution Laghmani  x 4583  z 5415  at second 166
+  15472 ms  near Institution Laghmani  x 4583  z 5415  at second 37
+  231 ms  near Institut Superieur d'Hotelerie et de Tourisme de Sidi Dhrif  x 5239  z 5429  at second 234
+  190 ms  near Institut Superieur d'Hotelerie et de Tourisme de Sidi Dhrif  x 5239  z 5429  at second 233
+  173 ms  near Institution Laghmani  x 4583  z 5415  at second 190

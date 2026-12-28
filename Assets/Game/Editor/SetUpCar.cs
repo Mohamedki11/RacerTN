@@ -7,6 +7,7 @@ using UnityEngine;
 // One tool for every car made from a TRELLIS model. A car folder holds:
 //   <Id>.car.json          the car's numbers (size, wheel spots, light spots, colours) - made by Claude
 //   <Id>_Body.obj / <Id>_Wheel.obj and the T_<Id>_... pictures
+//   <Id>_Glass.obj, <Id>_Caliper.obj   only if the car has them: see-through windows, brake calipers
 // Pick the folder, choose what the car is for, click Build.
 //   Parked   : a new car that stands still (story cars). Light on the frame rate.
 //   Drivable : put the new look on a car you can drive (select a copy of your car first).
@@ -28,6 +29,7 @@ public class SetUpCar : EditorWindow
         public float[] hazardFront, hazardRear;
         public float[] lightBarCenter, lightBarSize;   // police
         public float[] roofLights;                     // x,y,z per lamp (4x4)
+        public bool detailedWheel;                     // the wheel has a real picture (needs mip maps, or it flickers)
     }
 
     enum Role { Parked, Drivable, Police }
@@ -100,8 +102,8 @@ public class SetUpCar : EditorWindow
         FixTex($"{dir}/T_{id}_Body_Emission.png", true, true);
         FixTex($"{dir}/T_{id}_Body_Mask.png", false, true);
         FixNormal($"{dir}/T_{id}_Body_Normal.png");
-        FixTex($"{dir}/T_{id}_Wheel.png", true, false);
-        FixTex($"{dir}/T_{id}_Wheel_Mask.png", false, false);
+        FixTex($"{dir}/T_{id}_Wheel.png", true, p.detailedWheel);
+        FixTex($"{dir}/T_{id}_Wheel_Mask.png", false, p.detailedWheel);
         FixTex($"{dir}/T_{id}_Wheel_MetalSmooth.png", false, false);
         bodyAsset = AssetDatabase.LoadAssetAtPath<GameObject>(bodyPath);
         wheelAsset = AssetDatabase.LoadAssetAtPath<GameObject>(wheelPath);
@@ -121,6 +123,7 @@ public class SetUpCar : EditorWindow
         Undo.RegisterCreatedObjectUndo(root, "Set Up Car");
 
         AddBody(root.transform, Vector3.zero, bodyAsset, bodyMat);
+        AddGlass(root.transform, dir, id);
         string[] names = { "Wheel FL", "Wheel FR", "Wheel RL", "Wheel RR" };
         for (int i = 0; i < 4; i++)
         {
@@ -129,6 +132,7 @@ public class SetUpCar : EditorWindow
             holder.transform.SetParent(root.transform, false);
             holder.transform.localPosition = new Vector3(left ? -p.wheelX : p.wheelX, p.wheelRadius, front ? p.frontAxleZ : p.rearAxleZ);
             AddWheel(holder.transform, left, wheelAsset, wheelMat);
+            AddCaliper(root.transform, holder.transform, left, dir, id);
         }
 
         var box = root.AddComponent<BoxCollider>();
@@ -188,7 +192,7 @@ public class SetUpCar : EditorWindow
         }
 
         // old look: remove our earlier parts, switch off every other visible mesh
-        foreach (string n in new[] { "Car Model", "Light Bar", "Roof Lights", "Hazards" })
+        foreach (string n in new[] { "Car Model", "Light Bar", "Roof Lights", "Hazards", "Caliper" })
             foreach (var t in FindAll(root, n)) Undo.DestroyObjectImmediate(t.gameObject);
         foreach (var t in FindAll(root, "Wheel Model")) Undo.DestroyObjectImmediate(t.gameObject);
         int hidden = 0;
@@ -200,6 +204,7 @@ public class SetUpCar : EditorWindow
 
         // body
         AddBody(root, offset, bodyAsset, bodyMat);
+        AddGlass(root, dir, p.id);
 
         // wheels (colliders moved to the new wheel spots, visuals get the new wheel)
         for (int i = 0; i < wheels.arraySize; i++)
@@ -222,6 +227,7 @@ public class SetUpCar : EditorWindow
             if (visual == null) { Debug.LogWarning("Set Up Car: wheel " + c.name + " has no Visual, so it gets no wheel model."); continue; }
             AddWheel(visual, left, wheelAsset, wheelMat);
             visual.position = c.transform.position - c.transform.up * (moveColliders ? sd * 0.5f : 0f);
+            AddCaliper(root, visual, left, dir, p.id);
         }
 
         // body collider and weight
@@ -290,6 +296,52 @@ public class SetUpCar : EditorWindow
         w.transform.localRotation = left ? Quaternion.Euler(0f, 180f, 0f) : Quaternion.identity;   // rim faces outward
         w.transform.localScale = Vector3.one;
         foreach (var r in w.GetComponentsInChildren<MeshRenderer>()) { r.sharedMaterial = mat; r.enabled = true; }
+    }
+
+    // See-through windows: a separate model inside "Car Model", so Car Paint tints it like the other windows.
+    static void AddGlass(Transform car, string dir, string id)
+    {
+        string path = $"{dir}/{id}_Glass.obj";
+        FixModel(path);
+        var asset = AssetDatabase.LoadAssetAtPath<GameObject>(path);
+        Shader sh = Shader.Find("RacerTN/CarGlass");
+        if (asset == null) return;                                       // this car has painted windows
+        if (sh == null) { Debug.LogError("Set Up Car: CarGlass.shader is missing, so the car has no windows."); return; }
+        var m = MakeOrLoad($"{dir}/M_{id}_Glass.mat");
+        m.shader = sh;
+        m.renderQueue = -1;                                              // use the shader's own place in line (after solid things)
+        EditorUtility.SetDirty(m);
+
+        Transform body = null;
+        foreach (Transform t in car) if (t.name == "Car Model") body = t;
+        var g = (GameObject)PrefabUtility.InstantiatePrefab(asset);
+        Undo.RegisterCreatedObjectUndo(g, "glass");
+        g.name = "Glass";
+        g.transform.SetParent(body, false);
+        foreach (var r in g.GetComponentsInChildren<MeshRenderer>())
+        {
+            r.sharedMaterial = m;
+            r.enabled = true;
+            r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+        }
+    }
+
+    // The red brake caliper: follows its wheel up, down and in the steering, but does not spin with it.
+    static void AddCaliper(Transform car, Transform wheel, bool left, string dir, string id)
+    {
+        string path = $"{dir}/{id}_Caliper.obj";
+        FixModel(path);
+        var asset = AssetDatabase.LoadAssetAtPath<GameObject>(path);
+        if (asset == null) return;
+        var g = (GameObject)PrefabUtility.InstantiatePrefab(asset);
+        Undo.RegisterCreatedObjectUndo(g, "caliper");
+        g.name = "Caliper";
+        g.transform.SetParent(car, false);
+        g.transform.position = wheel.position;
+        g.transform.localScale = new Vector3(left ? -1f : 1f, 1f, 1f);
+        Material red = SimpleMat(dir, $"M_{id}_Caliper", new Color(0.62f, 0.03f, 0.03f), Color.black, 0.7f);
+        foreach (var r in g.GetComponentsInChildren<MeshRenderer>()) { r.sharedMaterial = red; r.enabled = true; }
+        g.AddComponent<BrakeCaliper>().wheel = wheel;
     }
 
     static void SetPaint(GameObject car, CarProfile p)

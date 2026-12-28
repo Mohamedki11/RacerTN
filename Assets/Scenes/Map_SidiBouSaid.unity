@@ -4951,11 +4951,12 @@ MonoBehaviour:
   fadeSeconds: 5
   drops: 607
   splashesPerSecond: 59
-  dropColor: {r: 0.27625477, g: 0.9056604, b: 0.8882975, a: 0.32}
+  dropColor: {r: 0.8274511, g: 0.8274511, b: 0.8274511, a: 0.60784316}
   rainLoop: {fileID: 8300000, guid: a17821bf6aa23c646a1b2747bd931f66, type: 3}
   volume: 0.206
   darkerSky: 0.763
   wetRoads: 0.75
+  wetStones: 0.6
 --- !u!4 &56603197
 Transform:
   m_ObjectHideFlags: 0
@@ -229076,7 +229077,7 @@ MonoBehaviour:
   shadeLight: 0.5
   warmth: 0.5
   sunRays: 0.7
-  lensCircles: 0
+  lensCircles: 0.86
   controlFog: 1
   dayFog: {r: 0.62, g: 0.72, b: 0.82, a: 1}
   duskFog: {r: 0.85, g: 0.55, b: 0.4, a: 1}
@@ -359459,7 +359460,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 6437464199407007881, guid: a2ac4f73ddb15e84c8cd01bdeaea320d, type: 3}
       propertyPath: m_IsActive
-      value: 1
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 6782089932319014438, guid: a2ac4f73ddb15e84c8cd01bdeaea320d, type: 3}
       propertyPath: headOffset.x
@@ -359806,6 +359807,131 @@ GameObject:
   m_CorrespondingSourceObject: {fileID: 2952281094009571995, guid: ec87f19083370e448be3d1b558f0a6ab, type: 3}
   m_PrefabInstance: {fileID: 5769012927660153443}
   m_PrefabAsset: {fileID: 0}
+--- !u!1001 &6991195205040158309
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 1154883930422104086, guid: 3e8ea584e069e974f883da4c9b215910, type: 3}
+      propertyPath: varnish
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 1154883930422104086, guid: 3e8ea584e069e974f883da4c9b215910, type: 3}
+      propertyPath: trimShine
+      value: 0.406
+      objectReference: {fileID: 0}
+    - target: {fileID: 1154883930422104086, guid: 3e8ea584e069e974f883da4c9b215910, type: 3}
+      propertyPath: paintShine
+      value: 0.821
+      objectReference: {fileID: 0}
+    - target: {fileID: 1154883930422104086, guid: 3e8ea584e069e974f883da4c9b215910, type: 3}
+      propertyPath: groundShadow
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1154883930422104086, guid: 3e8ea584e069e974f883da4c9b215910, type: 3}
+      propertyPath: paintColor.b
+      value: 0.7254902
+      objectReference: {fileID: 0}
+    - target: {fileID: 1154883930422104086, guid: 3e8ea584e069e974f883da4c9b215910, type: 3}
+      propertyPath: paintColor.g
+      value: 0.69411767
+      objectReference: {fileID: 0}
+    - target: {fileID: 1154883930422104086, guid: 3e8ea584e069e974f883da4c9b215910, type: 3}
+      propertyPath: paintColor.r
+      value: 0.6745098
+      objectReference: {fileID: 0}
+    - target: {fileID: 1154883930422104086, guid: 3e8ea584e069e974f883da4c9b215910, type: 3}
+      propertyPath: tyreDarkness
+      value: 0.733
+      objectReference: {fileID: 0}
+    - target: {fileID: 1154883930422104086, guid: 3e8ea584e069e974f883da4c9b215910, type: 3}
+      propertyPath: windowTint.b
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 1154883930422104086, guid: 3e8ea584e069e974f883da4c9b215910, type: 3}
+      propertyPath: windowTint.g
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 1154883930422104086, guid: 3e8ea584e069e974f883da4c9b215910, type: 3}
+      propertyPath: windowTint.r
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 1154883930422104086, guid: 3e8ea584e069e974f883da4c9b215910, type: 3}
+      propertyPath: headlightGlow
+      value: 3.1
+      objectReference: {fileID: 0}
+    - target: {fileID: 1154883930422104086, guid: 3e8ea584e069e974f883da4c9b215910, type: 3}
+      propertyPath: paintMetallic
+      value: 0.606
+      objectReference: {fileID: 0}
+    - target: {fileID: 1154883930422104086, guid: 3e8ea584e069e974f883da4c9b215910, type: 3}
+      propertyPath: surfaceDetail
+      value: 1.02
+      objectReference: {fileID: 0}
+    - target: {fileID: 1154883930422104086, guid: 3e8ea584e069e974f883da4c9b215910, type: 3}
+      propertyPath: headlightColor.b
+      value: 0.9098039
+      objectReference: {fileID: 0}
+    - target: {fileID: 1154883930422104086, guid: 3e8ea584e069e974f883da4c9b215910, type: 3}
+      propertyPath: headlightColor.g
+      value: 0.96862745
+      objectReference: {fileID: 0}
+    - target: {fileID: 1154883930422104086, guid: 3e8ea584e069e974f883da4c9b215910, type: 3}
+      propertyPath: headlightColor.r
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 1775871037919285795, guid: 3e8ea584e069e974f883da4c9b215910, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 4583
+      objectReference: {fileID: 0}
+    - target: {fileID: 1775871037919285795, guid: 3e8ea584e069e974f883da4c9b215910, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 50.64
+      objectReference: {fileID: 0}
+    - target: {fileID: 1775871037919285795, guid: 3e8ea584e069e974f883da4c9b215910, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 5415
+      objectReference: {fileID: 0}
+    - target: {fileID: 1775871037919285795, guid: 3e8ea584e069e974f883da4c9b215910, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 0.7098893
+      objectReference: {fileID: 0}
+    - target: {fileID: 1775871037919285795, guid: 3e8ea584e069e974f883da4c9b215910, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0.0118953595
+      objectReference: {fileID: 0}
+    - target: {fileID: 1775871037919285795, guid: 3e8ea584e069e974f883da4c9b215910, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0.7040436
+      objectReference: {fileID: 0}
+    - target: {fileID: 1775871037919285795, guid: 3e8ea584e069e974f883da4c9b215910, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: -0.015434613
+      objectReference: {fileID: 0}
+    - target: {fileID: 1775871037919285795, guid: 3e8ea584e069e974f883da4c9b215910, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 2.213
+      objectReference: {fileID: 0}
+    - target: {fileID: 1775871037919285795, guid: 3e8ea584e069e974f883da4c9b215910, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 89.521
+      objectReference: {fileID: 0}
+    - target: {fileID: 1775871037919285795, guid: 3e8ea584e069e974f883da4c9b215910, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: -0.296
+      objectReference: {fileID: 0}
+    - target: {fileID: 6428851865636294502, guid: 3e8ea584e069e974f883da4c9b215910, type: 3}
+      propertyPath: m_Name
+      value: KanatriyaCoupe
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 3e8ea584e069e974f883da4c9b215910, type: 3}
 --- !u!1001 &7446264399208117096
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -360141,6 +360267,7 @@ SceneRoots:
   - {fileID: 203844589}
   - {fileID: 2046643026}
   - {fileID: 2090210476930763395}
+  - {fileID: 6991195205040158309}
   - {fileID: 9036083359031879061}
   - {fileID: 7446264399208117096}
   - {fileID: 5620096221180600891}

@@ -1,0 +1,10 @@
+sep=,
+second,hour,place,x,z,kmh,off_road,rain,police,fps,worst_frame_ms,processor_ms,render_thread_ms,graphics_card_ms,trees_3d,tree_pictures,grass_tufts,triangles,draw_calls,mark,graphics
+9,17.0,Institut Superieur d'Hotelerie et de Tourisme de Sidi Dhrif,5100,5366,0,0,0.0,0,18.8,94,19.9,7.0,46.2,31,691,5087,972077,2735,0,High (sharpness 1.00 trees 90 / 750 grass 120 x 1.00 shadows 130 / 4 / 2)
+10,17.0,Institut Superieur d'Hotelerie et de Tourisme de Sidi Dhrif,5100,5366,0,0,0.0,0,18.9,92,20.6,5.6,26.1,31,691,5087,935044,2526,0,High (sharpness 1.00 trees 90 / 750 grass 120 x 1.00 shadows 130 / 4 / 2)
+11,17.0,Institut Superieur d'Hotelerie et de Tourisme de Sidi Dhrif,5100,5366,0,0,0.0,0,18.2,92,21.4,7.6,31.4,31,691,5087,946222,2770,0,High (sharpness 1.00 trees 90 / 750 grass 120 x 1.00 shadows 130 / 4 / 2)
+12,17.1,Institut Superieur d'Hotelerie et de Tourisme de Sidi Dhrif,5100,5366,0,0,0.0,0,17.8,81,18.2,4.2,4.3,31,691,5087,974191,2748,0,High (sharpness 1.00 trees 90 / 750 grass 120 x 1.00 shadows 130 / 4 / 2)
+13,17.1,Institut Superieur d'Hotelerie et de Tourisme de Sidi Dhrif,5100,5366,0,0,0.0,0,19.2,85,19.2,5.7,29.6,31,691,5087,948278,2774,0,High (sharpness 1.00 trees 90 / 750 grass 120 x 1.00 shadows 130 / 4 / 2)
+14,17.1,Institut Superieur d'Hotelerie et de Tourisme de Sidi Dhrif,5100,5366,0,0,0.0,0,17.6,120,22.4,7.0,30.5,31,691,5087,940250,2536,0,High (sharpness 1.00 trees 90 / 750 grass 120 x 1.00 shadows 130 / 4 / 2)
+15,17.1,Institut Superieur d'Hotelerie et de Tourisme de Sidi Dhrif,5100,5366,0,0,0.0,0,18.9,81,19.0,4.1,17.1,31,691,5087,941774,2538,0,High (sharpness 1.00 trees 90 / 750 grass 120 x 1.00 shadows 130 / 4 / 2)
+16,17.2,Institut Superieur d'Hotelerie et de Tourisme de Sidi Dhrif,5100,5366,0,0,0.0,0,18.8,90,19.3,5.2,29.2,31,691,5087,944346,2543,0,High (sharpness 1.00 trees 90 / 750 grass 120 x 1.00 shadows 130 / 4 / 2)

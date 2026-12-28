@@ -1,0 +1,34 @@
+RacerTN fps report   2026-12-28 22:40   (Unity editor)
+PC: AMD Radeon(TM) Graphics, AMD Ryzen 5 PRO 5650U with Radeon Graphics , 14 GB
+Screen 1920 x 1080, quality PC, battery: Charging
+View Distances: High, trees 3D 90, visible 750, grass 120 x 1.00, shadows 130 / 4, ground 500 / 6, world 7000, sharpness 1.00
+
+ALL TOGETHER  (31 seconds of driving)
+  average 15.2 fps, slowest 5% 2.0, best second 29
+  under 30 fps: 100% of the time.  under 24: 64%
+  per frame: processor 14.5 ms, render thread 4.8 ms, graphics card 37.9 ms
+  -> the GRAPHICS CARD is the slow one (sharpness, trees, grass, shadows help)
+
+GRAPHICS LEVELS YOU TRIED  (only fair on the same road)
+   15.2 fps  High (sharpness 1.00 trees 90 / 750 grass 120 x 1.00 shadows 130 / 4 / 2)   (31 s)
+
+WHAT MAKES IT SLOWER  (average fps)
+  on the road / off the road: not enough driving in both to compare
+  dry / rain: not enough driving in both to compare
+  no police / police chase: not enough driving in both to compare
+  day / night: not enough driving in both to compare
+  3D trees in view, few (19): 21.6            many (30): 20.7
+  tree pictures, few (299): 9.8               many (791): 20.9
+  grass tufts, few (1293): 9.2                many (5320): 21.3
+  draw calls, few (1143): 9.8                 many (3941): 20.1
+
+SLOWEST PLACES  (squares of 50 m)
+    9.1 fps  near Institut Superieur d'Hotelerie et de Tourisme de Sidi Dhrif x 5178  z 5551   3D trees 27, pictures 296, grass 1433, 17.4 h   (9 s)
+   19.1 fps  near Institut Superieur d'Hotelerie et de Tourisme de Sidi Dhrif x 5160  z 5476   3D trees 30, pictures 548, grass 2345, 17.1 h   (4 s)
+   20.5 fps  near Institut Superieur d'Hotelerie et de Tourisme de Sidi Dhrif x 5115  z 5382   3D trees 29, pictures 836, grass 5617, 16.9 h   (7 s)
+   21.8 fps  near Institut Superieur d'Hotelerie et de Tourisme de Sidi Dhrif x 5171  z 5523   3D trees 18, pictures 514, grass 1289, 17.2 h   (8 s)
+   23.3 fps  near Institut Superieur d'Hotelerie et de Tourisme de Sidi Dhrif x 5140  z 5420   3D trees 28, pictures 683, grass 4628, 17.0 h   (3 s)
+
+STUTTERS  (one frame longer than 150 ms): 2
+  2349 ms  near Institut Superieur d'Hotelerie et de Tourisme de Sidi Dhrif  x 5178  z 5551  at second 45
+  2301 ms  near Institut Superieur d'Hotelerie et de Tourisme de Sidi Dhrif  x 5178  z 5551  at second 48
