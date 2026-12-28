@@ -1,0 +1,39 @@
+RacerTN fps report   2026-12-28 04:16   (Unity editor)
+PC: AMD Radeon(TM) Graphics, AMD Ryzen 5 PRO 5650U with Radeon Graphics , 14 GB
+Screen 1920 x 1080, quality PC, battery: Charging
+View Distances: Medium, trees 3D 45, visible 450, grass 70 x 0.80, shadows 80 / 3, ground 300 / 8, world 5000, sharpness 0.85
+
+ALL TOGETHER  (163 seconds of driving)
+  average 27.9 fps, slowest 5% 21.2, best second 44
+  under 30 fps: 61% of the time.  under 24: 11%
+  per frame: processor 13.3 ms, render thread 4.3 ms, graphics card 12228.6 ms
+  -> the GRAPHICS CARD is the slow one (sharpness, trees, grass, shadows help)
+
+GRAPHICS LEVELS YOU TRIED  (only fair on the same road)
+   27.9 fps  Medium (sharpness 0.85 trees 45 / 450 grass 70 x 0.80 shadows 80 / 3 / 2)   (163 s)
+
+WHAT MAKES IT SLOWER  (average fps)
+  on the road: 29.1                 off the road: 27.2
+  dry / rain: not enough driving in both to compare
+  no police / police chase: not enough driving in both to compare
+  day / night: not enough driving in both to compare
+  3D trees in view, few (1): 28.7             many (4): 27.3
+  tree pictures, few (423): 28.3              many (796): 28.5
+  grass tufts, few (943): 28.9                many (3230): 26.4
+  draw calls, few (1138): 27.3                many (2578): 27.8
+
+SLOWEST PLACES  (squares of 50 m)
+   20.6 fps  near Sidi Bou Saïd        x 5556  z 4951   3D trees 1, pictures 784, grass 2082, 9.9 h   (2 s)
+   23.8 fps  near Dar Zarrouk          x 5557  z 4880   3D trees 2, pictures 532, grass 3547, 8.9 h   (20 s)
+   23.9 fps  near Sidi Bou Saïd        x 5555  z 4949   3D trees 1, pictures 714, grass 1946, 9.9 h   (2 s)
+   24.2 fps  near Cimetière de Sidi Bou Saïd x 5560  z 5069   3D trees 7, pictures 651, grass 1590, 9.9 h   (4 s)
+   25.5 fps  near Galerie "Le Violon Bleu" x 5528  z 5080   3D trees 1, pictures 428, grass 1563, 10.0 h   (6 s)
+   26.0 fps  near Galerie "Le Violon Bleu" x 5496  z 5037   3D trees 1, pictures 634, grass 981, 10.2 h   (2 s)
+   26.1 fps  near Phare de Cap Carthage x 5490  z 5063   3D trees 1, pictures 405, grass 1526, 10.1 h   (3 s)
+   26.1 fps  near Galerie "Le Violon Bleu" x 5516  z 5006   3D trees 2, pictures 702, grass 904, 10.1 h   (3 s)
+   26.1 fps  near Dar El Fell          x 5498  z 4912   3D trees 1, pictures 764, grass 1378, 8.1 h   (2 s)
+   26.1 fps  near Sidi Bou Saïd        x 5528  z 4974   3D trees 2, pictures 691, grass 1105, 9.8 h   (16 s)
+   26.9 fps  near Dar Zarrouk          x 5544  z 4889   3D trees 2, pictures 647, grass 2672, 8.7 h   (22 s)
+   29.9 fps  near Dar Zarrouk          x 5541  z 4910   3D trees 1, pictures 640, grass 2042, 9.9 h   (59 s)
+
+STUTTERS  (one frame longer than 150 ms): 0

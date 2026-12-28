@@ -1,0 +1,42 @@
+RacerTN fps report   2026-12-28 03:27   (Unity editor)
+PC: AMD Radeon(TM) Graphics, AMD Ryzen 5 PRO 5650U with Radeon Graphics , 14 GB
+Screen 1920 x 1080, quality PC, battery: Charging
+View Distances: Medium, trees 3D 45, visible 450, grass 70 x 0.80, shadows 80 / 3, ground 300 / 8, world 5000, sharpness 0.85
+
+ALL TOGETHER  (206 seconds of driving)
+  average 20.8 fps, slowest 5% 5.5, best second 34
+  under 30 fps: 92% of the time.  under 24: 40%
+  per frame: processor 20.2 ms, render thread 6.8 ms, graphics card 35.7 ms
+  -> the GRAPHICS CARD is the slow one (sharpness, trees, grass, shadows help)
+
+GRAPHICS LEVELS YOU TRIED  (only fair on the same road)
+   20.8 fps  Medium (sharpness 0.85 trees 45 / 450 grass 70 x 0.80 shadows 80 / 3 / 2)   (206 s)
+
+WHAT MAKES IT SLOWER  (average fps)
+  on the road: 25.1                 off the road: 20.1
+  dry / rain: not enough driving in both to compare
+  no police / police chase: not enough driving in both to compare
+  day / night: not enough driving in both to compare
+  3D trees in view, few (0): 23.8             many (6): 23.3
+  tree pictures, few (283): 23.4              many (860): 17.4
+  grass tufts, few (416): 24.7                many (2171): 22.7
+  draw calls, few (994): 16.3                 many (2805): 24.2
+
+SLOWEST PLACES  (squares of 50 m)
+   16.9 fps  near Dar Zarrouk          x 5525  z 4914   3D trees 1, pictures 763, grass 1705, 11.2 h   (69 s)
+   20.5 fps  near Le Chergui           x 5488  z 4923   3D trees 0, pictures 673, grass 1733, 10.2 h   (11 s)
+   20.8 fps  near École Privé Archevêché x 4742  z 5514   3D trees 17, pictures 687, grass 926, 8.1 h   (7 s)
+   20.9 fps  near Vita Café            x 5396  z 4905   3D trees 0, pictures 733, grass 1247, 9.8 h   (3 s)
+   21.0 fps  near Galerie Hédi Turki   x 5374  z 4884   3D trees 0, pictures 669, grass 2075, 9.7 h   (6 s)
+   21.7 fps  near École Privé Archevêché x 4735  z 5476   3D trees 10, pictures 619, grass 825, 8.1 h   (8 s)
+   21.8 fps  near École Privé Archevêché x 4735  z 5375   3D trees 5, pictures 324, grass 1058, 8.3 h   (2 s)
+   21.9 fps  near Jardin Publique      x 5265  z 4817   3D trees 0, pictures 534, grass 1088, 9.4 h   (6 s)
+   22.3 fps  near Dar Dallaji          x 5267  z 4876   3D trees 6, pictures 348, grass 1895, 9.3 h   (7 s)
+   22.6 fps  near Pizza Positano       x 4743  z 5340   3D trees 7, pictures 301, grass 1091, 8.4 h   (2 s)
+   22.6 fps  near Arous Lbnan          x 4729  z 5131   3D trees 2, pictures 243, grass 33, 8.7 h   (4 s)
+   22.9 fps  near Dar El Fell          x 5512  z 4889   3D trees 4, pictures 589, grass 3312, 10.4 h   (6 s)
+
+STUTTERS  (one frame longer than 150 ms): 3
+  3362 ms  near Dar El Fell  x 5523  z 4913  at second 227
+  3116 ms  near Dar El Fell  x 5523  z 4913  at second 207
+  434 ms  near Dar El Fell  x 5523  z 4914  at second 171

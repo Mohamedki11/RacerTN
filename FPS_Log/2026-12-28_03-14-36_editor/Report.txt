@@ -1,0 +1,41 @@
+RacerTN fps report   2026-12-28 03:19   (Unity editor)
+PC: AMD Radeon(TM) Graphics, AMD Ryzen 5 PRO 5650U with Radeon Graphics , 14 GB
+Screen 1920 x 1080, quality PC, battery: Charging
+View Distances: Medium, trees 3D 45, visible 450, grass 70 x 0.80, shadows 80 / 3, ground 300 / 8, world 5000, sharpness 0.85
+
+ALL TOGETHER  (292 seconds of driving)
+  average 24.6 fps, slowest 5% 17.4, best second 34
+  under 30 fps: 89% of the time.  under 24: 31%
+  per frame: processor 14.2 ms, render thread 4.6 ms, graphics card 35.0 ms
+  -> the GRAPHICS CARD is the slow one (sharpness, trees, grass, shadows help)
+
+GRAPHICS LEVELS YOU TRIED  (only fair on the same road)
+   24.6 fps  High (sharpness 1.00 trees 90 / 750 grass 120 x 1.00 shadows 130 / 4 / 2)   (156 s)
+   24.7 fps  Medium (sharpness 0.85 trees 45 / 450 grass 70 x 0.80 shadows 80 / 3 / 2)   (136 s)
+
+WHAT MAKES IT SLOWER  (average fps)
+  on the road: 25.8                 off the road: 24.0
+  dry / rain: not enough driving in both to compare
+  no police / police chase: not enough driving in both to compare
+  day / night: not enough driving in both to compare
+  3D trees in view, few (0): 24.5             many (9): 24.3
+  tree pictures, few (542): 24.7              many (1243): 24.5
+  grass tufts, few (339): 25.4                many (4426): 23.8
+  draw calls, few (1309): 25.3                many (4233): 24.0
+
+SLOWEST PLACES  (squares of 50 m)
+   20.3 fps  near Galerie A.Gorgi (ex Galerie Ammar Farhat) x 5375  z 4971   3D trees 2, pictures 763, grass 2772, 11.4 h   (20 s)
+   21.0 fps  near Institution Laghmani x 4626  z 5379   3D trees 6, pictures 891, grass 1009, 7.8 h   (3 s)
+   21.0 fps  near Galerie A.Gorgi (ex Galerie Ammar Farhat) x 5343  z 4913   3D trees 2, pictures 728, grass 3499, 10.9 h   (9 s)
+   21.1 fps  near Pizza Positano       x 4736  z 5281   3D trees 18, pictures 988, grass 2033, 7.9 h   (2 s)
+   21.3 fps  near White                x 4816  z 5131   3D trees 10, pictures 588, grass 2259, 8.1 h   (3 s)
+   21.8 fps  near Vita Café            x 5376  z 4931   3D trees 1, pictures 842, grass 4108, 11.0 h   (17 s)
+   21.8 fps  near Pizza Positano       x 4777  z 5231   3D trees 3, pictures 613, grass 945, 8.0 h   (3 s)
+   21.9 fps  near Malibu               x 4887  z 4983   3D trees 10, pictures 1230, grass 219, 8.3 h   (2 s)
+   23.2 fps  near Café Sidi Azizi      x 5465  z 4861   3D trees 5, pictures 682, grass 3087, 12.2 h   (7 s)
+   23.6 fps  near Le Tam Tam           x 4975  z 4916   3D trees 8, pictures 1276, grass 268, 8.3 h   (2 s)
+   23.7 fps  near Café Sidi Azizi      x 5425  z 4885   3D trees 1, pictures 742, grass 2565, 11.6 h   (17 s)
+   23.7 fps  near Le Tam Tam           x 5027  z 4881   3D trees 5, pictures 1195, grass 1570, 8.4 h   (4 s)
+
+STUTTERS  (one frame longer than 150 ms): 1
+  247 ms  near Dar El-Annabi  x 5378  z 4936  at second 156

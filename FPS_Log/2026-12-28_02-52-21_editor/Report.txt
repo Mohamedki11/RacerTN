@@ -1,0 +1,27 @@
+RacerTN fps report   2026-12-28 02:52   (Unity editor)
+PC: AMD Radeon(TM) Graphics, AMD Ryzen 5 PRO 5650U with Radeon Graphics , 14 GB
+Screen 1920 x 1080, quality PC, battery: Charging
+View Distances: SuperHigh, trees 3D 220, visible 2000, grass 250 x 1.00, shadows 280 / 4, ground 1500 / 2, world 12000, sharpness 1.25
+
+ALL TOGETHER  (10 seconds of driving)
+  average 11.9 fps, slowest 5% 8.9, best second 14
+  under 30 fps: 100% of the time.  under 24: 100%
+  per frame: processor 24.6 ms, render thread 6.7 ms, graphics card 28.0 ms
+  -> both are about equally busy
+
+GRAPHICS LEVELS YOU TRIED  (only fair on the same road)
+   11.9 fps  SuperHigh (sharpness 1.25 trees 220 / 2000 grass 250 x 1.00 shadows 280 / 4 / 3)   (10 s)
+
+WHAT MAKES IT SLOWER  (average fps)
+  on the road / off the road: not enough driving in both to compare
+  dry / rain: not enough driving in both to compare
+  no police / police chase: not enough driving in both to compare
+  day / night: not enough driving in both to compare
+
+SLOWEST PLACES  (squares of 50 m)
+   11.9 fps  near Institut Superieur d'Hotelerie et de Tourisme de Sidi Dhrif x 5100  z 5366   3D trees 101, pictures 621, grass 11957, 17.1 h   (10 s)
+
+STUTTERS  (one frame longer than 150 ms): 3
+  378 ms  near Institut Superieur d'Hotelerie et de Tourisme de Sidi Dhrif  x 5100  z 5366  at second 9
+  179 ms  near Institut Superieur d'Hotelerie et de Tourisme de Sidi Dhrif  x 5100  z 5366  at second 12
+  167 ms  near Institut Superieur d'Hotelerie et de Tourisme de Sidi Dhrif  x 5100  z 5366  at second 14
