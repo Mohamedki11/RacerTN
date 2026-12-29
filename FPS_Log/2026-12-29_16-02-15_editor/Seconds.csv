@@ -1,0 +1,7 @@
+sep=,
+second,hour,place,x,z,kmh,off_road,rain,police,fps,worst_frame_ms,processor_ms,render_thread_ms,graphics_card_ms,trees_3d,tree_pictures,grass_tufts,triangles,draw_calls,mark,graphics
+28,7.6,Institution Laghmani,4583,5415,0,1,0.0,0,27.7,71,13.9,6.0,32.6,2,716,518,1946182,2647,0,Medium (sharpness 0.85 trees 45 / 450 grass 70 x 0.80 shadows 80 / 3 / 2)
+29,7.6,Institution Laghmani,4585,5415,6,1,0.0,0,28.0,67,12.7,4.5,29.7,2,684,518,1989981,2533,0,Medium (sharpness 0.85 trees 45 / 450 grass 70 x 0.80 shadows 80 / 3 / 2)
+30,7.6,Institution Laghmani,4586,5414,6,1,0.0,0,25.5,72,13.3,4.8,34.3,2,646,624,2070356,2543,0,Medium (sharpness 0.85 trees 45 / 450 grass 70 x 0.80 shadows 80 / 3 / 2)
+31,7.6,Institution Laghmani,4593,5422,35,0,0.0,0,26.8,70,14.7,5.2,28.3,1,749,679,1748054,2688,0,Medium (sharpness 0.85 trees 45 / 450 grass 70 x 0.80 shadows 80 / 3 / 2)
+32,7.7,Institution Laghmani,4595,5421,9,0,0.0,0,27.2,70,12.0,3.9,27.7,2,631,172,1996912,2350,0,Medium (sharpness 0.85 trees 45 / 450 grass 70 x 0.80 shadows 80 / 3 / 2)

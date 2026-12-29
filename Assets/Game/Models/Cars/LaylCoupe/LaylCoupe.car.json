@@ -1,0 +1,64 @@
+{
+  "id": "LaylCoupe",
+  "displayName": "LAYL",
+  "role": "Drivable",
+  "length": 4.65,
+  "wheelRadius": 0.338,
+  "wheelWidth": 0.262,
+  "wheelX": 0.8,
+  "frontAxleZ": 1.26,
+  "rearAxleZ": -1.497,
+  "archRadius": 0.0,
+  "archInnerX": 0.5,
+  "roofLowestY": 1.08,
+  "headLamp": [
+    0.76,
+    0.66,
+    2.05
+  ],
+  "tailLamp": [
+    0.6,
+    0.84,
+    -2.25
+  ],
+  "colliderCenter": [
+    0,
+    0.64,
+    0
+  ],
+  "colliderSize": [
+    1.88,
+    0.95,
+    4.55
+  ],
+  "mass": 1250,
+  "paintColor": [
+    0.045,
+    0.12,
+    0.32
+  ],
+  "paintMetallic": 0.6,
+  "paintShine": 0.78,
+  "paintVariation": 1.0,
+  "rimColor": [
+    0.16,
+    0.165,
+    0.18
+  ],
+  "rimMetallic": 0.6,
+  "rimShine": 0.75,
+  "headlightGlow": 2.4,
+  "tailLightGlow": 3.0,
+  "hazardFront": [
+    0.76,
+    0.66,
+    2.05
+  ],
+  "hazardRear": [
+    0.74,
+    0.55,
+    -2.2
+  ],
+  "surfaceDetail": 1.0,
+  "detailedWheel": true
+}

@@ -1,0 +1,40 @@
+RacerTN fps report   2026-12-29 16:19   (Unity editor)
+PC: AMD Radeon(TM) Graphics, AMD Ryzen 5 PRO 5650U with Radeon Graphics , 14 GB
+Screen 1920 x 1080, quality PC, battery: Discharging  <-- NOT PLUGGED IN, the PC is slower like this
+View Distances: Medium, trees 3D 45, visible 450, grass 70 x 0.80, shadows 80 / 3, ground 300 / 8, world 5000, sharpness 0.85
+
+ALL TOGETHER  (65 seconds of driving)
+  average 25.0 fps, slowest 5% 18.0, best second 34
+  under 30 fps: 84% of the time.  under 24: 33%
+  per frame: processor 23.7 ms, render thread 7.9 ms, graphics card 32.3 ms
+  -> the GRAPHICS CARD is the slow one (sharpness, trees, grass, shadows help)
+
+GRAPHICS LEVELS YOU TRIED  (only fair on the same road)
+   25.0 fps  Medium (sharpness 0.85 trees 45 / 450 grass 70 x 0.80 shadows 80 / 3 / 2)   (65 s)
+
+WHAT MAKES IT SLOWER  (average fps)
+  on the road: 26.0                 off the road: 24.8
+  dry / rain: not enough driving in both to compare
+  no police / police chase: not enough driving in both to compare
+  day / night: not enough driving in both to compare
+  3D trees in view, few (0): 27.4             many (14): 22.3
+  tree pictures, few (360): 23.6              many (730): 25.1
+  grass tufts, few (778): 24.9                many (1187): 25.1
+  draw calls, few (1307): 25.2                many (2519): 24.4
+
+SLOWEST PLACES  (squares of 50 m)
+   20.3 fps  near Institut Superieur d'Hotelerie et de Tourisme de Sidi Dhrif x 4942  z 5270   3D trees 16, pictures 177, grass 1226, 8.9 h   (2 s)
+   21.3 fps  near White                x 4913  z 5218   3D trees 12, pictures 260, grass 593, 9.0 h   (4 s)
+   21.3 fps  near Institut Superieur d'Hotelerie et de Tourisme de Sidi Dhrif x 4973  z 5326   3D trees 14, pictures 316, grass 1185, 8.9 h   (4 s)
+   21.7 fps  near Institut Superieur d'Hotelerie et de Tourisme de Sidi Dhrif x 4876  z 5524   3D trees 15, pictures 678, grass 1095, 8.0 h   (2 s)
+   22.4 fps  near École Privé Archevêché x 4785  z 5465   3D trees 15, pictures 771, grass 1060, 7.8 h   (3 s)
+   23.7 fps  near École Privé Archevêché x 4820  z 5487   3D trees 15, pictures 727, grass 1024, 7.9 h   (3 s)
+   25.4 fps  near École Privé Archevêché x 4763  z 5446   3D trees 13, pictures 720, grass 926, 7.8 h   (2 s)
+   25.5 fps  near Institut Superieur d'Hotelerie et de Tourisme de Sidi Dhrif x 4931  z 5542   3D trees 4, pictures 546, grass 976, 8.1 h   (4 s)
+   25.5 fps  near Institut Superieur d'Hotelerie et de Tourisme de Sidi Dhrif x 4930  z 5550   3D trees 8, pictures 480, grass 1103, 8.0 h   (3 s)
+   26.0 fps  near Institut Superieur d'Hotelerie et de Tourisme de Sidi Dhrif x 5069  z 5424   3D trees 3, pictures 537, grass 961, 8.3 h   (7 s)
+   26.2 fps  near Institut Superieur d'Hotelerie et de Tourisme de Sidi Dhrif x 5019  z 5473   3D trees 0, pictures 545, grass 556, 8.2 h   (2 s)
+   26.6 fps  near Institut Superieur d'Hotelerie et de Tourisme de Sidi Dhrif x 4971  z 5513   3D trees 0, pictures 528, grass 891, 8.1 h   (2 s)
+
+STUTTERS  (one frame longer than 150 ms): 1
+  456 ms  near Institut Superieur d'Hotelerie et de Tourisme de Sidi Dhrif  x 5006  z 5370  at second 59

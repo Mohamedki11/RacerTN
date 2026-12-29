@@ -1,0 +1,40 @@
+RacerTN fps report   2026-12-29 16:00   (Unity editor)
+PC: AMD Radeon(TM) Graphics, AMD Ryzen 5 PRO 5650U with Radeon Graphics , 14 GB
+Screen 1920 x 1080, quality PC, battery: Charging
+View Distances: Medium, trees 3D 45, visible 450, grass 70 x 0.80, shadows 80 / 3, ground 300 / 8, world 5000, sharpness 0.85
+
+ALL TOGETHER  (165 seconds of driving)
+  average 25.2 fps, slowest 5% 18.8, best second 48
+  under 30 fps: 84% of the time.  under 24: 29%
+  per frame: processor 19.8 ms, render thread 6.8 ms, graphics card 33.6 ms
+  -> the GRAPHICS CARD is the slow one (sharpness, trees, grass, shadows help)
+
+GRAPHICS LEVELS YOU TRIED  (only fair on the same road)
+   25.2 fps  Medium (sharpness 0.85 trees 45 / 450 grass 70 x 0.80 shadows 80 / 3 / 2)   (165 s)
+
+WHAT MAKES IT SLOWER  (average fps)
+  on the road: 24.2                 off the road: 26.1
+  dry / rain: not enough driving in both to compare
+  no police / police chase: not enough driving in both to compare
+  day: 26.2                         night: 22.2
+  3D trees in view, few (1): 27.2             many (16): 24.5
+  tree pictures, few (161): 26.1              many (652): 23.7
+  grass tufts, few (88): 25.9                 many (3838): 25.9
+  draw calls, few (628): 27.2                 many (2189): 23.1
+
+SLOWEST PLACES  (squares of 50 m)
+   18.2 fps  near La Villa Bleue       x 5837  z 4992   3D trees 11, pictures 695, grass 691, 0.3 h   (2 s)
+   20.7 fps  near Ayam Zaman Restaurant x 5742  z 5023   3D trees 10, pictures 659, grass 460, 0.5 h   (13 s)
+   22.3 fps  near Sidi Abu Said        x 5770  z 4962   3D trees 11, pictures 384, grass 958, 0.7 h   (2 s)
+   22.5 fps  near Institution Laghmani x 4606  z 5389   3D trees 3, pictures 352, grass 1000, 7.9 h   (5 s)
+   22.9 fps  near Arous Lbnan          x 4661  z 5117   3D trees 3, pictures 177, grass 251, 8.2 h   (2 s)
+   23.8 fps  near Plage Sidi Bou Saïd  x 5138  z 4319   3D trees 16, pictures 500, grass 5142, 9.4 h   (2 s)
+   24.1 fps  near Hôtel Amilcar        x 5052  z 4303   3D trees 5, pictures 255, grass 1010, 9.1 h   (2 s)
+   24.1 fps  near La Villa Bleue       x 5880  z 4978   3D trees 15, pictures 717, grass 1166, 0.2 h   (2 s)
+   24.3 fps  near Villa Punique hotel  x 4767  z 5024   3D trees 1, pictures 216, grass 0, 8.3 h   (4 s)
+   24.4 fps  near Plage Sidi Bou Saïd  x 5188  z 4364   3D trees 17, pictures 458, grass 4041, 9.5 h   (2 s)
+   24.4 fps  near Villa Punique hotel  x 4761  z 4971   3D trees 4, pictures 135, grass 0, 8.5 h   (13 s)
+   24.5 fps  near Institution Laghmani x 4610  z 5330   3D trees 7, pictures 286, grass 1060, 8.0 h   (4 s)
+
+STUTTERS  (one frame longer than 150 ms): 1
+  255 ms  near 37  x 4563  z 4845  at second 60

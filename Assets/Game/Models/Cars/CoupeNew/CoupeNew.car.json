@@ -1,0 +1,64 @@
+{
+  "id": "CoupeNew",
+  "displayName": "Coupe",
+  "role": "Drivable",
+  "length": 4.5,
+  "wheelRadius": 0.325,
+  "wheelWidth": 0.23,
+  "wheelX": 0.757,
+  "frontAxleZ": 1.2955,
+  "rearAxleZ": -1.241,
+  "archRadius": 0.0,
+  "archInnerX": 0.5,
+  "roofLowestY": 1.27,
+  "headLamp": [
+    0.6,
+    0.65,
+    2.0
+  ],
+  "tailLamp": [
+    0.64,
+    0.75,
+    -2.12
+  ],
+  "colliderCenter": [
+    0,
+    0.75,
+    0
+  ],
+  "colliderSize": [
+    1.78,
+    1.08,
+    4.42
+  ],
+  "mass": 1250,
+  "paintColor": [
+    0.071,
+    0.141,
+    0.376
+  ],
+  "paintMetallic": 0.45,
+  "paintShine": 0.68,
+  "paintVariation": 1.0,
+  "rimColor": [
+    0.56,
+    0.57,
+    0.59
+  ],
+  "rimMetallic": 0.6,
+  "rimShine": 0.6,
+  "headlightGlow": 2.4,
+  "tailLightGlow": 3.0,
+  "hazardFront": [
+    0.6,
+    0.65,
+    2.0
+  ],
+  "hazardRear": [
+    0.64,
+    0.75,
+    -2.12
+  ],
+  "surfaceDetail": 1.0,
+  "detailedWheel": true
+}

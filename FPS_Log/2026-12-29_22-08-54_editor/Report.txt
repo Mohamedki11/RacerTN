@@ -1,0 +1,39 @@
+RacerTN fps report   2026-12-29 22:09   (Unity editor)
+PC: AMD Radeon(TM) Graphics, AMD Ryzen 5 PRO 5650U with Radeon Graphics , 14 GB
+Screen 1920 x 1080, quality PC, battery: Charging
+View Distances: Medium, trees 3D 45, visible 450, grass 70 x 0.80, shadows 80 / 3, ground 300 / 8, world 5000, sharpness 0.85
+
+ALL TOGETHER  (52 seconds of driving)
+  average 29.1 fps, slowest 5% 23.0, best second 38
+  under 30 fps: 50% of the time.  under 24: 1%
+  per frame: processor 13.9 ms, render thread 4.4 ms, graphics card 30.4 ms
+  -> the GRAPHICS CARD is the slow one (sharpness, trees, grass, shadows help)
+
+GRAPHICS LEVELS YOU TRIED  (only fair on the same road)
+   29.1 fps  Medium (sharpness 0.85 trees 45 / 450 grass 70 x 0.80 shadows 80 / 3 / 2)   (52 s)
+
+WHAT MAKES IT SLOWER  (average fps)
+  on the road: 28.2                 off the road: 29.6
+  dry / rain: not enough driving in both to compare
+  no police / police chase: not enough driving in both to compare
+  day / night: not enough driving in both to compare
+  3D trees in view, few (0): 28.9             many (4): 29.7
+  tree pictures, few (120): 28.8              many (417): 27.8
+  grass tufts, few (5): 29.4                  many (469): 27.7
+  draw calls, few (835): 32.4                 many (1762): 27.6
+
+SLOWEST PLACES  (squares of 50 m)
+   26.3 fps  near l'architecte         x 4686  z 4936   3D trees 3, pictures 122, grass 116, 8.5 h   (2 s)
+   26.7 fps  near Paroisse Saint Cyprien de Carthage x 4686  z 5379   3D trees 0, pictures 406, grass 298, 7.8 h   (3 s)
+   27.5 fps  near Institution Laghmani x 4622  z 5407   3D trees 1, pictures 707, grass 186, 7.8 h   (4 s)
+   28.0 fps  near Mlaoui               x 4619  z 5024   3D trees 1, pictures 112, grass 0, 8.4 h   (2 s)
+   28.3 fps  near IJA COOL             x 4706  z 5332   3D trees 1, pictures 213, grass 322, 8.0 h   (8 s)
+   29.1 fps  near Mlaoui               x 4609  z 5081   3D trees 3, pictures 238, grass 280, 8.3 h   (3 s)
+   29.5 fps  near Amilcar              x 4721  z 4816   3D trees 5, pictures 184, grass 554, 8.7 h   (2 s)
+   30.1 fps  near Amilcar              x 4792  z 4826   3D trees 3, pictures 287, grass 0, 8.6 h   (3 s)
+   30.4 fps  near Time Out             x 4706  z 5234   3D trees 0, pictures 161, grass 0, 8.1 h   (2 s)
+   30.4 fps  near Amilcar              x 4682  z 4885   3D trees 4, pictures 293, grass 82, 8.8 h   (2 s)
+   31.0 fps  near Mlaoui               x 4592  z 5068   3D trees 3, pictures 164, grass 206, 8.3 h   (3 s)
+   31.6 fps  near Arous Lbnan          x 4670  z 5128   3D trees 1, pictures 136, grass 85, 8.2 h   (2 s)
+
+STUTTERS  (one frame longer than 150 ms): 0

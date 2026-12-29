@@ -1,0 +1,41 @@
+RacerTN fps report   2026-12-29 15:54   (Unity editor)
+PC: AMD Radeon(TM) Graphics, AMD Ryzen 5 PRO 5650U with Radeon Graphics , 14 GB
+Screen 1920 x 1080, quality PC, battery: Charging
+View Distances: Medium, trees 3D 45, visible 450, grass 70 x 0.80, shadows 80 / 3, ground 300 / 8, world 5000, sharpness 0.85
+
+ALL TOGETHER  (150 seconds of driving)
+  average 18.9 fps, slowest 5% 2.9, best second 45
+  under 30 fps: 82% of the time.  under 24: 26%
+  per frame: processor 20.3 ms, render thread 6.8 ms, graphics card 29.8 ms
+  -> the GRAPHICS CARD is the slow one (sharpness, trees, grass, shadows help)
+
+GRAPHICS LEVELS YOU TRIED  (only fair on the same road)
+   18.9 fps  Medium (sharpness 0.85 trees 45 / 450 grass 70 x 0.80 shadows 80 / 3 / 2)   (150 s)
+
+WHAT MAKES IT SLOWER  (average fps)
+  on the road: 26.9                 off the road: 14.4
+  dry / rain: not enough driving in both to compare
+  no police / police chase: not enough driving in both to compare
+  day / night: not enough driving in both to compare
+  3D trees in view, few (0): 12.4             many (7): 26.5
+  tree pictures, few (219): 26.2              many (723): 12.4
+  grass tufts, few (470): 25.5                many (1611): 12.5
+  draw calls, few (930): 12.9                 many (2286): 24.9
+
+SLOWEST PLACES  (squares of 50 m)
+    8.5 fps  near Cafe-Restaurant Chargui x 5482  z 4937   3D trees 0, pictures 698, grass 1178, 10.5 h   (27 s)
+   21.9 fps  near Université de Carthage x 4081  z 5232   3D trees 10, pictures 450, grass 1058, 8.9 h   (2 s)
+   22.0 fps  near High Coffee Shop Cafe El Aalia x 5455  z 4954   3D trees 0, pictures 627, grass 751, 10.0 h   (18 s)
+   22.7 fps  near Institution Laghmani x 4603  z 5393   3D trees 3, pictures 324, grass 1271, 7.8 h   (2 s)
+   23.8 fps  near High Coffee Shop Cafe El Aalia x 5446  z 4953   3D trees 0, pictures 341, grass 1226, 9.9 h   (2 s)
+   24.1 fps  near Institution Laghmani x 4598  z 5399   3D trees 1, pictures 710, grass 435, 7.9 h   (2 s)
+   24.7 fps  near Arous Lbnan          x 4683  z 5159   3D trees 3, pictures 326, grass 260, 9.1 h   (2 s)
+   25.1 fps  near Lycée Essaada (Ali Douagi/ Ibn Abi Dhiaf) x 4080  z 5434   3D trees 9, pictures 251, grass 1582, 8.5 h   (10 s)
+   25.1 fps  near Le Tam Tam           x 4993  z 4895   3D trees 4, pictures 229, grass 0, 9.3 h   (3 s)
+   25.5 fps  near Parc Sidi Bou Saïd   x 4036  z 5267   3D trees 7, pictures 244, grass 992, 8.8 h   (6 s)
+   26.2 fps  near Institution Laghmani x 4594  z 5420   3D trees 3, pictures 437, grass 917, 7.8 h   (7 s)
+   27.3 fps  near Club Elyssa          x 4376  z 5557   3D trees 6, pictures 373, grass 1324, 8.2 h   (2 s)
+
+STUTTERS  (one frame longer than 150 ms): 2
+  12153 ms  near Le Chergui  x 5484  z 4936  at second 175
+  1997 ms  near Le Chergui  x 5484  z 4936  at second 162

@@ -41,6 +41,10 @@ public static class CarLooks
     class Original { public Color paint, rims, windows; public float metal, shine, rimMetal, rimShine; }
     static readonly Dictionary<CarPaint, Original> originals = new Dictionary<CarPaint, Original>();
 
+    // Unity keeps static values between two Plays. Forget them, so the colours of the Inspector are read again.
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    static void Forget() => originals.Clear();
+
     /// <summary>Puts a look on a car. Everything that is -1 goes back to the original.</summary>
     public static void Apply(CarPaint p, CarLook look)
     {

@@ -1,0 +1,34 @@
+RacerTN fps report   2026-12-29 15:55   (Unity editor)
+PC: AMD Radeon(TM) Graphics, AMD Ryzen 5 PRO 5650U with Radeon Graphics , 14 GB
+Screen 1920 x 1080, quality PC, battery: Charging
+View Distances: Medium, trees 3D 45, visible 450, grass 70 x 0.80, shadows 80 / 3, ground 300 / 8, world 5000, sharpness 0.85
+
+ALL TOGETHER  (37 seconds of driving)
+  average 25.8 fps, slowest 5% 13.6, best second 36
+  under 30 fps: 78% of the time.  under 24: 21%
+  per frame: processor 18.7 ms, render thread 6.4 ms, graphics card 30.1 ms
+  -> the GRAPHICS CARD is the slow one (sharpness, trees, grass, shadows help)
+
+GRAPHICS LEVELS YOU TRIED  (only fair on the same road)
+   25.8 fps  Medium (sharpness 0.85 trees 45 / 450 grass 70 x 0.80 shadows 80 / 3 / 2)   (37 s)
+
+WHAT MAKES IT SLOWER  (average fps)
+  on the road: 26.4                 off the road: 24.2
+  dry / rain: not enough driving in both to compare
+  no police / police chase: not enough driving in both to compare
+  day / night: not enough driving in both to compare
+  3D trees in view, few (2): 27.7             many (5): 25.7
+  tree pictures, few (127): 23.0              many (677): 30.4
+  grass tufts, few (332): 24.2                many (1241): 28.2
+  draw calls, few (485): 28.3                 many (1953): 25.0
+
+SLOWEST PLACES  (squares of 50 m)
+   20.1 fps  near Arous Lbnan          x 4659  z 5139   3D trees 3, pictures 105, grass 287, 8.4 h   (4 s)
+   22.6 fps  near Institution Laghmani x 4612  z 5375   3D trees 3, pictures 272, grass 932, 8.1 h   (2 s)
+   23.3 fps  near Institution Laghmani x 4624  z 5322   3D trees 4, pictures 185, grass 577, 8.1 h   (2 s)
+   23.5 fps  near BURGER STOP - Tunis  x 4639  z 5234   3D trees 2, pictures 146, grass 478, 8.2 h   (2 s)
+   25.8 fps  near IJA COOL             x 4645  z 5177   3D trees 5, pictures 162, grass 1074, 8.3 h   (8 s)
+   29.8 fps  near Institution Laghmani x 4591  z 5422   3D trees 2, pictures 618, grass 787, 7.9 h   (16 s)
+
+STUTTERS  (one frame longer than 150 ms): 1
+  203 ms  near Arous Lbnan  x 4662  z 5131  at second 46

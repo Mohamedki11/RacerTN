@@ -123,6 +123,7 @@ public class CarPaint : MonoBehaviour
         // give the renderers back their plain material values
         foreach (var r in All()) if (r != null) r.SetPropertyBlock(null);
         if (patch != null) Destroy(patch.gameObject);
+        if (carpet != null) Destroy(carpet);
         patch = null;
     }
 
@@ -135,33 +136,61 @@ public class CarPaint : MonoBehaviour
 
     // ---------------------------------------------------------------- the shadow under the car
 
+    // It is a small carpet of 3 x 6 points. Every point lies on the road by itself, so the carpet bends with
+    // the road and never sinks into it at a junction or on a hill.
+    const int Across = 3, Along = 6;
+
     Transform patch;
     Renderer patchRenderer;
     MaterialPropertyBlock patchBlock;
+    Mesh carpet;
+    readonly Vector3[] points = new Vector3[Across * Along];
+    readonly float[] bend = new float[Across * Along];                // how much each point is above or below the flat carpet
+    Vector2 carpetSize;
     Vector3 middle;                                                   // middle of the car, on the ground, seen from the car
     static Material patchMat;
     static readonly RaycastHit[] hits = new RaycastHit[8];
     static readonly int Tint = Shader.PropertyToID("_Color");
+
+    // The ground under a point (not a car). False = nothing there.
+    bool Ground(Vector3 p, float above, out float height)
+    {
+        int n = Physics.RaycastNonAlloc(p + Vector3.up * above, Vector3.down, hits, above + 1.7f, ~0, QueryTriggerInteraction.Ignore);
+        height = float.MinValue;
+        for (int i = 0; i < n; i++)
+            if (hits[i].rigidbody == null && !hits[i].transform.IsChildOf(transform)) height = Mathf.Max(height, hits[i].point.y);
+        return height > float.MinValue;
+    }
 
     void MoveGroundShadow()
     {
         if (groundShadow <= 0f) { if (patch != null) patchRenderer.enabled = false; return; }
         if (patch == null && !MakeGroundShadow()) return;
 
-        // Look down from the middle of the car: the first thing that is not the car itself is the ground
-        Vector3 from = transform.TransformPoint(middle) + Vector3.up * 0.8f;
-        int n = Physics.RaycastNonAlloc(from, Vector3.down, hits, 2.5f, ~0, QueryTriggerInteraction.Ignore);
-        int best = -1;
-        for (int i = 0; i < n; i++)
-            if (!hits[i].transform.IsChildOf(transform) && (best < 0 || hits[i].distance < hits[best].distance)) best = i;
+        Vector3 centre = transform.TransformPoint(middle);
+        float ground;
+        patchRenderer.enabled = Ground(centre, 0.8f, out ground);
+        if (!patchRenderer.enabled) return;
+        float air = Mathf.Max(0f, centre.y - ground);                 // the shadow gets weaker when the car jumps
+        centre.y = ground;
 
-        patchRenderer.enabled = best >= 0;
-        if (best < 0) return;
-        float height = Mathf.Max(0f, hits[best].distance - 0.8f);     // the shadow gets weaker when the car jumps
-        Vector3 up = hits[best].normal;
-        patch.position = hits[best].point + up * 0.03f;
-        patch.rotation = Quaternion.LookRotation(-up, Vector3.ProjectOnPlane(transform.forward, up));
-        patchBlock.SetColor(Tint, new Color(0f, 0f, 0f, groundShadow * Mathf.Clamp01(1f - height / 0.7f)));
+        Vector3 right = transform.right * carpetSize.x, forward = transform.forward * carpetSize.y;
+        float follow = 1f - Mathf.Exp(-25f * Time.deltaTime);         // small steps of the road are smoothed
+        for (int z = 0, i = 0; z < Along; z++)
+            for (int x = 0; x < Across; x++, i++)
+            {
+                Vector3 p = centre + right * (x / (Across - 1f) - 0.5f) + forward * (z / (Along - 1f) - 0.5f);
+                float h;
+                float want = Ground(p, 0.8f, out h) ? h - p.y : 0f;
+                if (Mathf.Abs(want) > 0.35f) want = 0f;               // a wall or a hole next to the car, not the road
+                bend[i] = Mathf.Lerp(bend[i], want, follow);
+                p.y += Mathf.Max(bend[i], want) + 0.035f;             // never lower than the road
+                points[i] = p - centre;
+            }
+        carpet.vertices = points;
+        carpet.RecalculateBounds();
+        patch.position = centre;
+        patchBlock.SetColor(Tint, new Color(0f, 0f, 0f, groundShadow * Mathf.Clamp01(1f - air / 0.7f)));
         patchRenderer.SetPropertyBlock(patchBlock);
     }
 
@@ -205,13 +234,27 @@ public class CarPaint : MonoBehaviour
             patchMat = new Material(Shader.Find("Sprites/Default")) { mainTexture = tex, hideFlags = HideFlags.DontSave };
         }
 
-        var go = GameObject.CreatePrimitive(PrimitiveType.Quad);
-        go.name = "Ground shadow of " + name;
-        go.hideFlags = HideFlags.DontSave;
-        DestroyImmediate(go.GetComponent<Collider>());               // now, not at the end of the frame: the car must never touch it
+        var uv = new Vector2[Across * Along];
+        var triangles = new int[(Across - 1) * (Along - 1) * 6];
+        for (int z = 0, i = 0, t = 0; z < Along; z++)
+            for (int x = 0; x < Across; x++, i++)
+            {
+                uv[i] = new Vector2(x / (Across - 1f), z / (Along - 1f));
+                if (x == Across - 1 || z == Along - 1) continue;
+                triangles[t++] = i; triangles[t++] = i + Across; triangles[t++] = i + 1;
+                triangles[t++] = i + 1; triangles[t++] = i + Across; triangles[t++] = i + Across + 1;
+            }
+        carpet = new Mesh { name = "Ground shadow", hideFlags = HideFlags.DontSave };
+        carpet.MarkDynamic();
+        carpet.vertices = points;
+        carpet.uv = uv;
+        carpet.triangles = triangles;
+
+        var go = new GameObject("Ground shadow of " + name) { hideFlags = HideFlags.DontSave };
         patch = go.transform;
-        patch.localScale = new Vector3(size.size.x * 1.35f, size.size.z * 1.15f, 1f);
-        patchRenderer = go.GetComponent<Renderer>();
+        carpetSize = new Vector2(size.size.x * 1.35f, size.size.z * 1.15f);
+        go.AddComponent<MeshFilter>().sharedMesh = carpet;
+        patchRenderer = go.AddComponent<MeshRenderer>();
         patchRenderer.sharedMaterial = patchMat;
         patchRenderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
         patchRenderer.receiveShadows = false;

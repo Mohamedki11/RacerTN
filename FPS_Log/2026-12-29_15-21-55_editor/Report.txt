@@ -1,0 +1,39 @@
+RacerTN fps report   2026-12-29 15:22   (Unity editor)
+PC: AMD Radeon(TM) Graphics, AMD Ryzen 5 PRO 5650U with Radeon Graphics , 14 GB
+Screen 1920 x 1080, quality PC, battery: Discharging  <-- NOT PLUGGED IN, the PC is slower like this
+View Distances: Medium, trees 3D 45, visible 450, grass 70 x 0.80, shadows 80 / 3, ground 300 / 8, world 5000, sharpness 0.85
+
+ALL TOGETHER  (63 seconds of driving)
+  average 20.0 fps, slowest 5% 13.2, best second 33
+  under 30 fps: 90% of the time.  under 24: 61%
+  per frame: processor 27.8 ms, render thread 8.9 ms, graphics card 39.0 ms
+  -> the GRAPHICS CARD is the slow one (sharpness, trees, grass, shadows help)
+
+GRAPHICS LEVELS YOU TRIED  (only fair on the same road)
+   17.3 fps  SuperHigh (sharpness 1.25 trees 220 / 2000 grass 250 x 1.00 shadows 280 / 4 / 3)   (34 s)
+   24.4 fps  Medium (sharpness 0.85 trees 45 / 450 grass 70 x 0.80 shadows 80 / 3 / 2)   (29 s)
+
+WHAT MAKES IT SLOWER  (average fps)
+  on the road: 20.7                 off the road: 19.6
+  dry / rain: not enough driving in both to compare
+  no police / police chase: not enough driving in both to compare
+  day / night: not enough driving in both to compare
+  3D trees in view, few (1): 26.6             many (140): 18.1
+  tree pictures, few (262): 23.4              many (3127): 15.6
+  grass tufts, few (238): 26.6                many (20209): 19.6
+  draw calls, few (864): 27.3                 many (8773): 15.5
+
+SLOWEST PLACES  (squares of 50 m)
+   14.5 fps  near Institution Laghmani x 4619  z 5407   3D trees 123, pictures 4001, grass 10924, 8.3 h   (3 s)
+   15.5 fps  near Paroisse Saint Cyprien de Carthage x 4676  z 5413   3D trees 232, pictures 3382, grass 13317, 8.4 h   (3 s)
+   17.4 fps  near Paroisse Saint Cyprien de Carthage x 4730  z 5410   3D trees 95, pictures 1475, grass 5308, 8.5 h   (3 s)
+   18.1 fps  near Institution Laghmani x 4588  z 5416   3D trees 101, pictures 1825, grass 17534, 8.0 h   (27 s)
+   19.3 fps  near École Privé Archevêché x 4755  z 5371   3D trees 10, pictures 360, grass 904, 8.6 h   (3 s)
+   20.2 fps  near Pizza Positano       x 4768  z 5325   3D trees 10, pictures 253, grass 933, 8.6 h   (3 s)
+   24.4 fps  near Pizza Positano       x 4767  z 5288   3D trees 5, pictures 192, grass 882, 8.7 h   (3 s)
+   26.1 fps  near Time Out             x 4692  z 5223   3D trees 0, pictures 182, grass 191, 8.8 h   (3 s)
+   28.4 fps  near Pizza Positano       x 4728  z 5263   3D trees 0, pictures 390, grass 167, 8.7 h   (4 s)
+   28.8 fps  near Time Out             x 4692  z 5166   3D trees 0, pictures 420, grass 46, 9.0 h   (10 s)
+
+STUTTERS  (one frame longer than 150 ms): 1
+  371 ms  near Institution Laghmani  x 4593  z 5422  at second 34
